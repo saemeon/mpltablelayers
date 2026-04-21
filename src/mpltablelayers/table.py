@@ -132,7 +132,7 @@ class SpanCell(Cell):
 
         self.set_figure(table.get_figure())
         self.set_transform(table.get_transform())
-        self._table.get_figure().add_artist(self)
+        table.axes.add_artist(self)
 
         # Register interceptors on all relevant anchor-cell-methods
         # required to track the moving of the anchor cells
