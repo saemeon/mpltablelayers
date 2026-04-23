@@ -39,7 +39,7 @@ table.scale(1, 1.5)
 
 # ── Span text: full-width title header (row 0) ───────────────────────────────
 for c in range(5):
-    table.get_celld()[(0, c)].set_visible_edges("")
+    table.get_celld()[(0, c)].visible_edges = ""
 
 title = mpltablelayers.add_table_multispan_cell(
     table,
@@ -58,7 +58,7 @@ title.set_text_props(
 # ── Span text: "Subjects" sub-header spanning cols 1–4 (row 1) ───────────────
 for c in range(1, 5):
     table.get_celld()[(1, c)].get_text().set_text("")
-    table.get_celld()[(1, c)].set_visible_edges("")
+    table.get_celld()[(1, c)].visible_edges = ""
 
 subjects = mpltablelayers.add_table_multispan_cell(
     table,
