@@ -20,7 +20,7 @@ The gallery plugin (`mkdocs.yml → plugins.gallery`) picks up every `.py` file 
 
 ### File naming convention
 
-```
+```text
 plot_<N>_<short_slug>.py          # numbered, for ordered core examples
 plot_<short_slug>.py              # un-numbered, for financial / showcase sub-galleries
 ```
@@ -72,3 +72,42 @@ mkdocs build          # static build into site/
 ```
 
 The gallery plugin writes generated Markdown to `docs/generated/gallery/` — do not edit those files by hand.
+
+
+## Regenerating example PNGs
+
+`examples/run_all.py` executes every `plot_*.py` under `examples/` with the Agg
+backend and writes PNGs to `examples/output/` (gitignored). Use it when you
+want to eyeball the gallery without building the full MkDocs site.
+
+```bash
+uv run --with blume --with plottable python examples/run_all.py
+```
+
+`blume` and `plottable` are **optional** runtime deps for
+`plot_1_blume_shading.py` and `plot_2_plottable_shading.py` respectively; they
+are intentionally *not* in `pyproject.toml`, so pass them via `--with` (or
+install them ad-hoc).
+
+
+## API gotchas
+
+Things that are easy to get wrong when composing tables with this package:
+
+- **`cell.visible_edges = ""` kills the fill, not just the border.** Matplotlib's
+  `Cell.get_path()` emits all-MOVETO codes when no edges are visible, so the
+  rectangle is never closed and therefore not filled. To hide a cell's border
+  while keeping its background color, use
+  `cell.set_linewidth(0); cell.set_edgecolor("none")`.
+
+- **`add_table_multispan_cell(y0x0=...)` anchors at the bottom-left**, and
+  `height` grows *upward* (matplotlib table convention: smaller row indices
+  are drawn higher). To cover data rows 3–7 with a background, pass
+  `y0x0=(7, col), height=5`, not `y0x0=(3, col), height=5`.
+
+- **`add_table_multispan_cell` defaults to `zorder=-1`** (background shading).
+  For spans that should paint *over* underlying cells (banners, category
+  headers, totals rules), pass `zorder=2` or higher explicitly. The same
+  applies when forwarding `**props` through `add_hierarchical_header` — add
+  `"zorder": 2` to `default_properties` if the underlying cells have any
+  non-transparent fill.
