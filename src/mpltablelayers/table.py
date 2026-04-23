@@ -18,7 +18,7 @@ import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.table import Cell, Table
 
-from .interceptor_registry import register_method_interceptor
+from interceptor_registry import add_interceptor
 from .utils import get_text_bbox, requires_usetex, separate_kwargs
 
 __all__ = [
@@ -136,20 +136,20 @@ class SpanCell(Cell):
 
         # Register interceptors on all relevant anchor-cell-methods
         # required to track the moving of the anchor cells
-        register_method_interceptor(self._cell_x0y0.set_x, self.update_bounds)
-        register_method_interceptor(self._cell_x0y0.set_y, self.update_bounds)
-        register_method_interceptor(self._cell_x1y1.set_x, self.update_bounds)
-        register_method_interceptor(self._cell_x1y1.set_width, self.update_bounds)
-        register_method_interceptor(self._cell_x1y1.set_y, self.update_bounds)
-        register_method_interceptor(self._cell_x1y1.set_height, self.update_bounds)
-        register_method_interceptor(
-            self._cell_x0y0.set_figure,
+        add_interceptor(self._cell_x0y0, "set_x", self.update_bounds)
+        add_interceptor(self._cell_x0y0, "set_y", self.update_bounds)
+        add_interceptor(self._cell_x1y1, "set_x", self.update_bounds)
+        add_interceptor(self._cell_x1y1, "set_width", self.update_bounds)
+        add_interceptor(self._cell_x1y1, "set_y", self.update_bounds)
+        add_interceptor(self._cell_x1y1, "set_height", self.update_bounds)
+        add_interceptor(
+            self._cell_x0y0, "set_figure",
             self.set_figure,
             pass_args=True,
             pass_kwargs=True,
         )
-        register_method_interceptor(
-            self._cell_x0y0.set_transform,
+        add_interceptor(
+            self._cell_x0y0, "set_transform",
             self.set_transform,
             pass_args=True,
             pass_kwargs=True,

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from matplotlib.patches import Ellipse
 
-from .interceptor_registry import register_method_interceptor
+from interceptor_registry import add_interceptor
 
 __all__ = [
     "CellEllipse",
@@ -75,20 +75,19 @@ class CellEllipse(Ellipse):
         self.set_transform(table.get_transform())
         table.get_figure().add_artist(self)
 
-        register_method_interceptor(cell_x0y0.set_x, self.update_bounds)
-        register_method_interceptor(cell_x0y0.set_y, self.update_bounds)
-        register_method_interceptor(cell_x1y1.set_x, self.update_bounds)
-        register_method_interceptor(cell_x1y1.set_width, self.update_bounds)
-        register_method_interceptor(cell_x1y1.set_y, self.update_bounds)
-        register_method_interceptor(cell_x1y1.set_height, self.update_bounds)
-        register_method_interceptor(
-            cell_x0y0.set_figure, self.set_figure, pass_args=True, pass_kwargs=True
+        add_interceptor(cell_x0y0, "set_x", self.update_bounds)
+        add_interceptor(cell_x0y0, "set_y", self.update_bounds)
+        add_interceptor(cell_x1y1, "set_x", self.update_bounds)
+        add_interceptor(cell_x1y1, "set_width", self.update_bounds)
+        add_interceptor(cell_x1y1, "set_y", self.update_bounds)
+        add_interceptor(cell_x1y1, "set_height", self.update_bounds)
+        add_interceptor(
+            cell_x0y0, "set_figure", self.set_figure,
+            pass_args=True, pass_kwargs=True,
         )
-        register_method_interceptor(
-            cell_x0y0.set_transform,
-            self.set_transform,
-            pass_args=True,
-            pass_kwargs=True,
+        add_interceptor(
+            cell_x0y0, "set_transform", self.set_transform,
+            pass_args=True, pass_kwargs=True,
         )
 
     def update_bounds(self) -> None:
