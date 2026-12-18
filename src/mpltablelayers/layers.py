@@ -1,0 +1,771 @@
+"""Layers: plain matplotlib artists placed on a selection of table cells.
+
+Each layer puts one matplotlib artist on ``Selection.transform``, so it follows the
+cells. Function forms (`shade`, `add_patch`, `rule`, `heat`, ...) configure the
+five base layers.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Sequence
+from dataclasses import replace
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+import pandas as pd
+from matplotlib import colormaps
+from matplotlib.cm import ScalarMappable
+from matplotlib.colors import Colormap, Normalize
+from matplotlib.lines import Line2D
+from matplotlib.patches import (
+    ConnectionPatch,
+    Ellipse,
+    FancyBboxPatch,
+    Patch,
+    Rectangle,
+)
+from matplotlib.text import Text
+from matplotlib.transforms import (
+    Bbox,
+    BboxBase,
+    BboxTransformTo,
+    IdentityTransform,
+    ScaledTranslation,
+    Transform,
+    TransformedBbox,
+)
+
+from ._backend import TABLE_ZORDER
+
+if TYPE_CHECKING:
+    from matplotlib.artist import Artist
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+
+    from ._table import Table
+    from .grid import Selection
+
+__all__ = [
+    "AxesLayer",
+    "Layer",
+    "LayerGroup",
+    "LinkLayer",
+    "PatchLayer",
+    "PathLayer",
+    "TextLayer",
+    "add_note",
+    "add_patch",
+    "annotate",
+    "heat",
+    "map_cells",
+    "rule",
+    "selection_transform",
+    "shade",
+    "span",
+]
+
+Pad = float | tuple[float, float]
+
+
+class _FittedBbox(BboxBase):
+    """A live display bbox grown by a pad in points, optionally made square."""
+
+    def __init__(self, bbox: BboxBase, pad: Pad, figure: Figure, square: bool):
+        super().__init__()
+        self._bbox = bbox
+        self._pad = np.broadcast_to(np.asarray(pad, dtype=float), (2,))
+        self._dpi = figure.dpi_scale_trans
+        self._square = square
+        # a change of the cells or of the dpi invalidates every transform built on it
+        self.set_children(bbox, self._dpi)
+
+    def get_points(self) -> np.ndarray:
+        # clear the flag, or a later change of a child does not reach the parents
+        if self._invalid:
+            self._points = self._fit()
+            self._invalid = 0
+        return self._points
+
+    def _fit(self) -> np.ndarray:
+        (x0, y0), (x1, y1) = self._bbox.get_points()
+        if self._square:
+            side = max(x1 - x0, y1 - y0)
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            x0, x1, y0, y1 = cx - side / 2, cx + side / 2, cy - side / 2, cy + side / 2
+        px, py = self._pad * self._dpi.get_matrix()[0, 0] / 72
+        points = np.array([[x0 - px, y0 - py], [x1 + px, y1 + py]])
+        return points
+
+
+def selection_transform(
+    selection: Selection, pad: Pad = 0, *, square: bool = False
+) -> Transform:
+    """Return the selection's transform, grown by a pad in points.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to place on.
+    pad : float or (float, float)
+        Space added on each side of the cells, in points; a pair gives the
+        horizontal and the vertical pad. Negative values shrink.
+    square : bool
+        If True, the box is the square around the cells (side: the longer side),
+        so a unit circle on it is a circle on screen.
+
+    Returns
+    -------
+    matplotlib.transforms.Transform
+        Transform from selection coordinates ((0, 0) bottom left, (1, 1) top right
+        of the padded box) to display coordinates.
+    """
+    if not square and np.all(np.asarray(pad) == 0):
+        return selection.transform
+    display = TransformedBbox(Bbox.unit(), selection.transform)
+    fitted = _FittedBbox(display, pad, _figure(selection), square)
+    return BboxTransformTo(fitted)
+
+
+def _table(selection: Selection) -> Table:
+    if selection.table is None:
+        msg = "the selection is not bound to a drawn table; select from a Table"
+        raise ValueError(msg)
+    return selection.table
+
+
+def _axes(selection: Selection) -> Axes:
+    return _table(selection).artist.axes
+
+
+def _figure(selection: Selection) -> Figure:
+    return _axes(selection).get_figure(root=True)
+
+
+def _place(artist: Artist, ax: Axes, props: dict[str, Any]) -> Artist:
+    # elements often sit outside the axes (notes, shapes around the table)
+    props.setdefault("clip_on", False)
+    artist.set(**props)
+    ax.add_artist(artist)
+    return artist
+
+
+class Layer:
+    """Artists placed on a selection of table cells.
+
+    Attributes
+    ----------
+    selection : Selection
+        Cells the layer is placed on.
+    artists : list of matplotlib.artist.Artist
+        Artists of the layer, already added to the figure.
+    """
+
+    def __init__(self, selection: Selection, artists: Sequence[Artist]) -> None:
+        self.selection = selection
+        self.artists = list(artists)
+
+    @property
+    def artist(self) -> Artist:
+        """The first artist of the layer."""
+        return self.artists[0]
+
+    def set(self, **props: Any) -> None:
+        """Set properties on every artist of the layer, as ``Artist.set``."""
+        for artist in self.artists:
+            artist.set(**props)
+
+    def remove(self) -> None:
+        """Remove the artists of the layer from the figure."""
+        for artist in self.artists:
+            artist.remove()
+        self.artists = []
+
+
+class PatchLayer(Layer):
+    """A patch fitted to the box of a selection.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to place on.
+    patch : matplotlib.patches.Patch or None
+        Patch in selection coordinates ((0, 0) bottom left, (1, 1) top right). If
+        None, a rectangle over the whole box.
+    pad : float or (float, float)
+        Space added on each side of the cells, in points.
+    square : bool
+        If True, the box is the square around the cells.
+    **props
+        Patch properties, as ``Patch.set``. Without a ``zorder`` the patch sits
+        above the cell fills and below the cell texts.
+    """
+
+    def __init__(
+        self,
+        selection: Selection,
+        patch: Patch | None = None,
+        *,
+        pad: Pad = 0,
+        square: bool = False,
+        **props: Any,
+    ) -> None:
+        if patch is None:
+            patch = Rectangle((0, 0), 1, 1)
+        props["transform"] = selection_transform(selection, pad, square=square)
+        _place(patch, _axes(selection), props)
+        super().__init__(selection, [patch])
+
+
+class PathLayer(Layer):
+    """A line through points of the box of a selection.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to place on.
+    xy : sequence of (float, float)
+        Points of the line in selection coordinates.
+    pad : float or (float, float)
+        Space added on each side of the cells, in points; negative values trim.
+    **props
+        Line properties, as ``Line2D.set``. Without a ``zorder`` the line sits
+        above the cell fills and below the cell texts.
+    """
+
+    def __init__(
+        self,
+        selection: Selection,
+        xy: Sequence[tuple[float, float]],
+        *,
+        pad: Pad = 0,
+        **props: Any,
+    ) -> None:
+        xs, ys = np.asarray(xy, dtype=float).T
+        line = Line2D(xs, ys)
+        props["transform"] = selection_transform(selection, pad)
+        _place(line, _axes(selection), props)
+        super().__init__(selection, [line])
+
+
+class TextLayer(Layer):
+    """A text at a point of the box of a selection.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to place on.
+    text : str
+        Text to draw.
+    xy : (float, float)
+        Anchor point in selection coordinates.
+    offset : (float, float)
+        Shift from the anchor point, in points.
+    **props
+        Text properties, as ``Text.set``. Alignment is centred unless given.
+    """
+
+    def __init__(
+        self,
+        selection: Selection,
+        text: str,
+        xy: tuple[float, float] = (0.5, 0.5),
+        *,
+        offset: tuple[float, float] = (0, 0),
+        **props: Any,
+    ) -> None:
+        dx, dy = offset
+        shift = ScaledTranslation(dx / 72, dy / 72, _figure(selection).dpi_scale_trans)
+        props.setdefault("ha", "center")
+        props.setdefault("va", "center")
+        props["transform"] = selection.transform + shift
+        artist = Text(xy[0], xy[1], text)
+        _place(artist, _axes(selection), props)
+        super().__init__(selection, [artist])
+
+
+class AxesLayer(Layer):
+    """An axes over the box of a selection.
+
+    The axes is an inset axes of the table's axes, placed with the selection's
+    transform, so it follows the cells. It is a plain matplotlib axes; draw into
+    ``layer.ax``.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to cover.
+    pad : float or (float, float)
+        Space added on each side of the cells, in points; negative values shrink.
+    **kwargs
+        Forwarded to ``Axes.inset_axes``. The face is transparent unless a
+        ``facecolor`` is given.
+    """
+
+    def __init__(self, selection: Selection, *, pad: Pad = 0, **kwargs: Any) -> None:
+        transform = selection_transform(selection, pad)
+        kwargs.setdefault("facecolor", "none")
+        ax = _axes(selection).inset_axes((0, 0, 1, 1), transform=transform, **kwargs)
+        super().__init__(selection, [ax])
+
+    @property
+    def ax(self) -> Axes:
+        """The axes of the layer."""
+        return self.artists[0]
+
+
+class LinkLayer(Layer):
+    """A link from a point of a selection: an annotation or a connector.
+
+    With ``text``, an ``Annotation`` whose arrow points at `xy` (matplotlib's
+    ``annotate``). With ``to``, a ``ConnectionPatch`` from `xy` to the point `to`
+    in ``to_coords``, which may be another axes or another selection.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells the link starts from (or points at).
+    xy : (float, float)
+        Point on the selection, in selection coordinates.
+    text : str or None
+        Text of an annotation.
+    to : (float, float) or None
+        End point of a connector.
+    to_coords : str, Transform or Artist
+        Coordinates of `to`, as ``ConnectionPatch``'s ``coordsB``: e.g.
+        ``chart.transData`` or ``other_selection.transform``.
+    **kwargs
+        Forwarded to ``Annotation`` (``xytext``, ``textcoords``, ``arrowprops``,
+        text properties) or to ``ConnectionPatch`` (``arrowstyle``, line
+        properties).
+    """
+
+    def __init__(
+        self,
+        selection: Selection,
+        xy: tuple[float, float] = (0.5, 0.5),
+        *,
+        text: str | None = None,
+        to: tuple[float, float] | None = None,
+        to_coords: Any = "data",
+        **kwargs: Any,
+    ) -> None:
+        if (text is None) == (to is None):
+            raise ValueError("give exactly one of text and to")
+        ax = _axes(selection)
+        if text is not None:
+            kwargs.setdefault("annotation_clip", False)
+            artist = ax.annotate(text, xy, xycoords=selection.transform, **kwargs)
+        else:
+            artist = ConnectionPatch(
+                xyA=xy, coordsA=selection.transform, xyB=to, coordsB=to_coords, **kwargs
+            )
+            artist.set_clip_on(False)
+            _figure(selection).add_artist(artist)
+        super().__init__(selection, [artist])
+
+
+class LayerGroup(Layer):
+    """Several layers made together, as by `map_cells`.
+
+    Attributes
+    ----------
+    layers : list of Layer
+        Layers of the group, one per cell.
+    mappable : matplotlib.cm.ScalarMappable or None
+        Colour scale of the group, for ``Figure.colorbar``; set by `heat`.
+    """
+
+    def __init__(self, selection: Selection, layers: Sequence[Layer]) -> None:
+        self.layers = list(layers)
+        self.mappable: ScalarMappable | None = None
+        artists = [artist for layer in self.layers for artist in layer.artists]
+        super().__init__(selection, artists)
+
+    def remove(self) -> None:
+        """Remove the artists of every layer from the figure."""
+        for layer in self.layers:
+            layer.remove()
+        self.layers, self.artists = [], []
+
+
+def map_cells(
+    layer: Callable[..., Layer], selection: Selection, *args: Any, **params: Any
+) -> LayerGroup:
+    """Make one layer per cell, with parameters from the cell's value.
+
+    Parameters
+    ----------
+    layer : callable
+        Base layer class or any callable ``layer(cell_selection, *args, **params)``.
+    selection : Selection
+        Cells to map over. Cells without a data value (missing, or outside the
+        body) are skipped.
+    *args
+        Positional arguments of `layer`; a callable is called with the value.
+    **params
+        Keyword arguments of `layer`; a callable is called with the value, e.g.
+        ``facecolor=lambda v: "red" if v < 0 else "none"``.
+
+    Returns
+    -------
+    LayerGroup
+        One layer per cell with a value.
+    """
+    layers = []
+    for position, value in zip(selection.positions, selection.values, strict=True):
+        if _is_missing(value):
+            continue
+        cell = replace(selection, positions=(position,))
+        cell_args = [_resolve(a, value) for a in args]
+        cell_params = {k: _resolve(v, value) for k, v in params.items()}
+        layers.append(layer(cell, *cell_args, **cell_params))
+    group = LayerGroup(selection, layers)
+    return group
+
+
+def _resolve(param: Any, value: Any) -> Any:
+    return param(value) if callable(param) else param
+
+
+def _is_missing(value: Any) -> bool:
+    if value is None:
+        return True
+    try:
+        return bool(pd.isna(value))
+    except (TypeError, ValueError):
+        return False
+
+
+# Configurations of the base layers
+
+
+def shade(
+    selection: Selection, facecolor: Any = "0.9", *, pad: Pad = 0, **props: Any
+) -> PatchLayer:
+    """Fill the box of a selection, above the cell fills and below the texts.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to shade.
+    facecolor : color
+        Fill colour.
+    pad : float or (float, float)
+        Space added on each side of the cells, in points.
+    **props
+        Patch properties, as ``Patch.set``.
+
+    Returns
+    -------
+    PatchLayer
+    """
+    props.setdefault("edgecolor", "none")
+    props.setdefault("linewidth", 0)
+    layer = PatchLayer(selection, pad=pad, facecolor=facecolor, **props)
+    return layer
+
+
+_EDGE_NAMES = {"closed": "BRTL", "open": "", "horizontal": "BT", "vertical": "RL"}
+
+
+def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGroup:
+    """Draw one cell over the box of a selection, above the table.
+
+    The span covers the texts and inner edges of the cells below it. Its fill
+    and font come from the top-left cell of the box unless given; it has an edge
+    only if that cell shows all four edges.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to span.
+    text : str or None
+        Text of the span. If None, the text of the top-left cell.
+    **props
+        ``facecolor``, ``edgecolor``, ``linewidth`` and ``zorder`` go to the
+        rectangle; the rest are text properties, as ``Text.set`` (``ha`` sets the
+        position too: left, center or right).
+
+    Returns
+    -------
+    LayerGroup
+        The rectangle layer and the text layer.
+    """
+    table = _table(selection)
+    corner = table.backend.cell(min(selection.rows), min(selection.cols))
+    edges = _EDGE_NAMES.get(corner.visible_edges, corner.visible_edges)
+    edgecolor = corner.get_edgecolor() if set(edges) >= set("BRTL") else "none"
+    rect_props = {
+        "facecolor": props.pop("facecolor", corner.get_facecolor()),
+        "edgecolor": props.pop("edgecolor", edgecolor),
+        "linewidth": props.pop("linewidth", corner.get_linewidth()),
+        "zorder": props.pop("zorder", TABLE_ZORDER + 0.1),
+    }
+    cell_text = corner.get_text()
+    if text is None:
+        text = cell_text.get_text()
+    props.setdefault("fontsize", cell_text.get_fontsize())
+    props.setdefault("color", cell_text.get_color())
+    props.setdefault("zorder", rect_props["zorder"] + 0.01)
+    ha = props.setdefault("ha", "center")
+    # matplotlib's cell pads its text by a fraction of the cell width; points here
+    x, dx = {"left": (0, 2), "center": (0.5, 0), "right": (1, -2)}[ha]
+    rect = PatchLayer(selection, **rect_props)
+    label = TextLayer(selection, text, (x, 0.5), offset=(dx, 0), **props)
+    group = LayerGroup(selection, [rect, label])
+    return group
+
+
+_SHAPES = ("box", "round", "ellipse", "circle")
+
+
+def add_patch(
+    selection: Selection,
+    kind: str = "box",
+    *,
+    pad: Pad = 0,
+    rounding: float = 4,
+    **props: Any,
+) -> PatchLayer:
+    """Draw an outline around the box of a selection.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to outline.
+    kind : {"box", "round", "ellipse", "circle"}
+        Shape: a rectangle, a rectangle with rounded corners, the ellipse in the
+        box, or the circle around the box (diameter: its longer side).
+    pad : float or (float, float)
+        Space added on each side of the cells, in points.
+    rounding : float
+        Corner radius of ``"round"``, in points.
+    **props
+        Patch properties, as ``Patch.set``. Not filled unless ``fill=True`` or a
+        ``facecolor`` is given.
+
+    Returns
+    -------
+    PatchLayer
+    """
+    if kind not in _SHAPES:
+        msg = f"kind {kind!r}: use one of {', '.join(map(repr, _SHAPES))}"
+        raise ValueError(msg)
+    if "facecolor" not in props and "color" not in props:
+        props.setdefault("fill", False)
+    if kind == "round":
+        return _round_box(selection, pad, rounding, props)
+    patch = Rectangle((0, 0), 1, 1) if kind == "box" else Ellipse((0.5, 0.5), 1, 1)
+    layer = PatchLayer(selection, patch, pad=pad, square=kind == "circle", **props)
+    return layer
+
+
+def _round_box(
+    selection: Selection, pad: Pad, rounding: float, props: dict
+) -> PatchLayer:
+    # Rounded corners must stay round on screen, so the patch lives in display
+    # coordinates and the layout hook refits it each time the table is placed.
+    figure = _figure(selection)
+    box = TransformedBbox(Bbox.unit(), selection_transform(selection, pad))
+    patch = FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0")
+
+    def refit() -> None:
+        (x0, y0), (x1, y1) = box.get_points()
+        radius = rounding * figure.dpi / 72
+        patch.set_bounds(x0, y0, x1 - x0, y1 - y0)
+        patch.set_boxstyle("round", pad=0, rounding_size=radius)
+
+    refit()
+    _table(selection).backend.on_layout(refit)
+    layer = PatchLayer(selection, patch, **props)
+    patch.set_transform(IdentityTransform())
+    return layer
+
+
+_EDGES = {
+    "below": ([(0, 0), (1, 0)], 0),
+    "above": ([(0, 1), (1, 1)], 0),
+    "left": ([(0, 0), (0, 1)], 1),
+    "right": ([(1, 0), (1, 1)], 1),
+}
+
+
+def rule(
+    selection: Selection, where: str = "below", *, trim: float = 0, **props: Any
+) -> PathLayer:
+    """Draw a line along one edge of the box of a selection.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to rule.
+    where : {"below", "above", "left", "right"}
+        Edge of the box.
+    trim : float
+        Length cut from each end of the line, in points (booktabs' ``cmidrule``).
+    **props
+        Line properties, as ``Line2D.set``.
+
+    Returns
+    -------
+    PathLayer
+    """
+    if where not in _EDGES:
+        msg = f"where {where!r}: use one of {', '.join(map(repr, _EDGES))}"
+        raise ValueError(msg)
+    xy, axis = _EDGES[where]
+    pad = (-trim, 0) if axis == 0 else (0, -trim)
+    props.setdefault("color", "black")
+    props.setdefault("linewidth", 0.8)
+    layer = PathLayer(selection, xy, pad=pad, **props)
+    return layer
+
+
+def heat(
+    selection: Selection,
+    cmap: str | Colormap | None = None,
+    norm: Normalize | None = None,
+    *,
+    by: str = "all",
+    **props: Any,
+) -> LayerGroup:
+    """Fill each cell by its value through a colormap.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to colour. Cells without a numeric value are left as they are.
+    cmap : str or matplotlib.colors.Colormap or None
+        Colormap. If None, ``rcParams["image.cmap"]``.
+    norm : matplotlib.colors.Normalize or None
+        Value scale. If None, from the smallest to the largest value of each group.
+    by : {"all", "row", "column"}
+        Groups that get their own scale; only with ``norm=None``.
+    **props
+        Patch properties of each cell's fill, as ``Patch.set``.
+
+    Returns
+    -------
+    LayerGroup
+        One `PatchLayer` per coloured cell. ``mappable`` holds the scale for
+        ``Figure.colorbar`` when ``by="all"``.
+    """
+    if by not in ("all", "row", "column"):
+        raise ValueError(f"by {by!r}: use 'all', 'row' or 'column'")
+    cmap = colormaps.get_cmap(cmap)
+    values = pd.to_numeric(pd.Series(selection.values, dtype=object), errors="coerce")
+    keys = {
+        "all": [0] * len(values),
+        "row": [row for row, _ in selection.positions],
+        "column": [col for _, col in selection.positions],
+    }[by]
+    norms: dict[Any, Normalize] = {}
+    for key in dict.fromkeys(keys):
+        if norm is not None:
+            norms[key] = norm
+        else:
+            group = values[[k == key for k in keys]].dropna()
+            norms[key] = Normalize(group.min(), group.max())
+    props.setdefault("edgecolor", "none")
+    props.setdefault("linewidth", 0)
+    layers = []
+    for position, value, key in zip(selection.positions, values, keys, strict=True):
+        if math.isnan(value):
+            continue
+        cell = replace(selection, positions=(position,))
+        color = cmap(norms[key](value))
+        layers.append(PatchLayer(cell, facecolor=color, **props))
+    group = LayerGroup(selection, layers)
+    if by == "all":
+        group.mappable = ScalarMappable(norm=norms.get(0, norm), cmap=cmap)
+    return group
+
+
+def add_note(
+    table: Table,
+    text: str,
+    *,
+    side: str = "below",
+    loc: str = "left",
+    pad: float = 4,
+    **props: Any,
+) -> TextLayer:
+    """Write a note below or above the table, as a source line.
+
+    Parameters
+    ----------
+    table : Table
+        Table to note.
+    text : str
+        Text of the note.
+    side : {"below", "above"}
+        Side of the table.
+    loc : {"left", "center", "right"}
+        Alignment with the table's edges.
+    pad : float
+        Space between the table and the note, in points.
+    **props
+        Text properties, as ``Text.set``.
+
+    Returns
+    -------
+    TextLayer
+    """
+    if side not in ("below", "above"):
+        raise ValueError(f"side {side!r}: use 'below' or 'above'")
+    if loc not in ("left", "center", "right"):
+        raise ValueError(f"loc {loc!r}: use 'left', 'center' or 'right'")
+    x = {"left": 0.0, "center": 0.5, "right": 1.0}[loc]
+    y, dy, va = (0.0, -pad, "top") if side == "below" else (1.0, pad, "bottom")
+    props.setdefault("ha", loc)
+    props.setdefault("va", va)
+    props.setdefault("fontsize", "small")
+    layer = TextLayer(table.cells[:, :], text, (x, y), offset=(0, dy), **props)
+    return layer
+
+
+def annotate(
+    selection: Selection,
+    text: str,
+    xy: tuple[float, float] = (0.5, 0.5),
+    xytext: tuple[float, float] | None = None,
+    textcoords: Any = None,
+    arrowprops: dict | None = None,
+    **kwargs: Any,
+) -> LinkLayer:
+    """Annotate a point of a selection with a text, as ``Axes.annotate``.
+
+    Parameters
+    ----------
+    selection : Selection
+        Cells to point at.
+    text : str
+        Text of the annotation.
+    xy : (float, float)
+        Point to annotate, in selection coordinates.
+    xytext : (float, float) or None
+        Position of the text, in `textcoords`. If None, at `xy`.
+    textcoords : str, Transform or None
+        Coordinates of `xytext`, as in ``Axes.annotate`` (e.g. ``"offset
+        points"``). If None, selection coordinates.
+    arrowprops : dict or None
+        Arrow from the text to `xy`, as in ``Axes.annotate``.
+    **kwargs
+        Text properties and other keywords of ``Axes.annotate``.
+
+    Returns
+    -------
+    LinkLayer
+        The layer; its ``artist`` is the ``Annotation``.
+    """
+    layer = LinkLayer(
+        selection,
+        xy,
+        text=text,
+        xytext=xytext,
+        textcoords=textcoords,
+        arrowprops=arrowprops,
+        **kwargs,
+    )
+    return layer

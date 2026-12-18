@@ -112,6 +112,12 @@ class Table:
         if (union.get_points() != bbox.get_points()).any():
             bbox.set_points(union.get_points())
 
+    def add_note(self, *args: Any, **kwargs: Any) -> Any:
+        """Write a note below or above the table; see `mpltablelayers.add_note`."""
+        from . import layers
+
+        return layers.add_note(self, *args, **kwargs)
+
 
 def table(
     data: pd.DataFrame | Any,

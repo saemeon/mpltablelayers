@@ -106,3 +106,6 @@ Owner: every gallery example runs when copied alone: no helper modules from `exa
 
 ## [2026-12-18] decision | Stable surface for the house package
 Owner: what the house package uses must stay robust, so it need not be updated often. That surface is kept small and simple (`mtl.table(...)`, header and row styles, the period expander and break rules, the selectors), guarded by contract tests and changed only with a deprecation. Everything else may still break before the house package's next release.
+
+## [2026-12-18] done | Layers on matplotlib tables
+`layers.py`: `PatchLayer`, `PathLayer`, `TextLayer`, `AxesLayer`, `LinkLayer`, `LayerGroup`, `map_cells`, and the configurations `shade`, `span`, `add_patch`, `rule`, `heat`, `annotate`, `add_note`, each a plain matplotlib artist on `Selection.transform`; `Selection` gets one-line delegates and `Table` gets `add_note`. `map_cells` draws one layer per drawn cell, so a selection that skips title rows leaves them clear. Old `SpanCell`/`CellEllipse` unchanged. Not yet checked on blume or wrapped plottable tables. Checked by the coordinator on main: `uv run pytest -q` 412 passed; strict Sphinx build exit 0, 0 warnings; lint passes on the changed files; two gallery pages viewed.

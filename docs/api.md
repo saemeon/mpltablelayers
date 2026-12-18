@@ -100,6 +100,27 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 .. autoclass:: CellEllipse
 ```
 
+## Layers
+
+```{eval-rst}
+.. autoclass:: Layer
+.. autoclass:: PatchLayer
+.. autoclass:: PathLayer
+.. autoclass:: TextLayer
+.. autoclass:: AxesLayer
+.. autoclass:: LinkLayer
+.. autoclass:: LayerGroup
+.. autofunction:: map_cells
+.. autofunction:: shade
+.. autofunction:: span
+.. autofunction:: add_patch
+.. autofunction:: rule
+.. autofunction:: heat
+.. autofunction:: add_note
+.. autofunction:: annotate
+.. autofunction:: selection_transform
+```
+
 ## Cell styling
 
 ```{eval-rst}

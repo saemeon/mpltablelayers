@@ -13,6 +13,24 @@ from .annotations import (
 from .grid import Selection
 from .headers import HeaderLayout, HeaderStyle, booktabs, boxed, breaks, expand, grouped
 from .headers import plain as plain_header
+from .layers import (
+    AxesLayer,
+    Layer,
+    LayerGroup,
+    LinkLayer,
+    PatchLayer,
+    PathLayer,
+    TextLayer,
+    add_note,
+    add_patch,
+    annotate,
+    heat,
+    map_cells,
+    rule,
+    selection_transform,
+    shade,
+    span,
+)
 from .periods import parse as parse_period
 from .plottable_compat import add_plottable_multispan_cell
 from .rows import RowLayout, RowStyle
@@ -47,9 +65,15 @@ breaks_empty_labels = breaks.empty_labels
 breaks_frequency = breaks.frequency
 
 __all__ = [
+    "AxesLayer",
     "CellStyle",
     "HeaderLayout",
     "HeaderStyle",
+    "Layer",
+    "LayerGroup",
+    "LinkLayer",
+    "PatchLayer",
+    "PathLayer",
     "Region",
     "RowLayout",
     "RowStyle",
@@ -57,7 +81,11 @@ __all__ = [
     "StyledTable",
     "Table",
     "TableSpec",
+    "TextLayer",
     "Track",
+    "add_note",
+    "add_patch",
+    "annotate",
     "booktabs",
     "boxed",
     "breaks_empty_labels",
@@ -68,11 +96,17 @@ __all__ = [
     "expand_periods",
     "expand_split",
     "grouped",
+    "heat",
     "indented_rows",
     "label_columns",
+    "map_cells",
     "parse_period",
     "plain_header",
     "read_styler",
+    "rule",
+    "selection_transform",
+    "shade",
+    "span",
     "table",
     "title_rows",
     "CellEllipse",

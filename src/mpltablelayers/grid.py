@@ -161,6 +161,44 @@ class Selection:
         )
         raise ValueError(msg)
 
+    # Layers: one-line delegates to `layers`, imported late (matplotlib).
+
+    def shade(self, *args: Any, **kwargs: Any) -> Any:
+        """Fill the box of the selection; see `mpltablelayers.shade`."""
+        from . import layers
+
+        return layers.shade(self, *args, **kwargs)
+
+    def span(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw one cell over the selection; see `mpltablelayers.span`."""
+        from . import layers
+
+        return layers.span(self, *args, **kwargs)
+
+    def add_patch(self, *args: Any, **kwargs: Any) -> Any:
+        """Outline the selection; see `mpltablelayers.add_patch`."""
+        from . import layers
+
+        return layers.add_patch(self, *args, **kwargs)
+
+    def annotate(self, *args: Any, **kwargs: Any) -> Any:
+        """Annotate a point of the selection; see `mpltablelayers.annotate`."""
+        from . import layers
+
+        return layers.annotate(self, *args, **kwargs)
+
+    def rule(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw a line along one edge; see `mpltablelayers.rule`."""
+        from . import layers
+
+        return layers.rule(self, *args, **kwargs)
+
+    def heat(self, *args: Any, **kwargs: Any) -> Any:
+        """Fill each cell by its value; see `mpltablelayers.heat`."""
+        from . import layers
+
+        return layers.heat(self, *args, **kwargs)
+
 
 class Indexer:
     """Make a selector usable with square brackets, as ``spec_loc[key]``.

@@ -11,6 +11,7 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - [ ] [Header module](#header-module)
 - [ ] [Row label module](#row-label-module)
 ## Ideas
+- Layers: `map_cells` skips cells without a value, so a missing value in a selection stays unshaded; a keyword such as `skip_missing=False` would draw on them too. Public API, so not built. From the layers worker.
 - Core: a `Table.artists` list (or a dict per style) for the artists that styles and layers add, so users can restyle or remove them; today the header/row styles tag them with gids. From the header/row worker.
 - Core: `table(..., fontsize=)` should turn matplotlib's auto font size off, as `ax.table` users expect; today auto size shrinks every cell to fit the longest label of a narrow label column. From the header/row worker.
 - Rows: `RowLayout.from_frame` does not take `pd.NA` as a filler, so an `Int64` frame with an empty row `("_", None)` raises instead of drawing an empty row. From the placement worker.
@@ -44,6 +45,9 @@ done when: a row MultiIndex gives indent, parent rows, title rows and empty rows
 
 #### Layers module
 done when: on top of the layout core, five base layers (`PatchLayer`, `PathLayer`, `TextLayer`, `AxesLayer`, `LinkLayer`) and a per-cell `map`; in 0.1 these configurations: shade, span, ellipse, circle, box and rounded box via `Selection.add_patch(...)`, rules, heat colouring, a note below the table; `Selection.annotate(text, ...)` as matplotlib's `annotate`; all on matplotlib and blume, shapes also on wrapped plottable tables; gallery section "Layers" shows each method and the same result built from a base layer
+- [x] On matplotlib tables from `mtl.table`: `layers.py` with the five base layers, `LayerGroup`, `map_cells` (named so, not `map`), the 0.1 configurations, `Selection` delegates and `Table.add_note`; gallery section `examples/layers_core/`; 412 tests and strict Sphinx build checked by the coordinator 2026-12-18
+- [ ] On blume tables, and shapes on wrapped plottable tables (not checked yet)
+- [ ] One gallery section: today "Layers" (old `examples/layers/`) and "Layers on a table" (`examples/layers_core/`) sit side by side
 - Owner decisions 2026-12-18: brainstorm plan accepted (`devdocs/brainstorm-layers.md` sections 2, 3, 5); cell fills drawn by the back end (z-order option B).
 - Later (Backlog after 0.1): data bars, icon sets and delta arrows, row lines and column bars with `x="centers"`, footnote marks with a note list, brackets and braces, swatches and connectors to a chart, badges.
 - Source: mpltablelayers `SpanCell`, `annotations.py`, `plottable_compat.py`
