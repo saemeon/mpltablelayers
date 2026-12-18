@@ -2,11 +2,11 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
+- [ ] [Selections by condition](#selections-by-condition)
 ## Todo
 ## Review
 ## Ideas
 - Backends: blume's label pad is `fontsize * 0.7` used as pixels, so it changes with dpi (about 0.5 em at 100 dpi). From the label-pad worker.
-- Selections by condition (owner, 2026-12-18; decide after 0.2). Two options: (a) pandas style: `t.loc` accepts a boolean mask or a callable, as pandas does, plus `sel.where(cond)`; (b) an expression API like Polars: `t.select(mtl.col("Q4") > 10).shade()`. Both give a scattered selection, so every layer must then draw one shape per cell. (a) fits the label-based model users know; (b) reads cleaner but is a second way to say the same thing. Would cover the highlight family as a special case.
 - Links: `add_connection` ends only at a data point of an axes; joining two tables needs an `add_column_axes` detour. Let `to` take a selection plus a point in its coordinates. From the gallery worker.
 - Layers: `square=True` (selection transform, `PatchLayer`) uses the longer side; an option for the shorter side would keep a circle inside a wide cell. From the gallery worker.
 - Rows: select an empty row by its key (e.g. `t.rows["_chart"]`); today only `t.cells[-1, ...]` reaches it, since empty rows are not in `t.data`. From the chart-row worker.
@@ -23,6 +23,13 @@ Scope (owner, 2026-12-18): 0.2 also holds the layout control from a house-style 
 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.
+
+#### Selections by condition
+done when: `t.loc`, `t.rows` and `t.header` accept what pandas' `.loc` accepts (boolean masks, functions, `pd.col` expressions) and raise an error for keys they cannot use; `Selection.where(cond)` narrows a selection as pandas' `where` does; every layer draws one shape per cell on a selection with gaps; gallery example
+- [ ] Phase 1 (for 0.2): `t.loc`/`t.rows` evaluate functions and `pd.col` expressions in the row position, functions on the labels in the column position (and `t.header`), as pandas; today a function or expression gives an empty selection, silently.
+- [ ] Phase 2: `Selection.where(cond)`: an expression or boolean Series is a row condition on the selected cells; a boolean DataFrame is a per-cell mask; a function returns either. Raise where pandas fails silently (a MultiIndex top-level `pd.col` in `where`).
+- [ ] Phase 3: layers (`shade`, `outline`, `rule`, `heat`, ...) draw one shape per cell when a selection has gaps; the highlight family becomes shortcuts over `where`.
+- [ ] Owner (2026-12-18): mirror pandas only; no Polars expression API. Findings in `devdocs/memory.md` ("pd.col").
 
 ### Other table outputs
 After 0.2 (owner, 2026-12-18). Besides the matplotlib figure, export a table to other tools; the house-package exporter comes first.

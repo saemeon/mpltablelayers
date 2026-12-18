@@ -280,3 +280,6 @@ Owner asked about queries in selections and a Polars-like expression API. Record
 
 ## [2026-12-18] done | Sizes in points at draw: label margin
 Label cells pad their text by `LABEL_PAD_EM = 0.5` (header corner cells too), in placement and in the fitted width; `set(pad=)` overrides it; blume keeps its own pad. Fixed: with a pad in em, `get_required_width` returned pixels where matplotlib's auto font size expects table coordinates, so auto font size fell to 1 pt (also for any `set(pad=)`). 6 new tests, 9 old expected values recomputed by hand. Coordinator checks: pytest 909 passed; ty and prek pass; strict build 46 of 46; 68 of 100 images changed, 6 pairs viewed (labels 0.5 em from the edge, layouts unchanged). This closes the item.
+
+## [2026-12-18] decision | Selections by condition mirror pandas
+Owner: support conditions in selections by mirroring pandas (masks, functions, `pd.col` expressions, `where`), not a Polars expression API; the redundancy is no worse than pandas' own. Phase 1 (loc with functions and expressions, errors instead of silent empty selections) can go into 0.2. Header cells are reached by functions on column labels, as pandas allows in the column position.
