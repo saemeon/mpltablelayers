@@ -313,3 +313,6 @@ Owner: verbs differ in acting per cell or per group. `per=` stays the one switch
 
 ## [2026-12-18] done | Empty rows by key
 `RowLayout.empty_index` keeps the keys of dropped empty rows; a label, tuple (full or partial) or list in `t.rows`, `t.loc` and `t.labels` selects every drawn row with that key, data and empty rows together, as pandas does for a repeated key; slices, masks, functions and `pd.col` stay data rows only. `values` gives None on empty-row cells; `where` drops them. The chart-row example uses `"_chart"` instead of `t.cells[-1, ...]`. Owner: `where` on a selection without body cells keeps raising (as for title rows), not an empty selection. Coordinator checks: pytest 1114 passed; ty, prek and the engine import guard pass; strict build 48 of 48; 107 images identical.
+
+## [2026-12-18] decision | Python 3.11 and pandas 3 floors; 0.2.0 dated
+Owner: Python 3.11 minimum. The coordinator also set `pandas>=3.0`, so `pd.col` (README quick start, two examples) works for every user; pandas 3 itself needs Python 3.11. Classifiers, CI matrix and ruff `target-version` follow; ruff's UP042 made `Region` an `enum.StrEnum`. CHANGELOG dated as 0.2.0 (2026-12-18), owner releases as `v0.2.0`. Checks: pytest 1114 passed on Python 3.14 and on 3.11; ty and prek pass; strict build 48 of 48; 107 images identical.

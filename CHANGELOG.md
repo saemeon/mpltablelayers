@@ -8,6 +8,8 @@ Before 1.0, a minor release can break the API.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Added
 
 - `t.rows`, `t.loc` and `t.labels` select an empty row by the key it had in
@@ -114,6 +116,9 @@ Before 1.0, a minor release can break the API.
   follows both tables. Calls to a data point of an axes are unchanged.
 
 ### Changed
+
+- Python 3.11 or later and pandas 3.0 or later (was Python 3.10 and any pandas), so
+  `pd.col` expressions work for every user.
 
 - A layer that draws only an edge now draws above the cell borders, the spans
   and the header rules, so its colour shows without a negative `pad`: `outline`,
@@ -324,6 +329,7 @@ First release.
 - `Table.loc[:, col]` and `Table.plot(col, ...)` work on a table whose rows
   have a MultiIndex; before, pandas 3 raised `InvalidIndexError`.
 
-[Unreleased]: https://github.com/saemeon/mpltablelayers/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/saemeon/mpltablelayers/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/saemeon/mpltablelayers/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/saemeon/mpltablelayers/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/saemeon/mpltablelayers/releases/tag/v0.1.0

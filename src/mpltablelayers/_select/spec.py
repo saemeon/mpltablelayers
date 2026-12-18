@@ -18,7 +18,7 @@ import pandas as pd
 __all__ = ["Region", "TableSpec", "Track"]
 
 
-class Region(str, enum.Enum):
+class Region(enum.StrEnum):
     """Named part of the drawn grid.
 
     Rows are `HEADER`, `TITLE`, `EMPTY` or `BODY`; columns are `LABEL`, `EMPTY` or

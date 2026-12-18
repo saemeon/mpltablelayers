@@ -4,7 +4,6 @@ dynamic = ["version"]
 description = "Tables for matplotlib, built from layers"
 keywords = ["matplotlib", "table", "matplotlib-table"]
 classifiers = [
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -20,8 +19,8 @@ authors = [
 maintainers = [
     { name = "Simon Niederberger", email = "s.niederberger@hotmail.com" },
 ]
-requires-python = ">=3.10"
-dependencies = ["matplotlib", "numpy", "pandas"]
+requires-python = ">=3.11"
+dependencies = ["matplotlib", "numpy", "pandas>=3.0"]
 
 [project.optional-dependencies]
 # pandas' DataFrame.style needs jinja2
@@ -75,7 +74,7 @@ unresolved-import = "warn"
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 exclude = ["src/mpltablelayers/_version.py"]
 
 [tool.ruff.lint]
