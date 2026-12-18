@@ -133,3 +133,6 @@ Coordinator, on the table-additions worker's proposals: `table(..., formats=)` w
 
 ## [2026-12-18] done | Small fixes and table additions for 0.1
 Merged two worker branches. Fixes: `fontsize=` turns auto size off; `span` draws below the header-style rules; a frame of empty rows only raises a clear error (`""` stays an empty-row filler by design); `pd.NA` is a filler; `t.loc[:, col]` on a row MultiIndex (pandas 3 `InvalidIndexError`); API entries for the `Table` selectors. Additions: `t.rows[key]`, `table(..., formats=)`, `t.artists`, example `layers/plot_6_rows_formats_artists.py`. Checks by the coordinator: `uv run pytest -q` 523 passed; strict Sphinx build exit 0, 28 of 28 examples; prek on the changed files passes; the new example viewed.
+
+## [2026-12-18] done | Clean lint and trusted publishing
+`uv run prek run --all-files` passes with no changes (ruff pin v0.9.0 → v0.15.6, as in the lock; one long line in `examples/run_all.py`; CONTRIBUTING links `j178/prek`). `publish.yml` builds with `fetch-depth: 0`, `uv build` and `twine check`, then publishes by trusted publishing with no environment, as the owner's PyPI publisher has none; it passes the GitHub workflow schema (`check-jsonschema`); the first real run is the `v0.1.0` release. pytest 523 passed.

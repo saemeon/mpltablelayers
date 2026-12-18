@@ -3,9 +3,8 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ## In progress
 ## Todo
-- [ ] [Gallery polish](#gallery-polish)
-- [ ] [Clean lint](#clean-lint)
 - [ ] [Trusted publishing and first release](#trusted-publishing-and-first-release)
+- [ ] [Gallery polish](#gallery-polish) (owner)
 ## Review
 ## Ideas
 - Docs: `devdocs/design-table-object.md` still describes the old helpers (module table, `make_table` as a thin wrapper); mark it as history or update it to `mtl.table`. From the hard-cut worker.
@@ -24,18 +23,11 @@ done when: every gallery example follows the "Data and look" rules in `devdocs/a
 - Owner, 2026-12-18: some examples do not look good; wide tables give poor square thumbnails.
 - Run after the four drawing workers are merged, since they add examples.
 
-### Health
-
-#### Clean lint
-done when: `uv run prek run --all-files` passes with no changes
-- Owner, 2026-12-18: bump the ruff pin in `.pre-commit-config.yaml` to the lock's version. The repo already runs prek (dev dependency, CONTRIBUTING); fix the CONTRIBUTING link, which points to `saemeon/prek` instead of `j178/prek`.
-- ruff: 4 check errors (E731 in `examples/plot_hierarchical_header_with_logo.py`, E501 in `examples/run_all.py`, I001 in `annotations.py` and `table.py`); 5 files to reformat. Pre-commit pins ruff v0.9.0; the lock has 0.15.6.
-
 ### Release
 
 #### Trusted publishing and first release
 done when: `publish.yml` builds with `fetch-depth: 0`, `uv build` and `twine check`, then publishes with `id-token: write` and no environment (the owner's PyPI pending publisher has none, 2026-12-18) (YAML in the release worker's hand-over); `docs.yml` deploys the docs; the owner has made the PyPI pending publisher and set the Pages source "GitHub Actions" (owner); a `v0.1.0` GitHub release is published (owner) and `pip install mpltablelayers` works
-- [ ] `publish.yml` on trusted publishing
+- [x] `publish.yml` on trusted publishing (checked with the GitHub workflow schema; first real run at the release)
 - [x] PyPI pending publisher (owner, 2026-12-18)
 - [ ] Pages source "GitHub Actions" (owner)
 - [ ] `v0.1.0` release and `PYPI_API_TOKEN` deleted (owner)

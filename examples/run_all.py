@@ -24,7 +24,9 @@ def main() -> None:
     for png in OUTPUT_DIR.glob("*.png"):
         png.unlink()
 
-    scripts = sorted(p for p in EXAMPLES_DIR.rglob("plot_*.py") if p.name != "run_all.py")
+    scripts = sorted(
+        p for p in EXAMPLES_DIR.rglob("plot_*.py") if p.name != "run_all.py"
+    )
 
     failed: list[tuple[Path, str]] = []
     for script in scripts:
