@@ -286,3 +286,6 @@ Owner: support conditions in selections by mirroring pandas (masks, functions, `
 
 ## [2026-12-18] decision | Shapes on selections with gaps; Styler a minor route
 Owner: layers on a selection with gaps should offer shape options. Names decided by the coordinator: `per="cell" | "block" | "box"`, default "block" (a rectangular selection keeps its one shape), plus "region" for `outline` (one blocky outline along the cells). The docs lead with selections; the Styler becomes a minor import route, kept apart in `styler.py` (reading) and `_styled.py` (applying through `Selection.set`).
+
+## [2026-12-18] decision | Selection engine and verbs; selection coverage
+Owner: the package is a selection engine plus verbs; expression and function keys are the way forward. Written into `devdocs/architecture.md` as load-bearing. New item "Selection coverage": `pd.col` on row-index levels (as `query`) and on header levels (`columns.to_frame()`), set operations `|`, `&`, `-` (as `pandas.Index`), title keys, header levels by name, label cells of one level. Checked by the coordinator: `index.to_frame()` and `columns.to_frame()` evaluate `pd.col` on level names, unnamed levels as `0`, `1`.

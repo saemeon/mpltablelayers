@@ -12,6 +12,12 @@ Names form families by their first word, so they sort together in autocompletion
 - `highlight_*` shades each cell whose value meets a condition, with the names and `axis` of pandas' `Styler`: `highlight_max`, `highlight_min`, `highlight_between`, `highlight_null`.
 - Other families: `align_*`, `cell_*` (chart functions for `plot_column`), `expand_*` and `breaks_*` (header expanders). A new name joins a family where it fits.
 
+## Selection engine and verbs (load-bearing, owner 2026-12-18)
+- The package is a selection engine plus verbs. The engine (`grid.py` and the indexers on `Table`) turns a key into drawn cells: a `Selection` of positions with a transform that follows the layout. Verbs (`set`, the layers, the chart links) act on a selection.
+- Keys mirror pandas: labels, masks, functions of `t.data`, `pd.col` expressions. Where pandas has no answer (row-index levels, header levels) the engine extends the same vocabulary, not a new one.
+- Verbs see only positions, never keys; the engine never draws. A new way to select then works with every verb, and a new verb with every selection. The one shared rule for verbs is how they draw on a selection with gaps (`per=`).
+- Input adapters (the Styler) apply through public verbs (`Selection.set`); nothing in the engine or the verbs knows them.
+
 ## Docs
 
 Sphinx with sphinx-gallery and the pydata-sphinx-theme. `docs/conf.py` holds the configuration. Pages in `docs/*.md` are Markdown (myst-parser); `docs/api.md` renders the docstrings with autodoc and numpydoc. Build: `uv run sphinx-build -W --keep-going -b html docs docs/_build/html` (strict: a warning fails the build). `.github/workflows/docs.yml` runs the same build and deploys `docs/_build/html` to GitHub Pages on a push to main.

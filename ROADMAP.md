@@ -4,6 +4,7 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 ## In progress
 - [ ] [Selections by condition](#selections-by-condition)
 ## Todo
+- [ ] [Selection coverage](#selection-coverage)
 ## Review
 ## Ideas
 - Backends: blume's label pad is `fontsize * 0.7` used as pixels, so it changes with dpi (about 0.5 em at 100 dpi). From the label-pad worker.
@@ -32,6 +33,13 @@ done when: `t.loc`, `t.rows` and `t.header` accept what pandas' `.loc` accepts (
 - [ ] Phase 3 shape options: `per="cell" | "block" | "box"` (default "block": a rectangular selection keeps one shape), and for `outline` also "region" (one blocky outline along the selected cells).
 - [ ] Phase 4: the docs lead with selections; the Styler gets one short page as an import route for existing pandas styles. `styler.py` reads and `_styled.py` applies through `Selection.set`; nothing else knows the Styler.
 - [ ] Owner (2026-12-18): mirror pandas only; no Polars expression API. Findings in `devdocs/memory.md` ("pd.col").
+
+#### Selection coverage
+done when: the extensions below work in the engine only (no verb changes), with tests worked out by hand and a gallery example; starts after "Selections by condition" is merged
+- [ ] Level expressions on the row side: in `t.loc`, `t.rows`, `t.labels` and `where`, a `pd.col` name refers to a data column or a row-index level name (as `DataFrame.query`); a name that is both raises. Evaluated on `index.to_frame()`; unnamed levels are `0`, `1`, ...
+- [ ] Level expressions on the header side: in `t.header` and the column position of `t.loc`, `pd.col` refers to the column level names, evaluated on `columns.to_frame()` (e.g. `t.header[:, pd.col("year") == "2026"]`). Functions keep pandas' meaning (they get `t.data`).
+- [ ] Set operations on selections: `|`, `&`, `-`, as on `pandas.Index`; the result may have gaps (`per=` decides the shapes).
+- [ ] Title rows by key (`t.titles["Fruit"]`, functions on title labels); header levels by name (`t.header["year", :]`); label cells of one level (`t.labels[rows, level]`).
 
 ### Other table outputs
 After 0.2 (owner, 2026-12-18). Besides the matplotlib figure, export a table to other tools; the house-package exporter comes first.
