@@ -2,8 +2,9 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-## Todo
+- [ ] [Per cell or per group](#per-cell-or-per-group)
 - [ ] [Selection coverage](#selection-coverage)
+## Todo
 ## Review
 ## Ideas
 - Backends: blume's label pad is `fontsize * 0.7` used as pixels, so it changes with dpi (about 0.5 em at 100 dpi). From the label-pad worker.
@@ -30,6 +31,13 @@ done when: the extensions below work in the engine only (no verb changes), with 
 - [ ] Level expressions on the header side: in `t.header` and the column position of `t.loc`, `pd.col` refers to the column level names, evaluated on `columns.to_frame()` (e.g. `t.header[:, pd.col("year") == "2026"]`). Functions keep pandas' meaning (they get `t.data`).
 - [ ] Set operations on selections: `|`, `&`, `-`, as on `pandas.Index`; the result may have gaps (`per=` decides the shapes).
 - [ ] Title rows by key (`t.titles["Fruit"]`, functions on title labels); header levels by name (`t.header["year", :]`); label cells of one level (`t.labels[rows, level]`).
+
+#### Per cell or per group
+done when: each verb's natural mode (per cell or per group) is stated in its docstring and in the name families; `annotate` and `add_badge` take `per=`; group-only verbs raise on `per="cell"`; `Selection.iter_cells()` yields single-cell selections; gallery shows `per=` on annotate
+- [ ] `per=` on `annotate` and `add_badge` with the meanings of `shade` (default keeps today's behaviour on a rectangle).
+- [ ] `span`, `add_bracket` stay group-only; per-cell verbs (`set`, `heat`, `data_bars`, ...) need no `per=`.
+- [ ] `Selection.iter_cells()` (engine; given to the selection coverage worker, as `grid.py` is its file).
+- [ ] Owner (2026-12-18): no `sel.each` proxy; `per=` is the one switch, `iter_cells` the plain loop, `map_cells` the shortcut.
 
 ### Other table outputs
 After 0.2 (owner, 2026-12-18). Besides the matplotlib figure, export a table to other tools; the house-package exporter comes first.
