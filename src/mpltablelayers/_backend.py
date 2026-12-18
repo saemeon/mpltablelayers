@@ -21,7 +21,7 @@ from matplotlib.table import Table as _MplTableBase
 from matplotlib.transforms import Bbox, Transform
 
 from . import _hooks, _sizes
-from ._spec import TableSpec
+from ._select.spec import TableSpec
 
 __all__ = [
     "FILL_ZORDER",

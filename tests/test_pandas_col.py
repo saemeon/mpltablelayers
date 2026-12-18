@@ -39,7 +39,7 @@ def test_expression_defeats_duck_typing():
 
 
 def test_eval_expression_is_what_loc_uses():
-    # private pandas API that grid._evaluate calls
+    # private pandas API that _select.pdcol._evaluate calls
     expr = pd.col("Q4") > 10
     value = expr._eval_expression(DATA)
     assert value.tolist() == [True, False, True, False]
@@ -47,7 +47,7 @@ def test_eval_expression_is_what_loc_uses():
 
 
 def test_col_reads_only_columns_and_getitem():
-    # grid._Names stands in for the frame with only these two members
+    # _select.pdcol._Names stands in for the frame with only these two members
     class Names:
         columns = ("Q4",)
 

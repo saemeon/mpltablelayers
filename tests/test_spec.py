@@ -19,7 +19,7 @@ Columns: 0 label, 1 data 0, 2 data 1, 3 empty (before data 2), 4 data 2.
 import pandas as pd
 import pytest
 
-from mpltablelayers._spec import Region, TableSpec, Track
+from mpltablelayers._select.spec import Region, TableSpec, Track
 from tests.layouts import HeaderLayout, RowLayout, example_frame, example_layouts
 
 

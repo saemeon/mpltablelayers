@@ -22,10 +22,25 @@ Each verb has a natural mode, stated in one sentence ("Natural mode: ...") at th
 - Switchable with `per=` (default `"block"`): `shade`, `outline`, `rule`, `annotate`, `add_badge`. On a rectangle every value but `"cell"` draws the one shape it drew before `per=`.
 
 ## Selection engine and verbs (load-bearing, owner 2026-12-18)
-- The package is a selection engine plus verbs. The engine (`grid.py` and the indexers on `Table`) turns a key into drawn cells: a `Selection` of positions with a transform that follows the layout. Verbs (`set`, the layers, the chart links) act on a selection.
+- The package is a selection engine plus verbs. The engine (`_select/`) turns a key into drawn cells: a frozen `Cells` of positions. `grid.Selection` subclasses `Cells`, binds it to a drawn table and adds a transform that follows the layout. Verbs (`set`, the layers, the chart links) act on a selection.
+- The engine imports pandas and numpy only, and nothing from the parent package, so it can become a package of its own (owner via chartbridge, 2026-12-18). `tests/test_select_engine.py` imports it with an empty stand-in for `mpltablelayers` and checks that no matplotlib module loads.
 - Keys mirror pandas: labels, masks, functions of `t.data`, `pd.col` expressions. Where pandas has no answer (row-index levels, header levels) the engine extends the same vocabulary, not a new one.
 - Verbs see only positions, never keys; the engine never draws. A new way to select then works with every verb, and a new verb with every selection. The one shared rule for verbs is how they draw on a selection with gaps (`per=`).
 - Input adapters (the Styler) apply through public verbs (`Selection.set`); nothing in the engine or the verbs knows them.
+
+## Modules of the engine
+
+| Module | Holds |
+|---|---|
+| `_select/spec.py` | `TableSpec`, `Region`, `Track`: what is drawn where |
+| `_select/headers.py`, `_select/rows.py` | `HeaderLayout`, `RowLayout` (pure layouts), the header and row styles and presets as data |
+| `_select/periods.py` | Periods read from column labels, for the header expanders |
+| `_select/cells.py` | `Cells`: positions, `rows`, `cols`, `blocks()`, `iter_cells()`, `\|`, `&`, `-`, `where(cond, data)` |
+| `_select/keys.py` | Selectors `loc`, `iloc`, `cells`, `rows`, `header`, `labels`, `titles`, `body`, each `(spec, key, data=None) -> Cells` (`body` takes no key); `Indexer(spec, select, data=None, wrap=None)` for the `x.loc[...]` syntax |
+| `_select/pdcol.py` | Evaluation of functions and `pd.col` expressions on keys (private pandas API, `tests/test_pandas_col.py`) |
+| `grid.py` | `Selection(Cells)`: bound to a `Table`, with `transform`, `values`, `set`, `where(cond)` and the verb methods |
+
+`Table` makes its indexers with `Indexer(..., wrap=Selection._of)`, so `t.loc[...]` returns a bound `Selection`.
 
 ## Docs
 

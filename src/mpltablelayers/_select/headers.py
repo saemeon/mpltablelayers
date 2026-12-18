@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 import pandas as pd
 
-from mpltablelayers import periods
+from . import periods
 
 __all__ = [
     "BreakRule",

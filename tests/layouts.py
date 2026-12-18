@@ -1,7 +1,7 @@
 """Stand-ins for HeaderLayout and RowLayout, with only the fields the spec reads.
 
-The real classes come from `headers.py` and `rows.py`; these stand-ins keep the
-placement tests independent of them.
+The real classes come from `_select/headers.py` and `_select/rows.py`; these
+stand-ins keep the placement tests independent of them.
 """
 
 from dataclasses import dataclass, field

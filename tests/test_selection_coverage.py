@@ -11,6 +11,8 @@ import pytest
 
 import mpltablelayers as mtl
 from mpltablelayers import grid
+from mpltablelayers._select import keys
+from mpltablelayers._select.cells import Cells
 
 matplotlib.use("Agg")
 
@@ -271,7 +273,7 @@ def test_set_operations_across_regions(named):
 def test_union_has_gaps(named):
     union = named.loc[("North", "Oslo")] | named.loc[:, ("2026", "H1")]
     # row 3 is one block; column 3 below it is the second (title row 5 does not split)
-    assert union._blocks() == [
+    assert union.blocks() == [
         ((3, 1), (3, 2), (3, 3)),
         ((4, 3), (6, 3), (7, 3)),
     ]
@@ -296,9 +298,9 @@ def test_set_operation_with_other_type_raises(named):
 
 def test_set_operations_on_a_spec(named):
     spec = named.spec
-    union = grid.cells(spec, (0, 0)) | grid.cells(spec, (1, 0))
+    union = keys.cells(spec, (0, 0)) | keys.cells(spec, (1, 0))
     assert union.positions == ((0, 0), (1, 0))
-    assert union.table is None
+    assert type(union) is Cells  # not bound to a table
 
 
 # --- 4. titles by key, header levels by name, labels of one level --------------

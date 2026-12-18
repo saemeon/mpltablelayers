@@ -10,7 +10,7 @@ import warnings
 from collections.abc import Set
 from typing import TYPE_CHECKING, Any
 
-from .rows import _is_empty_row
+from ._select.rows import _is_empty_row
 from .styler import CellStyle, StyledTable, read_styler
 
 if TYPE_CHECKING:

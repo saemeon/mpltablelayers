@@ -478,7 +478,7 @@ def _split(
     if per == "cell":
         groups = [(p,) for p in selection.positions]
     else:
-        groups = selection._blocks()
+        groups = selection.blocks()
     if len(groups) == 1:
         return None
     parts = [replace(selection, positions=g) for g in groups]
@@ -586,7 +586,7 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
     ``formats={col: lambda v: ""}`` in `table`.
     """
     _refuse_per("span", props)
-    if len(selection._blocks()) > 1:
+    if len(selection.blocks()) > 1:
         msg = "span needs a box of cells without gaps; select the cells to join"
         raise ValueError(msg)
     table = _table(selection)
@@ -676,7 +676,7 @@ def outline(
         return LayerGroup(selection, layers)
     if "facecolor" not in props and "color" not in props:
         props.setdefault("fill", False)
-    if per == "region" and len(selection._blocks()) > 1:
+    if per == "region" and len(selection.blocks()) > 1:
         return _region_outline(selection, pad, props)
     if kind == "round":
         return _round_box(selection, pad, rounding, props)

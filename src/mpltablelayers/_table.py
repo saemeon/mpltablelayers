@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import weakref
 from collections.abc import Callable, Hashable, Mapping, Sequence
-from dataclasses import replace
 from typing import Any
 
 import matplotlib.pyplot as plt
@@ -15,31 +14,18 @@ from matplotlib.transforms import Bbox, BboxTransformTo, Transform, TransformedB
 
 from . import _styled, grid
 from ._backend import Backend, BlumeBackend, MatplotlibBackend, PlottableBackend
-from ._spec import Region, TableSpec
-from .headers import BreakRule, HeaderLayout, HeaderSpan, HeaderStyle, boxed
-from .headers import breaks as _rules
-from .rows import RowLayout, RowStyle
+from ._select import keys
+from ._select.headers import BreakRule, HeaderLayout, HeaderSpan, HeaderStyle, boxed
+from ._select.headers import breaks as _rules
+from ._select.keys import Indexer
+from ._select.rows import RowLayout, RowStyle
+from ._select.spec import Region, TableSpec
 from .styler import is_styler
 
 __all__ = ["Table", "table"]
 
 #: Break rules of a header that `table` expands, if `breaks` is not given.
 DEFAULT_BREAKS: tuple[BreakRule, ...] = (_rules.frequency, _rules.empty_labels)
-
-
-class _Indexer:
-    def __init__(self, table: Table, select, *, with_data: bool = False) -> None:
-        self._table = table
-        self._select = select
-        # loc, iloc, rows, header and labels evaluate functions on the data
-        self._with_data = with_data
-
-    def __getitem__(self, key: Any) -> grid.Selection:
-        if self._with_data:
-            selection = self._select(self._table.spec, key, data=self._table.data)
-        else:
-            selection = self._select(self._table.spec, key)
-        return replace(selection, table=self._table)
 
 
 class Table:
@@ -115,7 +101,7 @@ class Table:
         return wrapped
 
     @property
-    def loc(self) -> _Indexer:
+    def loc(self) -> Indexer:
         """Select body cells by data labels, as ``DataFrame.loc``.
 
         Keys as ``DataFrame.loc`` takes, for the rows or as ``(rows, columns)``:
@@ -125,31 +111,31 @@ class Table:
         row position, ``pd.col`` names a data column or a row-index level; in the
         column position, a column level, e.g. ``t.loc[:, pd.col("half") == "H1"]``.
         """
-        return _Indexer(self, grid.loc, with_data=True)
+        return self._indexer(keys.loc)
 
     @property
-    def iloc(self) -> _Indexer:
+    def iloc(self) -> Indexer:
         """Select body cells by data positions, as ``DataFrame.iloc``.
 
         Keys as ``DataFrame.iloc`` takes: ints, slices, lists, boolean masks and
         functions of `data` that return one.
         """
-        return _Indexer(self, grid.iloc, with_data=True)
+        return self._indexer(keys.iloc)
 
     @property
-    def cells(self) -> _Indexer:
+    def cells(self) -> Indexer:
         """Select cells by drawn positions, header and inserted rows included."""
-        return _Indexer(self, grid.cells)
+        return self._indexer(keys.cells)
 
     @property
-    def rows(self) -> _Indexer:
+    def rows(self) -> Indexer:
         """Select whole drawn rows by data labels, row-label columns included.
 
         Keys as ``.loc`` takes for the rows: labels, tuples or partial keys of a
         MultiIndex, slices, lists, boolean masks, functions of `data` and
         ``pd.col`` expressions (pandas 3).
         """
-        return _Indexer(self, grid.rows, with_data=True)
+        return self._indexer(keys.rows)
 
     @property
     def titles(self) -> grid.Selection:
@@ -162,9 +148,7 @@ class Table:
         ``Series.loc`` on the title texts: ``t.titles["Fruit"]``, a list, a mask,
         or a function of the labels, e.g. ``t.titles[lambda s: s.str.startswith("F")]``.
         """
-        selection = replace(
-            grid._Titles(self.spec, grid.titles(self.spec).positions), table=self
-        )
+        selection = grid._Titles._of(keys.titles(self.spec), self)
         return selection
 
     @property
@@ -190,7 +174,7 @@ class Table:
         self._added = [a for a in self._added if id(a) not in gone]
 
     @property
-    def header(self) -> _Indexer:
+    def header(self) -> Indexer:
         """Select header cells by level and data column labels.
 
         Keys as ``(levels, columns)``. Levels are ints or, if the header has one
@@ -199,16 +183,24 @@ class Table:
         `data` included; a ``pd.col`` expression names a column level, e.g.
         ``t.header[:, pd.col("year") == "2026"]``.
         """
-        return _Indexer(self, grid.header, with_data=True)
+        return self._indexer(keys.header)
 
     @property
-    def labels(self) -> _Indexer:
+    def labels(self) -> Indexer:
         """Select the row-label cells of rows given by data labels.
 
         Keys as ``.loc`` takes for the rows, or ``(rows, level)`` for the label
         cells of one row level, by int or name, e.g. ``t.labels[:, "shop"]``.
         """
-        return _Indexer(self, grid.labels, with_data=True)
+        return self._indexer(keys.labels)
+
+    def _indexer(self, select: Callable[..., Any]) -> Indexer:
+        # selections bound to this table; functions and pd.col keys see its data
+        indexer = Indexer(self.spec, select, data=self.data, wrap=self._bind)
+        return indexer
+
+    def _bind(self, cells: Any) -> grid.Selection:
+        return grid.Selection._of(cells, self)
 
     def _anchor(self, positions: Sequence[tuple[int, int]]) -> Bbox:
         # one live bbox per set of cells, shared while any transform holds it
@@ -409,7 +401,7 @@ def _format(
     cols: set[int] = set()
     for label, fmt in formats.items():
         fn = fmt.format if isinstance(fmt, str) else fmt
-        for c in grid._label_positions(spec.columns, label, "column"):
+        for c in keys._label_positions(spec.columns, label, "column"):
             for r in range(len(body)):
                 value = body.iat[r, c]
                 text = "" if _is_missing(value) else str(fn(value))

@@ -23,9 +23,9 @@ from matplotlib.transforms import Affine2DBase, ScaledTranslation, Transform
 
 from . import _backend, _cellprops, _sizes, _table
 from ._backend import TABLE_ZORDER
-from ._spec import Region, TableSpec
-from .headers import BreakRule, HeaderLayout, HeaderStyle, expand
-from .rows import RowLayout, RowStyle, _paths
+from ._select.headers import BreakRule, HeaderLayout, HeaderStyle, expand
+from ._select.rows import RowLayout, RowStyle, _paths
+from ._select.spec import Region, TableSpec
 
 #: Rules, boxes and lines sit above the cell edges and below the texts.
 LINE_ZORDER = TABLE_ZORDER + 0.1

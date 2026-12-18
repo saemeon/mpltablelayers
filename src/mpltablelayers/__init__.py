@@ -1,7 +1,23 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-from ._spec import Region, TableSpec, Track
+from ._select.headers import (
+    HeaderLayout,
+    HeaderSpan,
+    HeaderStyle,
+    booktabs,
+    boxed,
+    breaks,
+    expand,
+    grouped,
+)
+from ._select.headers import plain as plain_header
+from ._select.periods import parse as parse_period
+from ._select.rows import RowLayout, RowStyle
+from ._select.rows import columns as label_columns
+from ._select.rows import indent as indented_rows
+from ._select.rows import titles as title_rows
+from ._select.spec import Region, TableSpec, Track
 from ._table import Table, table
 from ._version import __version__ as __version__
 from .align import align_below, align_beside
@@ -19,17 +35,6 @@ from .cellaxes import (
 from .cellmarks import data_bars, delta_arrows, icons
 from .footnotes import add_footnote
 from .grid import Selection
-from .headers import (
-    HeaderLayout,
-    HeaderSpan,
-    HeaderStyle,
-    booktabs,
-    boxed,
-    breaks,
-    expand,
-    grouped,
-)
-from .headers import plain as plain_header
 from .highlight import (
     highlight_between,
     highlight_max,
@@ -55,11 +60,6 @@ from .layers import (
     span,
 )
 from .links import add_color_key, add_column_axes, add_connection, add_row_axes
-from .periods import parse as parse_period
-from .rows import RowLayout, RowStyle
-from .rows import columns as label_columns
-from .rows import indent as indented_rows
-from .rows import titles as title_rows
 from .styler import CellStyle, StyledTable, read_styler
 
 # Flat names for the namespaced helpers (owner, 2026-12-18: flat interface).

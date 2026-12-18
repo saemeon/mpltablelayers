@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import pandas as pd
 
-from ._spec import Region
+from ._select.spec import Region
 from .layers import LayerGroup, Pad, PatchLayer
 
 if TYPE_CHECKING:

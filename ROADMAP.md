@@ -2,10 +2,10 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Generic selection engine](#generic-selection-engine)
 ## Todo
 ## Review
 ## Ideas
+- Engine: a second `TableSpec` constructor from a row index, a column index and plain title-row and empty-row lists, for hosts without a DataFrame (e.g. chartbridge). A thin classmethod; the dataclass constructor already takes no DataFrame. Waiting on the owner.
 - Backends: blume's label pad is `fontsize * 0.7` used as pixels, so it changes with dpi (about 0.5 em at 100 dpi). From the label-pad worker.
 - Links: `add_connection` ends only at a data point of an axes; joining two tables needs an `add_column_axes` detour. Let `to` take a selection plus a point in its coordinates. From the gallery worker.
 - Layers: `square=True` (selection transform, `PatchLayer`) uses the longer side; an option for the shorter side would keep a circle inside a wide cell. From the gallery worker.
@@ -23,12 +23,6 @@ Scope (owner, 2026-12-18): 0.2 also holds the layout control from a house-style 
 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.
-
-#### Generic selection engine
-done when: a private subpackage (e.g. `_select/`) holds `TableSpec`, the header and row layouts and all key resolution, imports no matplotlib (a test checks `sys.modules` in a fresh interpreter), and returns a plain cell set that the matplotlib `Selection` wraps; public API and gallery images unchanged
-- [ ] Owner (via chartbridge, 2026-12-18): build the engine generic inside mpltablelayers so chartbridge's Table could use it later; extract to a package only later. Estimate sent to chartir: about 1,200 lines of pandas-only code (`_spec.py`, `headers.py`, `rows.py`, key resolution in `grid.py`), mostly moving code.
-- [ ] Interface sketch: `TableSpec.from_frame`, `Cells` (positions, `blocks`, `iter_cells`, `|`, `&`, `-`, `where`), selectors `loc`, `iloc`, `rows`, `labels`, `header`, `titles`, `cells`, `body`, and `Indexer` for the `x.loc[...]` syntax. Dependency: pandas.
-- [ ] Starts after "Selection coverage" and "Per cell or per group" are merged (both edit `grid.py`).
 
 ### Other table outputs
 After 0.2 (owner, 2026-12-18). Besides the matplotlib figure, export a table to other tools; the house-package exporter comes first.

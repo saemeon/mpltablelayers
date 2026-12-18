@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 import mpltablelayers as mtl
-from mpltablelayers import grid
+from mpltablelayers._select import keys
 
 matplotlib.use("Agg")
 
@@ -264,13 +264,13 @@ def test_iloc_expression_raises(flat):
 
 def test_function_without_data_raises(flat):
     with pytest.raises(TypeError, match="needs the data"):
-        grid.loc(flat.spec, lambda d: d["Q4"] > 10)
+        keys.loc(flat.spec, lambda d: d["Q4"] > 10)
     with pytest.raises(TypeError, match="needs the data"):
-        grid.rows(flat.spec, lambda d: d["Q4"] > 10)
+        keys.rows(flat.spec, lambda d: d["Q4"] > 10)
     with pytest.raises(TypeError, match="needs the data"):
-        grid.header(flat.spec, (0, lambda d: d.columns))
+        keys.header(flat.spec, (0, lambda d: d.columns))
     with pytest.raises(TypeError, match="needs the data"):
-        grid.iloc(flat.spec, lambda d: [0])
+        keys.iloc(flat.spec, lambda d: [0])
 
 
 # --- Selection.where ----------------------------------------------------------
@@ -436,16 +436,16 @@ def _extent(layer):
 
 
 def test_blocks(flat, multi):
-    assert flat.loc[["a", "c"], "Q4"]._blocks() == [((1, 2),), ((3, 2),)]
-    assert flat.loc[:, ["Q3", "name"]]._blocks() == [
+    assert flat.loc[["a", "c"], "Q4"].blocks() == [((1, 2),), ((3, 2),)]
+    assert flat.loc[:, ["Q3", "name"]].blocks() == [
         ((1, 1), (2, 1), (3, 1), (4, 1)),
         ((1, 3), (2, 3), (3, 3), (4, 3)),
     ]
-    assert len(flat.loc[["a", "b"], ["Q3", "Q4"]]._blocks()) == 1
-    assert flat.loc[["b", "a"], "Q4"]._blocks() == [((2, 2), (1, 2))]  # order kept
+    assert len(flat.loc[["a", "b"], ["Q3", "Q4"]].blocks()) == 1
+    assert flat.loc[["b", "a"], "Q4"].blocks() == [((2, 2), (1, 2))]  # order kept
     # title row 5 between data rows 4 and 6 does not split a block
-    assert len(multi.loc[:, ("2025", "H1")]._blocks()) == 1
-    assert len(multi.loc[[("North", "Oslo"), ("South", "Rome")], "2025"]._blocks()) == 2
+    assert len(multi.loc[:, ("2025", "H1")].blocks()) == 1
+    assert len(multi.loc[[("North", "Oslo"), ("South", "Rome")], "2025"].blocks()) == 2
 
 
 def test_blocks_of_an_l(flat):
@@ -453,7 +453,7 @@ def test_blocks_of_an_l(flat):
     selection = flat.loc[:, ["Q3", "Q4"]].where(
         np.array([[True, True], [True, False], [False, False], [False, False]])
     )
-    assert selection._blocks() == [((1, 1), (1, 2)), ((2, 1),)]
+    assert selection.blocks() == [((1, 1), (1, 2)), ((2, 1),)]
 
 
 def test_blocks_in_reading_order(flat):
@@ -469,7 +469,7 @@ def test_blocks_in_reading_order(flat):
         ]
     )
     selection = flat.loc[:, :].where(mask)
-    assert selection._blocks() == [
+    assert selection.blocks() == [
         ((1, 1), (1, 2), (2, 1), (2, 2)),
         ((2, 3),),
         ((3, 2),),

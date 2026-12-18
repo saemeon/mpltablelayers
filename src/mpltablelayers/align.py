@@ -13,7 +13,7 @@ import numpy as np
 from matplotlib.axes import Axes
 
 from . import _backend, _sizes
-from ._spec import Region
+from ._select.spec import Region
 
 if TYPE_CHECKING:
     from matplotlib.table import Cell
