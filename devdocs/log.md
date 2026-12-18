@@ -265,3 +265,6 @@ An empty row at the end of the data (`("_", None)`, `""`, `"_chart"`) is kept an
 `highlight.py`: `highlight_max`, `highlight_min`, `highlight_between`, `highlight_null` (pandas `Styler` names, `axis=` as pandas; `highlight_null` has no axis, as in pandas); one `PatchLayer` per cell; numbers only (text cells take no part); example `layers/plot_6_highlights.py`; the family is in the name families. Open: the default colour, light yellow `#fbe7a1`, for the owner.
 
 Checks by the coordinator after merging all three: pytest 858 passed; ty passes; prek passes; strict Sphinx build 37 of 37; 141 existing gallery images identical before and after; the chart-row and highlight pages viewed.
+
+## [2026-12-18] decision | Highlight default colour
+Owner: highlights default to the light shade `#e3eef8` of the gallery look, not the yellow `#fbe7a1` the worker proposed.

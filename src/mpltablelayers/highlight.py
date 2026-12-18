@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 __all__ = ["highlight_between", "highlight_max", "highlight_min", "highlight_null"]
 
-HIGHLIGHT_COLOR = "#fbe7a1"
+HIGHLIGHT_COLOR = "#e3eef8"
 _AXES: dict[Any, int | None] = {0: 0, "index": 0, 1: 1, "columns": 1, None: None}
 _INCLUSIVE = ("both", "neither", "left", "right")
 
