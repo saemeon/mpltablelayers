@@ -1,4 +1,6 @@
-"""# Styled hierarchical header
+"""
+Styled hierarchical header
+==========================
 
 A compact demo focused on the *table header itself* — what
 ``add_hierarchical_header`` gives you out of the box, combined with
@@ -17,16 +19,21 @@ import mpltablelayers as mtl
 # %%
 # Data: two metric groups × two sub-metrics across four regions.
 
-columns = pd.MultiIndex.from_tuples([
-    ("Revenue", "Actual"), ("Revenue", "Plan"),
-    ("Margin",  "Actual"), ("Margin",  "Plan"),
-])
+columns = pd.MultiIndex.from_tuples(
+    [
+        ("Revenue", "Actual"),
+        ("Revenue", "Plan"),
+        ("Margin", "Actual"),
+        ("Margin", "Plan"),
+    ]
+)
 regions = ["North", "South", "East", "West"]
 
 rng = np.random.default_rng(3)
 df = pd.DataFrame(
     rng.integers(80, 200, size=(4, 4)),
-    index=regions, columns=columns,
+    index=regions,
+    columns=columns,
 )
 
 # %%
@@ -55,27 +62,38 @@ table.scale(1, 1.55)
 # Passing ``zorder`` ensures the SpanCells paint in front of the blank top row.
 
 mtl.add_hierarchical_header(
-    table, columns, start_row=HDR_TOP, start_col=1,
+    table,
+    columns,
+    start_row=HDR_TOP,
+    start_col=1,
     default_properties={
         "zorder": 2,
         "text_props": {"color": "white", "weight": "bold"},
     },
     label_properties={
         "Revenue": {"facecolor": "#1f5f99"},
-        "Margin":  {"facecolor": "#1e6b44"},
+        "Margin": {"facecolor": "#1e6b44"},
     },
 )
 
 # %%
 # Row- and column-level styling via the package helpers — no manual cell loops.
 
-mtl.apply_table_row_property(table, row=HDR_BOT, property_dict={
-    "facecolor": "#e5e8eb",
-    "text_props": {"weight": "bold", "color": "#1c2833"},
-})
+mtl.apply_table_row_property(
+    table,
+    row=HDR_BOT,
+    property_dict={
+        "facecolor": "#e5e8eb",
+        "text_props": {"weight": "bold", "color": "#1c2833"},
+    },
+)
 
-mtl.apply_table_col_property(table, col=0, property_dict={
-    "text_props": {"weight": "bold", "ha": "left"},
-})
+mtl.apply_table_col_property(
+    table,
+    col=0,
+    property_dict={
+        "text_props": {"weight": "bold", "ha": "left"},
+    },
+)
 
 _ = plt.tight_layout()

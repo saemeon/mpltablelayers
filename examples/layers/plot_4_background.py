@@ -1,4 +1,6 @@
-"""# Background shading
+"""
+Background shading
+==================
 
 Color a rectangular region *behind* table cells using ``add_table_multispan_cell``
 with a low ``zorder`` so the cell text and borders remain visible.

@@ -1,4 +1,6 @@
-"""# Span text
+"""
+Span text
+=========
 
 Add a text label that spans multiple columns or rows using
 ``add_table_multispan_cell`` with a ``text`` argument.

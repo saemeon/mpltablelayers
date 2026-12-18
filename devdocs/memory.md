@@ -14,4 +14,4 @@ Gotchas, quirks and "deliberate, not a bug". Curated: rewrite entries as things 
 - **In pandas 3, `pd.Index(multiindex)` returns an Index of tuples, not the MultiIndex.** `TableSpec` keeps an existing Index unchanged for this reason.
 
 ## Docs
-- **mkdocs-gallery 0.10.4 uses `ast.Str`, removed in Python 3.14.** `docs/hooks/ast_compat.py` restores it; on 3.13 it does nothing. Remove the hook when mkdocs-gallery drops `ast.Str`.
+- **sphinx-gallery reads example text as reST, not Markdown.** It copies docstrings, `# %%` text cells and `GALLERY_HEADER.rst` into generated `.rst` pages; MyST applies only to `docs/*.md`.

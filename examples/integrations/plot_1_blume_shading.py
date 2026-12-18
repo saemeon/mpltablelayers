@@ -1,7 +1,12 @@
-"""# Shading, censoring, header spans, and annotations on a matplotlib table
+"""
+Shading, censoring, header spans, and annotations on a blume table
+==================================================================
 
 Four overlay layers using ``add_table_multispan_cell`` and
-``add_table_cell_annotation``:
+``add_table_cell_annotation``.
+
+blume's ``Table`` exposes the same ``get_celld()`` / ``get_figure()`` interface
+as ``matplotlib.table.Table``, so the approach is identical:
 
 - light blue **background shading** over a group of rows
 - black **censored region** with diagonal text
@@ -12,6 +17,7 @@ Four overlay layers using ``add_table_multispan_cell`` and
 # %%
 import matplotlib.pyplot as plt
 import pandas as pd
+from blume.table import table as blume_table
 
 from mpltablelayers import add_table_cell_annotation, add_table_multispan_cell
 
@@ -35,10 +41,7 @@ cell_text = [
     df.columns.tolist(),
     *df.values.tolist(),
 ]
-table = ax.table(cellText=cell_text, loc="center", edges="B")
-table.auto_set_font_size(False)
-table.set_fontsize(9)
-table.scale(1, 1.5)
+table = blume_table(ax, cellText=cell_text, loc="center", edges="B")
 
 # ── Layer 1: background shading ──────────────────────────────────────────────
 # light blue over Group A (data rows 2–5, all 5 cols)
@@ -63,9 +66,9 @@ censor.set_text_props(
 )
 
 # ── Layer 3a: full-width title header (row 0, all 5 cols) ────────────────────
+# blume Cell has no get_text(); SpanCell at zorder=3 covers underlying text anyway
 for c in range(5):
     hcell = table.get_celld()[(0, c)]
-    hcell.get_text().set_text("")
     hcell.visible_edges = ""
     hcell.set_facecolor("#1a5276")
 
@@ -83,11 +86,9 @@ title.set_text_props(
     color="white", ha="center", va="center", weight="bold", fontsize=11
 )
 
-
 # ── Layer 3b: "Scores" sub-header (row 1, cols 1–3) ─────────────────────────
 for c in [1, 2, 3]:
     hcell = table.get_celld()[(1, c)]
-    hcell.get_text().set_text("")
     hcell.visible_edges = ""
     hcell.set_facecolor("#2980b9")
 

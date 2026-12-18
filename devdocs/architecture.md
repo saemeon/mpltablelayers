@@ -1,28 +1,39 @@
 # Architecture
 
+## Docs
+
+Sphinx with sphinx-gallery and the pydata-sphinx-theme. `docs/conf.py` holds the configuration. Pages in `docs/*.md` are Markdown (myst-parser); `docs/api.md` renders the docstrings with autodoc and numpydoc. Build: `uv run sphinx-build -W --keep-going -b html docs docs/_build/html` (strict: a warning fails the build). `.github/workflows/docs.yml` runs the same build and deploys `docs/_build/html` to GitHub Pages on a push to main.
+
 ## Gallery
 
-The gallery plugin (`mkdocs.yml` → `plugins.gallery`) picks up every `.py` file under `examples/` recursively. Within a subsection it sorts by file name (`FileNameSortKey`).
+sphinx-gallery (`docs/conf.py` → `sphinx_gallery_conf`) runs every `plot_*.py` under `examples/` recursively and writes the pages to `docs/auto_examples/` (generated, gitignored). One subfolder is one section; sections sort by folder name, examples within a section by file name (`FileNameSortKey`).
 
 ### Where files go
 
 | Example | Directory |
 |---|---|
-| Core feature | `examples/` |
-| Gallery section (one per module, design note 14) | `examples/<section>/`, e.g. `examples/layout_core/` |
-| Integration with a table backend | `examples/integrations/` |
+| Layers on a table (shading, spans, shapes, arrows, text) | `examples/layers/` |
+| Layout core (selections, transforms) | `examples/layout_core/` |
+| Headers | `examples/headers/` |
+| Row labels | `examples/rows/` |
+| pandas Styler | `examples/styler/` |
+| Integration with a table back end (blume, plottable) | `examples/integrations/` |
 | Known limitation or caveat | `examples/known_limitations/` |
 
-Every folder under `examples/` needs a `README.md` (or `README.txt`): mkdocs-gallery aborts without one, and its text is the section intro.
+A new section from design note section 14 (Placement, Charts in cells, Alignment, One-call tables) gets its own folder. Every folder under `examples/` needs a `GALLERY_HEADER.rst`: sphinx-gallery leaves a folder without one out of the gallery. Its text is the section intro: a title underlined with `-` (the root `examples/GALLERY_HEADER.rst` with `=`), then one paragraph.
 
 ### File names
-- `plot_<N>_<short_slug>.py`: numbered, for ordered core examples. Use the number prefix when order matters.
-- `plot_<short_slug>.py`: un-numbered, for showcase sub-galleries.
+- `plot_<N>_<short_slug>.py`: numbered, for ordered examples. Use the number prefix when order matters.
+- `plot_<short_slug>.py`: un-numbered, for showcase examples.
 
 ### File structure
 
+All text is reST, not Markdown: sphinx-gallery copies the docstring and the text cells into a generated `.rst` page.
+
 ```python
-"""# <Page title: the gallery card title and the H1 heading>
+"""
+<Page title: the gallery card title and the H1 heading>
+=======================================================
 
 <One or two sentences on what this example shows.>
 """
@@ -31,20 +42,27 @@ Every folder under `examples/` needs a `README.md` (or `README.txt`): mkdocs-gal
 import matplotlib.pyplot as plt
 import pandas as pd
 
-import mpltablelayers
+import mpltablelayers as mtl
+
+# %%
+# Sub-heading
+# -----------
+# Text of the cell.
 
 # ... plotting code ...
 
 _ = plt.tight_layout()
 ```
 
-1. The module docstring comes first. Its first line is `"""# <Title>`; mkdocs-gallery renders the `#` line as the page H1 and the card caption.
-2. A `# %%` line goes directly before the imports. Further `# %%` lines start new cells; text after `# %%` becomes a sub-heading.
-3. The last line is `_ = plt.tight_layout()`, so the gallery does not print `None`.
-4. No `plt.show()`: the plugin captures figures itself.
+1. The module docstring comes first: the title, underlined with `=` as long as the title, then the text.
+2. A `# %%` line goes directly before the imports. Further `# %%` lines start new cells; their comment lines are the cell text, and a line underlined with `-` is a sub-heading.
+3. The last line is `_ = plt.tight_layout()`, in a cell that draws a figure: in a cell without one it adds an empty figure.
+4. No `plt.show()`: sphinx-gallery captures the figures itself.
 5. `figsize=(8, 5)` for one table, `(10, 6)` for side-by-side comparisons.
+6. A cell's last line must not be a bare call that returns an object, or assign it to `_`. (`capture_repr` is off in `docs/conf.py`, so it would not be printed, but the habit keeps examples portable.)
 
 ### Docstring prose
 - First line after the title: one declarative sentence that states the feature.
-- Parameter names in double backticks, e.g. ``` ``zorder`` ```.
-- Known-limitation files may use RST-style sub-headings (`Workarounds` underlined with `-`).
+- Parameter and function names in double backticks, e.g. ``` ``zorder`` ```.
+- An example of a pure module says what today's code draws and what waits for the `Table` object.
+- Known-limitation files may use reST sub-headings (`Workarounds` underlined with `-`).

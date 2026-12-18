@@ -1,4 +1,6 @@
-"""# Circle cell highlight
+"""
+Circle cell highlight
+=====================
 
 Draw a circle (or ellipse) around one or more table cells using
 ``add_table_cell_annotation`` with ``circle=True``.

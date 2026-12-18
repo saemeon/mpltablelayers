@@ -1,4 +1,6 @@
-"""# Plain matplotlib artists on cells
+"""
+Plain matplotlib artists on cells
+=================================
 
 A selection's ``transform`` places any matplotlib artist on table cells.
 

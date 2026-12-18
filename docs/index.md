@@ -1,24 +1,13 @@
 # mpltablelayers
 
-**mpltablelayers** adds styled overlay layers on top of
-[matplotlib](https://matplotlib.org/stable/api/table_api.html),
-[blume](https://github.com/swfiua/blume), and
-[plottable](https://github.com/znstrider/plottable) tables.
-
-## Features
-
-- **Background / Foreground shading** -- color rectangular regions behind or in front of cells
-- **Span text** -- text labels that span multiple columns or rows
-- **Hierarchical headers** -- automatic MultiIndex-aware header construction with per-span styling
-- **LaTeX cells** -- math-mode content rendered with MathJax or `usetex`
-- **Arrow annotations** -- arrows pointing to individual cells with labels
-- **Circle / ellipse highlights** -- outline a cell or a group of cells
-- **Property application** -- consistent styling at the table, row, column, cell, or range level
+**Tables for matplotlib, built from layers.** mpltablelayers draws tables from pandas DataFrames on [matplotlib](https://matplotlib.org/stable/api/table_api.html), [blume](https://github.com/swfiua/blume) and [plottable](https://github.com/znstrider/plottable). Its core idea is a layout core that keeps where each selection of cells sits and exposes it as a matplotlib transform. Every element on the table (a shade, a shape, a rule, a text, an arrow, an axes) is a plain matplotlib artist placed in that transform, so each element stays small and you can add your own with matplotlib alone. See the [gallery](auto_examples/index.rst) for what you can draw today, and [What is supported](status.md) for the status of each feature on the way to the first release.
 
 ## Installation
 
+mpltablelayers is not on PyPI yet. Install it from GitHub:
+
 ```bash
-pip install mpltablelayers
+pip install git+https://github.com/saemeon/mpltablelayers
 ```
 
 ## Quickstart
@@ -82,4 +71,12 @@ All `apply_table_*` functions accept a property dictionary:
 | `custom_modifiers` | List of callables invoked with the cell |
 | Any other key | Forwarded to `cell.set(**kwargs)` |
 
-See the [Examples](generated/gallery/index.md) gallery for focused demonstrations of each feature.
+See the [Examples](auto_examples/index.rst) gallery for focused demonstrations of each feature.
+
+```{toctree}
+:hidden:
+
+Gallery <auto_examples/index>
+status
+api
+```

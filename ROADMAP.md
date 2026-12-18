@@ -2,13 +2,15 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-## Todo
-- [ ] [Placement module](#placement-module)
 - [ ] [Header module](#header-module)
 - [ ] [Row label module](#row-label-module)
+- [ ] [Layers module](#layers-module)
+- [ ] [Placement module](#placement-module)
 - [ ] [Styler module](#styler-module)
+## Todo
 ## Review
 ## Ideas
+- Core: column widths in em or points that stay fixed when the figure is resized (today widths are axes fractions, so a row-label column set in em is converted once at build). From the header/row worker.
 - First PyPI release and a deployed docs site: the README says `pip install mpltablelayers` and links saemeon.github.io/mpltablelayers, but the package is not on PyPI and the docs URL returns 404.
 
 ## Topics

@@ -1,4 +1,6 @@
-"""# Point to cell
+"""
+Point to cell
+=============
 
 Draw an arrow from a text label to a specific table cell using
 ``add_table_arrow_annotation``.

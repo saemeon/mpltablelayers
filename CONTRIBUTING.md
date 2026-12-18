@@ -21,5 +21,7 @@ uv run pytest
 ## Building docs
 
 ```bash
-uv run mkdocs serve
+uv run sphinx-build -W --keep-going -b html docs docs/_build/html
 ```
+
+Then open `docs/_build/html/index.html`. The build runs every gallery example.

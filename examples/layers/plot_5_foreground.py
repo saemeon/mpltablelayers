@@ -1,4 +1,6 @@
-"""# Foreground overlay
+"""
+Foreground overlay
+==================
 
 Place a colored rectangle *on top of* table cells using ``add_table_multispan_cell``
 with ``zorder=3``.  Values above the table grid (zorder 0–2) cover the cell text

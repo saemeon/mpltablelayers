@@ -1,4 +1,6 @@
-"""# Shading, censoring, header spans, and annotations on a plottable table
+"""
+Shading, censoring, header spans, and annotations on a plottable table
+======================================================================
 
 Four overlay layers using ``add_plottable_multispan_cell`` and
 ``add_plottable_cell_annotation``:

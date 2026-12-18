@@ -1,4 +1,6 @@
-"""# Life Calendar
+"""
+Life Calendar
+=============
 
 Visualise a 80-year human lifespan as a 52 × 80 grid: fifty-two columns for the
 weeks within a year, eighty rows for years 0–79.

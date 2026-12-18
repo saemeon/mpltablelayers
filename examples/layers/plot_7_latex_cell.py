@@ -1,4 +1,6 @@
-"""# LaTeX cell content
+"""
+LaTeX cell content
+==================
 
 Render mathematical expressions inside table cells using matplotlib's mathtext
 renderer (no external LaTeX installation required).
