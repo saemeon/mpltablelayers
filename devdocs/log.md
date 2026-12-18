@@ -190,3 +190,6 @@ The docs build writes `llms.txt`, `llms-full.txt` and a Markdown copy of each pa
 
 ## [2026-12-18] done | Brackets and badges
 Merged `brackets.py` (`add_bracket`, `add_badge`, with `Selection` methods), 26 tests incl. rendered pixels after a resize, example `layers/plot_brackets_badges.py`; two transform gotchas in `devdocs/memory.md`. Checks by the coordinator: pytest 613 passed; ty passes; prek passes; strict Sphinx build 29 of 29; the example page viewed.
+
+## [2026-12-18] done | Footnote marks
+Merged `footnotes.py` (`add_footnote` and `Selection.add_footnote`), 51 tests incl. rendered pixels after a resize, example `layers/plot_5_footnotes.py`; notes below a table now stack in the order added (fix in `layers.add_note`). At merge, a loop variable `layers` that shadowed the module was renamed (ruff F402). Checks by the coordinator: pytest 667 passed; ty passes; prek passes; strict Sphinx build 30 of 30; the example page viewed.

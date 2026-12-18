@@ -8,6 +8,7 @@ five base layers.
 from __future__ import annotations
 
 import math
+import weakref
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, cast
@@ -726,7 +727,9 @@ def add_note(
     loc : {"left", "center", "right"}
         Alignment with the table's edges.
     pad : float
-        Space between the table and the note, in points.
+        Space between the table and the note, in points. Notes below the table
+        stack in the order they were added (footnote lists of `add_footnote`
+        included): the pad is then the space to the note before.
     **props
         Text properties, as ``Text.set``.
 
@@ -744,7 +747,37 @@ def add_note(
     props.setdefault("va", va)
     props.setdefault("fontsize", "small")
     layer = TextLayer(table.cells[:, :], text, (x, y), offset=(0, dy), **props)
+    if side == "below":
+        _stack_below(table, layer.artist, pad)
     return layer
+
+
+# texts below each table, in the order added, with the pad above each
+_BELOW: weakref.WeakKeyDictionary[Table, list[tuple[Artist, float]]] = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def _stack_below(table: Table, text: Artist, pad: float) -> None:
+    """Keep `text` `pad` points below the text added below `table` before it."""
+    if table not in _BELOW:
+        _BELOW[table] = []
+        table.backend.on_layout(lambda: _restack(table))
+    _BELOW[table].append((text, pad))
+
+
+def _restack(table: Table) -> None:
+    # each text sits on the table's transform, shifted down by the drawn height
+    # of the texts above it, so it follows the table and the texts' sizes
+    whole = table.cells[:, :].transform
+    dpi = _figure(table.cells[:, :]).dpi_scale_trans
+    bottom = top = whole.transform((0, 0))[1]
+    stack = [(t, pad) for t, pad in _BELOW[table] if t.get_figure(root=False)]
+    _BELOW[table] = stack
+    for text, pad in stack:
+        shift = (bottom - top) / dpi.get_matrix()[0, 0] - pad / 72
+        text.set_transform(whole + ScaledTranslation(0, shift, dpi))
+        bottom = text.get_window_extent().y0
 
 
 def annotate(

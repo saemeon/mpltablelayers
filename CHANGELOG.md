@@ -23,6 +23,16 @@ Before 1.0, a minor release can break the API.
   brace's curls keep their size when the table is resized.
 - `add_badge` (and `Selection.add_badge`): small boxed text next to a selection,
   or inside it with a negative `offset`, in points.
+- `add_footnote` and `Selection.add_footnote`: a mark (number, letter or
+  symbol) right after a cell's drawn text, on body, header or label cells, and
+  the notes listed below the table, numbered in reading order; the same note
+  keeps one mark.
+
+### Fixed
+
+- Notes below a table (`add_note`, and the note list of `add_footnote`) stack
+  in the order they were added; before, two `add_note(side="below")` calls
+  drew over each other.
 
 ## [0.1.1] - 2026-12-18
 

@@ -15,6 +15,7 @@ from .cellaxes import (
     plot_column,
 )
 from .cellmarks import add_icons, data_bars, delta_arrows
+from .footnotes import add_footnote
 from .grid import Selection
 from .headers import (
     HeaderLayout,
@@ -84,6 +85,7 @@ __all__ = [
     "add_axes",
     "add_badge",
     "add_bracket",
+    "add_footnote",
     "add_icons",
     "add_note",
     "add_patch",
@@ -91,15 +93,15 @@ __all__ = [
     "align_beside",
     "annotate",
     "booktabs",
+    "boxed",
+    "breaks_empty_labels",
+    "breaks_frequency",
     "cell_bar",
     "cell_dot",
     "cell_range",
     "cell_sparkline",
     "data_bars",
     "delta_arrows",
-    "boxed",
-    "breaks_empty_labels",
-    "breaks_frequency",
     "expand_auto",
     "expand_datetimes",
     "expand_intervals",

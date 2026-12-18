@@ -230,6 +230,12 @@ class Selection:
 
         return brackets.add_badge(self, *args, **kwargs)
 
+    def add_footnote(self, *args: Any, **kwargs: Any) -> Any:
+        """Mark each cell and list the note; see `mpltablelayers.add_footnote`."""
+        from . import footnotes
+
+        return footnotes.add_footnote(self, *args, **kwargs)
+
     def add_axes(self, *args: Any, **kwargs: Any) -> Any:
         """Add an axes over the selection; see `mpltablelayers.add_axes`."""
         from . import cellaxes
