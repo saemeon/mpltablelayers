@@ -160,3 +160,6 @@ Merged: label columns grow to fit with a fixed font size; whole-number columns s
 
 ## [2026-12-18] done | Type check passes in CI
 CI "Checks" passed on 91a70da. The repo has no `PYPI_API_TOKEN` secret (no Actions secrets at all), so nothing was left to delete on GitHub.
+
+## [2026-12-18] done | Release 0.1.1
+Coordinator published `v0.1.1` with `gh release create` on 9971136 (notes from the dated CHANGELOG section). The publish workflow passed; PyPI lists 0.1.0 and 0.1.1, and `uv pip install mpltablelayers==0.1.1` in a fresh environment gives version 0.1.1.
