@@ -2,14 +2,14 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Header module](#header-module)
-- [ ] [Row label module](#row-label-module)
 - [ ] [Layers module](#layers-module)
 ## Todo
 - [ ] [Gallery polish](#gallery-polish)
 ## Review
 - [ ] [Styler module](#styler-module)
 - [ ] [Placement module](#placement-module)
+- [ ] [Header module](#header-module)
+- [ ] [Row label module](#row-label-module)
 ## Ideas
 - Core: a `Table.artists` list (or a dict per style) for the artists that styles and layers add, so users can restyle or remove them; today the header/row styles tag them with gids. From the header/row worker.
 - Core: `table(..., fontsize=)` should turn matplotlib's auto font size off, as `ax.table` users expect; today auto size shrinks every cell to fit the longest label of a narrow label column. From the header/row worker.
@@ -33,13 +33,13 @@ done when: `grid` maps pandas keys (labels, tuples, slices, masks) and drawn int
 #### Header module
 done when: a column MultiIndex gives header levels, spans and breaks through a style; at least three styles (house-style, booktabs, boxed) and a custom one in the gallery section "Headers"; built-in expanders for Period, datetime, interval and split-text columns, and the break rules `empty_labels` and `frequency` (note 5)
 - [x] Pure part (no matplotlib): `headers.py` (`HeaderLayout.from_columns`, `.blanked()`, expanders, break rules, `HeaderStyle` and presets), `periods.py` (`parse`), 45 tests (checked by the coordinator 2026-12-18); take only these two files and `tests/test_headers.py`. Empty labels are `""`; the back end must draw them.
-- [ ] Drawing part and gallery section, after the matplotlib back end
+- [x] Drawing part and gallery section: `table(..., header=, header_layout=, rows=)`, private `_styles.py`, presets drawn as artists on `Selection.transform`, gallery sections `examples/header_styles/` and `examples/row_styles/`; checked by the coordinator 2026-12-18
 - Source: The house package `_build_header_rows`, `header_breaks`, `_period_levels`; mpltablelayers `resolve_header_spans`, `add_hierarchical_header`
 
 #### Row label module
 done when: a row MultiIndex gives indent, parent rows, title rows and empty rows through a style, tested; gallery section "Row labels" with several styles
 - [x] Pure part (no matplotlib): `rows.py` (`RowLayout.from_frame`, `RowStyle`, presets `indent`, `titles`, `columns`), 19 tests (checked by the coordinator 2026-12-18); branch `claude/row-layout-b1b25f`, take only `rows.py` and `tests/test_rows.py`
-- [ ] Drawing part and gallery section, after the matplotlib back end
+- [x] Drawing part and gallery section: `table(..., header=, header_layout=, rows=)`, private `_styles.py`, presets drawn as artists on `Selection.transform`, gallery sections `examples/header_styles/` and `examples/row_styles/`; checked by the coordinator 2026-12-18
 - Source: The house package `tablestyle.row_layout`, `drop_empty_rows`
 
 #### Layers module
@@ -69,6 +69,7 @@ done when: every gallery example follows the "Data and look" rules in `devdocs/a
 
 #### The house package on mpltablelayers
 done when: The house package's the house table function runs on mpltablelayers and the house package's pinned table exports (`tests/test_table_exports.py`) and examples are unchanged (owner)
+- Owner, 2026-12-18: the part of the interface the house package uses is a stable surface: small and simple (`mtl.table(...)`, header and row styles, the period expander and break rules, the selectors), guarded by contract tests, changed only with a deprecation; the rest may still break before its next release. List the surface in `devdocs/` when the port starts.
 
 ### Health
 

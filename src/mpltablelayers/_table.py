@@ -15,8 +15,8 @@ from matplotlib.transforms import Bbox, BboxTransformTo, Transform, TransformedB
 from . import _styled, grid
 from ._backend import Backend, MatplotlibBackend
 from ._spec import Region, TableSpec
-from .headers import HeaderLayout
-from .rows import RowLayout
+from .headers import HeaderLayout, HeaderStyle
+from .rows import RowLayout, RowStyle
 from .styler import is_styler
 
 __all__ = ["Table", "table"]
@@ -117,15 +117,18 @@ def table(
     data: pd.DataFrame | Any,
     ax: Axes | None = None,
     *,
+    header: HeaderStyle | None = None,
+    header_layout: HeaderLayout | None = None,
+    rows: RowStyle | None = None,
     empty_cols: Sequence[int] = (),
     **kwargs,
 ) -> Table:
     """Draw a DataFrame or a pandas Styler as a table.
 
     The column labels give the header rows (one per level) and the row labels give
-    one label column, as plain text. A Styler gives the cell styles and texts that
-    `read_styler` reads: fills, font weight and style, text colour, alignment,
-    formatted texts and hidden rows and columns.
+    the label column. Without styles, both are plain cell texts. A Styler gives the
+    cell styles and texts that `read_styler` reads: fills, font weight and style, text
+    colour, alignment, formatted texts and hidden rows and columns.
 
     Parameters
     ----------
@@ -133,6 +136,15 @@ def table(
         Data to draw, or a Styler of it, e.g. ``df.style.format("{:.1f}")``.
     ax : matplotlib.axes.Axes, optional
         Axes to draw in. If None, the current axes.
+    header : HeaderStyle, optional
+        How the header is drawn, e.g. `booktabs`. With a style, cells have no
+        edges unless ``edges`` is given. If None, plain header cells.
+    header_layout : HeaderLayout, optional
+        Header levels and spans. If None, from the columns; with a header style,
+        expanded by `expand_auto`.
+    rows : RowStyle, optional
+        How the row labels are drawn, e.g. `indented_rows`. If None, plain label
+        cells.
     empty_cols : sequence of int
         Data column positions with an empty column to their left; ``len(columns)``
         adds one after the last column. A position given twice adds two columns.
@@ -151,19 +163,21 @@ def table(
     UserWarning
         If a Styler sets CSS that the table does not draw, once per property.
     """
+    # _styles imports this module, so it is imported here
+    from . import _styles
+
     styled = _styled.read(data) if is_styler(data) else None
     if styled is not None:
         data = styled.data
     if ax is None:
         ax = plt.gca()
-    header = HeaderLayout.from_columns(data.columns)
-    rows = RowLayout.from_frame(data)
-    body = rows.data
-    spec = TableSpec.from_frame(body, header=header, rows=rows, empty_cols=empty_cols)
-    texts = _texts(spec, body, header, rows)
+    parts = _styles.prepare(data, header, header_layout, rows, empty_cols=empty_cols)
+    if header is not None:
+        kwargs.setdefault("edges", "open")
     backend = MatplotlibBackend()
-    backend.build(spec, texts, ax, **kwargs)
-    drawn = Table(body, spec, backend)
+    backend.build(parts.spec, parts.texts, ax, **kwargs)
+    drawn = Table(parts.body, parts.spec, backend)
+    _styles.draw(drawn, parts)
     if styled is not None:
         _styled.apply(drawn, styled)
     return drawn

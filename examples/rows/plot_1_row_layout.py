@@ -7,10 +7,9 @@ parent rows, title rows and empty rows.
 
 Each level of the index is one indent step. An outer label with a row of its own is a
 parent; a first-level label without a row of its own is a title, drawn once above its
-rows. A key such as ``("_", None)`` without values is an empty row. The layout is
-computed by today's code and drawn with ``make_table``, with the indent as spaces in the
-label text. The coming ``Table`` object will draw it with the row presets
-(``indented_rows``, ``title_rows``, ``label_columns``) and an indent in em.
+rows. A key such as ``("_", None)`` without values is an empty row. ``mtl.table``
+draws the layout with a row style; here the preset ``indented_rows`` (see "Row
+styles" for the others).
 """
 
 # %%
@@ -54,38 +53,28 @@ print("title rows:", layout.title_rows)
 print("empty rows:", layout.empty_rows)
 
 # %%
-# Drawn with make_table
-# ---------------------
-# The indent is four spaces per step, parent rows are bold, and ``make_table``
-# inserts the title and empty rows above the rows the layout names.
+# Drawn
+# -----
+# ``indented_rows`` indents each level by a step in em, draws parent and title labels
+# in bold and leaves the empty row blank.
 
 
-def draw(layout, height):
-    """Draw a row layout with make_table."""
-    labels = [
-        "    " * level + label for level, label in zip(layout.levels, layout.labels)
-    ]
-    shown = layout.data.set_axis(labels, axis=0)
-    parents = [i for i, parent in enumerate(layout.parents) if parent]
-    fig, ax = plt.subplots(figsize=(5, height))
-    # make_table puts the row labels left of the axes: leave room for them
-    fig.subplots_adjust(left=0.3, right=0.97, top=0.85, bottom=0.02)
+def draw(data, height):
+    """Draw a frame with indented row labels."""
+    fig, ax = plt.subplots(figsize=(6, height))
     ax.axis("off")
-    mtl.make_table(
-        shown,
+    t = mtl.table(
+        data,
         ax=ax,
-        title_rows=layout.title_rows,
-        empty_rows=layout.empty_rows,
-        cell_properties=[
-            ([(i, -1) for i in parents], {"text_props": {"weight": "bold"}})
-        ]
-        if parents
-        else None,
-        title_row_properties={"text_props": {"weight": "bold"}},
+        header=mtl.booktabs,
+        rows=mtl.indented_rows,
+        bbox=(0, 0, 1, 1),
+        fontsize=11,
     )
+    t.artist.auto_set_font_size(False)
 
 
-draw(layout, 3.6)
+draw(data, 4.2)
 
 # %%
 # Repeated keys with ``"_"`` markers
@@ -104,6 +93,6 @@ index = pd.MultiIndex.from_tuples(
     ]
 )
 data = pd.DataFrame({"2025": [154, 31, None, 133, 27]}, index=index)
-draw(mtl.RowLayout.from_frame(data), 2.2)
+draw(data, 2.6)
 
 _ = plt.tight_layout()
