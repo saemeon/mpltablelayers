@@ -27,5 +27,5 @@ Goal (owner, 2026-12-18): a first release as fast as possible; minor releases ma
 done when: `publish.yml` builds with `fetch-depth: 0`, `uv build` and `twine check`, then publishes with `id-token: write` and no environment (the owner's PyPI pending publisher has none, 2026-12-18) (YAML in the release worker's hand-over); `docs.yml` deploys the docs; the owner has made the PyPI pending publisher and set the Pages source "GitHub Actions" (owner); a `v0.1.0` GitHub release is published (owner) and `pip install mpltablelayers` works
 - [x] `publish.yml` on trusted publishing (checked with the GitHub workflow schema; first real run at the release)
 - [x] PyPI pending publisher (owner, 2026-12-18)
-- [ ] Pages source "GitHub Actions" (owner)
+- [x] Pages source "GitHub Actions" (owner, 2026-12-18)
 - [ ] `v0.1.0` release and `PYPI_API_TOKEN` deleted (owner)
