@@ -14,11 +14,6 @@ Every public name is importable from `mpltablelayers`.
    :members: wrap
 ```
 
-### Table builder
-
-`make_table(df, ax=None, **kwargs)` builds a styled matplotlib table from a DataFrame.
-Its docstring is not yet in numpydoc form, so it is not rendered here: see `help(mpltablelayers.make_table)`.
-
 ## Placement
 
 ```{eval-rst}
@@ -59,13 +54,6 @@ Its docstring is not yet in numpydoc form, so it is not rendered here: see `help
 
 The presets `plain_header`, `booktabs`, `boxed` and `grouped` are `HeaderStyle` values.
 
-### Drawn headers
-
-```{eval-rst}
-.. autofunction:: resolve_header_spans
-.. autofunction:: add_hierarchical_header
-```
-
 ## Row labels
 
 ```{eval-rst}
@@ -89,23 +77,6 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 ```{eval-rst}
 .. autofunction:: align_below
 .. autofunction:: align_beside
-```
-
-## Span cells
-
-```{eval-rst}
-.. autofunction:: add_table_multispan_cell
-.. autofunction:: add_plottable_multispan_cell
-.. autoclass:: SpanCell
-```
-
-## Cell annotations
-
-```{eval-rst}
-.. autofunction:: add_table_cell_annotation
-.. autofunction:: add_table_arrow_annotation
-.. autofunction:: add_plottable_cell_annotation
-.. autoclass:: CellEllipse
 ```
 
 ## Layers
@@ -141,13 +112,3 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 .. autofunction:: cell_dot
 .. autofunction:: cell_range
 ```
-
-## Cell styling
-
-```{eval-rst}
-.. autofunction:: apply_table_property
-.. autofunction:: apply_table_cell_property
-```
-
-`apply_table_row_property`, `apply_table_col_property` and `apply_table_range_property` apply a property dictionary to a row, a column or a range of cells.
-Their docstrings are not yet in numpydoc form, so they are not rendered here.

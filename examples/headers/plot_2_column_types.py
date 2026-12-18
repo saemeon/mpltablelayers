@@ -5,9 +5,9 @@ Timestamp, interval and text columns
 ``HeaderLayout.from_columns`` has built-in expanders for more column types: timestamps,
 intervals (bins) and text labels with a separator.
 
-The data keys stay as they are; only the drawn header changes. Each layout is computed
-by today's code and drawn with ``add_hierarchical_header``; the coming ``Table`` object
-will take ``expand=`` itself. ``expand_auto`` picks the expander from the column types.
+The data keys stay as they are; only the drawn header changes. ``mtl.table`` takes the
+expander as part of ``header_layout=``; with a header style and no layout, it picks the
+expander from the column types (``expand_auto``).
 """
 
 # %%
@@ -21,38 +21,19 @@ rng = np.random.default_rng(1)
 
 
 def draw(layout, data, title):
-    """Draw a header layout above the data with add_hierarchical_header."""
-    fig, ax = plt.subplots(figsize=(8, 2.2))
+    """Draw the data with a header layout and the grouped preset."""
+    fig, ax = plt.subplots(figsize=(6, 4.2))
     ax.axis("off")
-    ax.set_title(title, loc="left", fontsize=10)
-    header = [list(row) for row in layout.texts]
-    for span in layout.spans:
-        if span.width > 1:  # the span cell carries the label
-            for col in range(span.start_col, span.end_col + 1):
-                header[span.level][col] = ""
-    body = [[f"{v:.1f}" for v in row] for row in data.to_numpy()]
-    table = ax.table(
-        cellText=header + body,
-        rowLabels=[""] * layout.nlevels + list(data.index),
-        loc="center",
-        edges="open",
+    ax.set_title(title, loc="left", fontsize=11)
+    t = mtl.table(
+        data.round(1),
+        ax=ax,
+        header=mtl.grouped,
+        header_layout=layout,
+        bbox=(0, 0, 1, 0.95),
+        fontsize=11,
     )
-    table.auto_set_font_size(False)
-    table.set_fontsize(9)
-    table.scale(1, 1.4)
-    starts = [s.start_col for s in layout.spans if s.level == 0][1:]
-    mtl.add_hierarchical_header(
-        table,
-        layout.columns,
-        break_span=[layout.columns[c] for c in starts],
-        default_properties={
-            "facecolor": "#dbe6f2",
-            "edgecolor": "white",
-            "linewidth": 2,
-            "zorder": 2,
-            "text_props": {"weight": "bold", "ha": "center"},
-        },
-    )
+    t.artist.auto_set_font_size(False)
 
 
 # %%
@@ -62,7 +43,11 @@ def draw(layout, data, title):
 # quarter and month.
 
 columns = pd.date_range("2024-10-01", periods=6, freq="MS")
-data = pd.DataFrame(rng.normal(size=(2, 6)), index=["North", "South"], columns=columns)
+data = pd.DataFrame(
+    rng.normal(size=(5, 6)),
+    index=["North", "South", "East", "West", "Centre"],
+    columns=columns,
+)
 layout = mtl.HeaderLayout.from_columns(
     data.columns, expand=mtl.expand_datetimes(("year", "quarter", "month"))
 )
@@ -76,7 +61,9 @@ draw(layout, data, "expand_datetimes(('year', 'quarter', 'month'))")
 
 columns = pd.interval_range(0, 60, freq=10)
 data = pd.DataFrame(
-    rng.uniform(0, 30, size=(2, 6)), index=["2024", "2025"], columns=columns
+    rng.uniform(0, 30, size=(5, 6)),
+    index=["2021", "2022", "2023", "2024", "2025"],
+    columns=columns,
 )
 layout = mtl.HeaderLayout.from_columns(
     data.columns,
@@ -102,7 +89,9 @@ columns = [
     "Staff",
 ]
 data = pd.DataFrame(
-    rng.normal(2, 1, size=(2, 5)), index=["2024", "2025"], columns=columns
+    rng.normal(2, 1, size=(5, 5)),
+    index=["2021", "2022", "2023", "2024", "2025"],
+    columns=columns,
 )
 layout = mtl.HeaderLayout.from_columns(data.columns, expand=mtl.expand_split("|"))
 draw(layout, data, "expand_split('|')")

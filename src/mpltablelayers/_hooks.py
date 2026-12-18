@@ -1,8 +1,9 @@
 """One layout hook per matplotlib or blume table.
 
-A table places its cells in ``_update_positions``. `on_layout` runs callbacks right
-after it, and adds an invisible artist that lays the table out before anything else
-in the axes draws, so elements placed from the cells never draw a frame late.
+A table places its cells in ``_update_positions``; the back-end table classes call
+`run_hooks` right after it. `on_layout` registers a callback and adds an invisible
+artist that lays the table out before anything else in the axes draws, so elements
+placed from the cells never draw a frame late.
 """
 
 from __future__ import annotations
@@ -36,7 +37,8 @@ def on_layout(table, func: Callable[[], None]) -> None:
         hooks = []
         setattr(table, _HOOKS, hooks)
         if not getattr(type(table), "_mtl_runs_hooks", False):
-            _wrap_instance(table, hooks)
+            msg = f"{type(table).__name__} does not run layout hooks"
+            raise TypeError(msg)
         if table.axes is not None:
             table.axes.add_artist(_LayoutTrigger(table))
     hooks.append(func)
@@ -46,14 +48,3 @@ def run_hooks(table) -> None:
     """Run the callbacks of `table`; for table classes that call it themselves."""
     for func in getattr(table, _HOOKS, ()):
         func()
-
-
-def _wrap_instance(table, hooks: list) -> None:
-    update = table._update_positions
-
-    def _update_positions(renderer):
-        update(renderer)
-        for func in hooks:
-            func()
-
-    table._update_positions = _update_positions

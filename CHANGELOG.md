@@ -45,11 +45,17 @@ First release (0.1).
   mtl`); modules are internal.
 - Licence: MIT.
 - Python 3.10 or later.
-- A manual `cell.set_x()` no longer moves a span cell or ellipse at once; they
-  follow the cells at the next layout (draw, `get_window_extent`, tight layout).
 
 ### Removed
 
+- The overlay helpers from before the table object, replaced by `mtl.table`,
+  header and row styles and layers: `make_table`, `add_hierarchical_header`,
+  `resolve_header_spans`, `apply_table_property`, `apply_table_cell_property`,
+  `apply_table_row_property`, `apply_table_col_property`,
+  `apply_table_range_property`, `add_table_multispan_cell`,
+  `add_table_cell_annotation`, `add_table_arrow_annotation`,
+  `add_plottable_multispan_cell`, `add_plottable_cell_annotation`, `SpanCell`
+  and `CellEllipse`. `HeaderSpan` is now the span type of `HeaderLayout`.
 - The dependency on interceptor-registry.
 
 [Unreleased]: https://github.com/saemeon/mpltablelayers/commits/main

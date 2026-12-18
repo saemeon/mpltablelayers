@@ -3,7 +3,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ## In progress
 ## Todo
-- [ ] [Hard cut of the old helpers](#hard-cut-of-the-old-helpers)
 - [ ] [Small fixes for 0.1](#small-fixes-for-01)
 - [ ] [Table additions: rows, formats, artists](#table-additions-rows-formats-artists)
 - [ ] [Gallery polish](#gallery-polish)
@@ -11,6 +10,7 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - [ ] [Trusted publishing and first release](#trusted-publishing-and-first-release)
 ## Review
 ## Ideas
+- Docs: `devdocs/design-table-object.md` still describes the old helpers (module table, `make_table` as a thin wrapper); mark it as history or update it to `mtl.table`. From the hard-cut worker.
 - Layers: `map_cells` skips cells without a value, so a missing value in a selection stays unshaded; a keyword such as `skip_missing=False` would draw on them too. Public API, so not built. From the layers worker.
 - Layers: `sel.transform` is the union box, so one patch on a selection that skips title or empty rows also covers them; a per-cell form (`map_cells`) is the answer, and the gallery should show it. From the placement worker.
 - Core: `_styled.apply` sets Styler styles on matplotlib cells directly; once `Selection.set` exists (design note section 7), route it through `.set`, so Styler styles and user `.set` calls work together and are recorded. From the Styler worker.
@@ -20,11 +20,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ### First release (0.1)
 Goal (owner, 2026-12-18): a first release as fast as possible; minor releases may still break the API. The general-purpose table pieces live here. Decided: a table object built in steps, with `make_table` as a thin wrapper; keep the matplotlib, blume and plottable back ends; 0.1 holds all modules below. The gallery gets one section per module, each showing several configurations and use cases. Interface (owner, 2026-12-18): flat, everything public at the top level with clean names (e.g. `mtl.booktabs`, `mtl.expand_periods`), for discoverability; modules stay internal; the end goal, refactoring towards it is allowed. Design: `devdocs/design-table-object.md` (approved 2026-12-18); layers: `devdocs/brainstorm-layers.md` (accepted 2026-12-18). Name kept: mpltablelayers, tagline "Tables for matplotlib, built from layers".
-
-#### Hard cut of the old helpers
-done when: `make_table`, `add_hierarchical_header`, `resolve_header_spans`, `apply_table_*`, `add_table_multispan_cell`, `add_table_cell_annotation`, `add_table_arrow_annotation`, `add_plottable_*`, `SpanCell`, `CellEllipse` and their modules are gone from the package, `__all__`, tests and docs; the examples under "Headers" and "Rows" are redrawn with `mtl.table` (the pure layouts `HeaderLayout`, `RowLayout`, `expand_*`, `breaks_*` stay); CHANGELOG lists the removals; tests and the strict build pass
-- Owner, 2026-12-18: drop all; no downstream user imports them (checked: the downstream repo has its own copies).
-- Run first: the other items build on the smaller surface.
 
 #### Small fixes for 0.1
 done when: each fix has a regression test seen failing first
@@ -53,7 +48,8 @@ done when: `uv run prek run --all-files` passes with no changes
 ### Release
 
 #### Trusted publishing and first release
-done when: `publish.yml` builds with `fetch-depth: 0`, `uv build` and `twine check`, then publishes from a `pypi` environment with `id-token: write` (YAML in the release worker's hand-over); `docs.yml` deploys the docs; the owner has made the PyPI pending publisher, the GitHub environment `pypi` and the Pages source "GitHub Actions" (owner); a `v0.1.0` GitHub release is published (owner) and `pip install mpltablelayers` works
+done when: `publish.yml` builds with `fetch-depth: 0`, `uv build` and `twine check`, then publishes from a `pypi` environment with `id-token: write` (YAML in the release worker's hand-over); `docs.yml` deploys the docs; the owner has made the PyPI pending publisher and set the Pages source "GitHub Actions" (owner); a `v0.1.0` GitHub release is published (owner) and `pip install mpltablelayers` works
 - [ ] `publish.yml` on trusted publishing
-- [ ] PyPI pending publisher, GitHub environment `pypi`, Pages source (owner)
+- [x] PyPI pending publisher (owner, 2026-12-18)
+- [ ] Pages source "GitHub Actions" (owner)
 - [ ] `v0.1.0` release and `PYPI_API_TOKEN` deleted (owner)

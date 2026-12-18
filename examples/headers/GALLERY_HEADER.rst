@@ -1,7 +1,7 @@
 Headers
 -------
 
-Multi-level column headers. ``add_hierarchical_header`` draws the spans of a column
-MultiIndex today. ``HeaderLayout.from_columns`` computes the header levels and spans
-from flat columns of periods, timestamps, intervals or split texts, with break rules;
-the ``Table`` object will draw it with the header presets.
+Multi-level column headers. ``HeaderLayout.from_columns`` computes the header levels
+and spans from flat columns of periods, timestamps, intervals or split texts, with
+break rules; ``mtl.table`` draws the layout given as ``header_layout=`` with a header
+preset. ``Table.header`` selects header cells for layers.

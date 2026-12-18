@@ -65,8 +65,9 @@ _ = plt.tight_layout()
 2. A `# %%` line goes directly before the imports. Further `# %%` lines start new cells; their comment lines are the cell text, and a line underlined with `-` is a sub-heading.
 3. The last line is `_ = plt.tight_layout()`, in a cell that draws a figure: in a cell without one it adds an empty figure.
 4. No `plt.show()`: sphinx-gallery captures the figures itself.
-5. `figsize=(8, 5)` for one table, `(10, 6)` for side-by-side comparisons.
-6. A cell's last line must not be a bare call that returns an object, or assign it to `_`. (`capture_repr` is off in `docs/conf.py`, so it would not be printed, but the habit keeps examples portable.)
+5. Figure size as in "Data and look": between 4:3 and 3:2, e.g. `figsize=(6, 4.2)`.
+6. Each cell that draws a figure builds it completely: sphinx-gallery saves and closes the figures at the end of each cell, so a layer added in a later cell does not show. A later cell starts a new figure.
+7. A cell's last line must not be a bare call that returns an object, or assign it to `_`. (`capture_repr` is off in `docs/conf.py`, so it would not be printed, but the habit keeps examples portable.)
 
 ### Docstring prose
 - First line after the title: one declarative sentence that states the feature.
