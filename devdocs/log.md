@@ -187,3 +187,6 @@ Merged `cellmarks.py` (`data_bars`, `add_icons`, `delta_arrows`, with `Selection
 
 ## [2026-12-18] done | llms.txt for agents
 The docs build writes `llms.txt`, `llms-full.txt` and a Markdown copy of each page with sphinx-llm 1.2.0 (`sphinx_llm.txt`; `sphinx-llms-txt` is deprecated in its favour). llms.txt is the llmstxt.org proposal (v2.1), served from the site root by GitHub Pages. Timing pages, genindex and search are excluded; `llms_txt_details` gives the core API in a paragraph. A logging filter in `conf.py` drops only the Markdown builder's "unknown node type" warnings, so the strict build stays strict otherwise. Checks: strict build exit 0, 28 of 28 examples; llms.txt lists 42 pages; llms-full.txt 145 kB.
+
+## [2026-12-18] done | Brackets and badges
+Merged `brackets.py` (`add_bracket`, `add_badge`, with `Selection` methods), 26 tests incl. rendered pixels after a resize, example `layers/plot_brackets_badges.py`; two transform gotchas in `devdocs/memory.md`. Checks by the coordinator: pytest 613 passed; ty passes; prek passes; strict Sphinx build 29 of 29; the example page viewed.

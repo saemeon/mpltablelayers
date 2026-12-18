@@ -5,6 +5,7 @@ from ._spec import Region, TableSpec, Track
 from ._table import Table, table
 from ._version import __version__ as __version__
 from .align import align_below, align_beside
+from .brackets import add_badge, add_bracket
 from .cellaxes import (
     add_axes,
     cell_bar,
@@ -81,6 +82,8 @@ __all__ = [
     "TextLayer",
     "Track",
     "add_axes",
+    "add_badge",
+    "add_bracket",
     "add_icons",
     "add_note",
     "add_patch",

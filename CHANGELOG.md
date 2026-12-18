@@ -17,6 +17,12 @@ Before 1.0, a minor release can break the API.
   values draw left of a zero line, and cells without a number get no bar.
 - `mtl.add_icons` (and `Selection.add_icons`) draws an icon in each cell, chosen
   by thresholds; `mtl.delta_arrows` draws ▲ or ▼ by the sign of the value.
+- `add_bracket` (and `Selection.add_bracket`): a square bracket or a curly brace
+  along one side of a selection, with an optional label, at the selection's edge
+  or in the table margin (`outside=True`). Depth and gaps are in points; a
+  brace's curls keep their size when the table is resized.
+- `add_badge` (and `Selection.add_badge`): small boxed text next to a selection,
+  or inside it with a negative `offset`, in points.
 
 ## [0.1.1] - 2026-12-18
 

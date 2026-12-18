@@ -218,6 +218,18 @@ class Selection:
 
         return cellmarks.delta_arrows(self, *args, **kwargs)
 
+    def add_bracket(self, *args: Any, **kwargs: Any) -> Any:
+        """Bracket one side of the selection; see `mpltablelayers.add_bracket`."""
+        from . import brackets
+
+        return brackets.add_bracket(self, *args, **kwargs)
+
+    def add_badge(self, *args: Any, **kwargs: Any) -> Any:
+        """Write a badge next to the selection; see `mpltablelayers.add_badge`."""
+        from . import brackets
+
+        return brackets.add_badge(self, *args, **kwargs)
+
     def add_axes(self, *args: Any, **kwargs: Any) -> Any:
         """Add an axes over the selection; see `mpltablelayers.add_axes`."""
         from . import cellaxes

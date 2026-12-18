@@ -3,11 +3,13 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ## In progress
 - [ ] [Footnote marks](#footnote-marks)
-- [ ] [Brackets and badges](#brackets-and-badges)
 - [ ] [Table-to-chart links](#table-to-chart-links)
 ## Todo
 ## Review
 ## Ideas
+- Rows: an empty row at the end of the data is dropped, so it cannot hold a chart row under the table (the natural use of `add_row_axes`); today a labelled row with blank `formats` does it. From the chart-links worker.
+- Gallery: a test that each example's built page has one image per figure; splitting one figure over several `# %%` cells silently loses later layers. From the chart-links worker.
+- Layers: brackets and badges are tested on matplotlib only, not on plottable. From the brackets worker.
 - Rows: a `label_width=` keyword on `mtl.table` (in em) that fixes the label-column width and turns the fit off; today the fit only grows the column, so it cannot be made narrower. Not in 0.1.1 (coordinator, 2026-12-18). From the first-look worker.
 - Core: no public way to hide header or label texts, and in `t.artist.get_celld()` the label column is 0, not matplotlib's -1; a `t.header.set(visible=False)`-like call or a line in `devdocs/memory.md`. From the gallery worker.
 - Docs: `devdocs/design-table-object.md` still describes the old helpers (module table, `make_table` as a thin wrapper); mark it as history or update it to `mtl.table`. From the hard-cut worker.
@@ -23,9 +25,6 @@ Goal (owner, 2026-12-18): new features before the house-package port, which anot
 
 #### Footnote marks
 done when: a mark (number or symbol) after a cell's text, and the notes listed below the table in mark order; marks stay attached when the table moves or resizes; tests; gallery example
-
-#### Brackets and badges
-done when: a bracket or brace on one side of a selection with a label; a small boxed text next to a cell; both follow layout changes; tests; gallery example
 
 #### Table-to-chart links
 done when: an axes over a whole row or column with its x or y mapped to the cell centres; a colour key (swatch) in label cells; lines from a cell to a point in a chart axes; tests; gallery example
