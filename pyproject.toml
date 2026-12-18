@@ -4,7 +4,6 @@ dynamic = ["version"]
 description = "Styled table layers for matplotlib"
 keywords = ["matplotlib", "table", "matplotlib-table"]
 classifiers = [
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -21,15 +20,15 @@ authors = [
 maintainers = [
     { name = "Simon Niederberger", email = "s.niederberger@hotmail.com" },
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["matplotlib", "numpy", "pandas", "interceptor-registry>=0.0.2"]
 
 [project.urls]
 Homepage = "https://saemeon.github.io/mpltablelayers/"
 Repository = "https://github.com/saemeon/mpltablelayers"
 
-[project.optional-dependencies]
-test = ["pandas", "pytest", "pytest-cov"]
+[dependency-groups]
+test = ["pytest", "pytest-cov"]
 doc = [
     "mkdocs",
     "mkdocs-material",
@@ -40,15 +39,9 @@ doc = [
 dev = [
     "ruff",
     "ty",
-    "pandas",
     "prek",
-    "pytest",
-    "pytest-cov",
-    "mkdocs",
-    "mkdocs-material",
-    "mkdocs-gallery",
-    "mkdocstrings[python]",
-    "mike",
+    { include-group = "test" },
+    { include-group = "doc" },
 ]
 
 [build-system]
@@ -75,7 +68,7 @@ unresolved-import = "warn"
 
 [tool.ruff]
 line-length = 88
-target-version = "py39"
+target-version = "py310"
 exclude = ["src/mpltablelayers/_version.py"]
 
 [tool.ruff.lint]
