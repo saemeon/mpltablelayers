@@ -3,6 +3,10 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ## In progress
 ## Todo
+- [ ] [Data bars and icons](#data-bars-and-icons)
+- [ ] [Footnote marks](#footnote-marks)
+- [ ] [Brackets and badges](#brackets-and-badges)
+- [ ] [Table-to-chart links](#table-to-chart-links)
 ## Review
 ## Ideas
 - Rows: a `label_width=` keyword on `mtl.table` (in em) that fixes the label-column width and turns the fit off; today the fit only grows the column, so it cannot be made narrower. Not in 0.1.1 (coordinator, 2026-12-18). From the first-look worker.
@@ -14,6 +18,22 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - Core: column widths in em or points that stay fixed when the figure is resized (today widths are axes fractions, so a row-label column set in em is converted once at build). From the header/row worker.
 
 ## Topics
+
+### Release 0.2
+Goal (owner, 2026-12-18): new features before the house-package port, which another session does. Each feature is a configuration of the base layers, in its own module, with a gallery example. The coordinator decides new public names (matplotlib/pandas vocabulary) and logs them; the owner reviews them in the gallery before 0.2.
+
+#### Data bars and icons
+done when: a bar inside each cell of a selection, length by value (shared scale, negative values, NaN skipped); icon sets by thresholds and ▲/▼ delta arrows by sign; tests by drawn bounds; gallery example(s)
+
+#### Footnote marks
+done when: a mark (number or symbol) after a cell's text, and the notes listed below the table in mark order; marks stay attached when the table moves or resizes; tests; gallery example
+
+#### Brackets and badges
+done when: a bracket or brace on one side of a selection with a label; a small boxed text next to a cell; both follow layout changes; tests; gallery example
+
+#### Table-to-chart links
+done when: an axes over a whole row or column with its x or y mapped to the cell centres; a colour key (swatch) in label cells; lines from a cell to a point in a chart axes; tests; gallery example
+
 
 ### First release (0.1)
 Goal (owner, 2026-12-18): a first release as fast as possible; minor releases may still break the API. The general-purpose table pieces live here. Decided: a table object built in steps, with `make_table` as a thin wrapper; keep the matplotlib, blume and plottable back ends; 0.1 holds all modules below. The gallery gets one section per module, each showing several configurations and use cases. Interface (owner, 2026-12-18): flat, everything public at the top level with clean names (e.g. `mtl.booktabs`, `mtl.expand_periods`), for discoverability; modules stay internal; the end goal, refactoring towards it is allowed. Design: `devdocs/design-table-object.md` (approved 2026-12-18); layers: `devdocs/brainstorm-layers.md` (accepted 2026-12-18). Name kept: mpltablelayers, tagline "Tables for matplotlib, built from layers".
