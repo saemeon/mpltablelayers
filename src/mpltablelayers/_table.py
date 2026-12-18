@@ -113,7 +113,13 @@ class Table:
             bbox.set_points(union.get_points())
 
 
-def table(data: pd.DataFrame | Any, ax: Axes | None = None, **kwargs) -> Table:
+def table(
+    data: pd.DataFrame | Any,
+    ax: Axes | None = None,
+    *,
+    empty_cols: Sequence[int] = (),
+    **kwargs,
+) -> Table:
     """Draw a DataFrame or a pandas Styler as a table.
 
     The column labels give the header rows (one per level) and the row labels give
@@ -127,6 +133,10 @@ def table(data: pd.DataFrame | Any, ax: Axes | None = None, **kwargs) -> Table:
         Data to draw, or a Styler of it, e.g. ``df.style.format("{:.1f}")``.
     ax : matplotlib.axes.Axes, optional
         Axes to draw in. If None, the current axes.
+    empty_cols : sequence of int
+        Data column positions with an empty column to their left; ``len(columns)``
+        adds one after the last column. A position given twice adds two columns.
+        Empty columns do not shift ``loc`` and ``iloc``; they shift ``cells``.
     **kwargs
         Forwarded to the back end: ``loc``, ``bbox``, ``edges``, ``cellLoc``,
         ``fontsize`` and any keyword of `matplotlib.table.Table`.
@@ -149,7 +159,7 @@ def table(data: pd.DataFrame | Any, ax: Axes | None = None, **kwargs) -> Table:
     header = HeaderLayout.from_columns(data.columns)
     rows = RowLayout.from_frame(data)
     body = rows.data
-    spec = TableSpec.from_frame(body, header=header, rows=rows)
+    spec = TableSpec.from_frame(body, header=header, rows=rows, empty_cols=empty_cols)
     texts = _texts(spec, body, header, rows)
     backend = MatplotlibBackend()
     backend.build(spec, texts, ax, **kwargs)

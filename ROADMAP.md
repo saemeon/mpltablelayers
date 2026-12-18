@@ -5,11 +5,11 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - [ ] [Header module](#header-module)
 - [ ] [Row label module](#row-label-module)
 - [ ] [Layers module](#layers-module)
-- [ ] [Placement module](#placement-module)
 ## Todo
 - [ ] [Gallery polish](#gallery-polish)
 ## Review
 - [ ] [Styler module](#styler-module)
+- [ ] [Placement module](#placement-module)
 ## Ideas
 - Core: a `Table.artists` list (or a dict per style) for the artists that styles and layers add, so users can restyle or remove them; today the header/row styles tag them with gids. From the header/row worker.
 - Core: `table(..., fontsize=)` should turn matplotlib's auto font size off, as `ax.table` users expect; today auto size shrinks every cell to fit the longest label of a narrow label column. From the header/row worker.
@@ -27,7 +27,7 @@ Goal (owner, 2026-12-18): a first release as fast as possible, then the house pa
 #### Placement module
 done when: `grid` maps pandas keys (labels, tuples, slices, masks) and drawn ints to cells, with inserted rows and columns, tested against hand-built tables; gallery section "Placement"
 - [x] Pure part (no matplotlib): `_spec.py` (`TableSpec`, `Region`, `Track`), `grid.py` (`Selection`, `.loc`/`.iloc`/`.cells`/`header`/`labels`), 42 tests (checked by the coordinator 2026-12-18); branch `claude/placement-spec-*`, take only `_spec.py`, `grid.py`, `tests/layouts.py`, `tests/test_spec.py`, `tests/test_grid.py`. Exports wanted: `grid`, `Region`, `TableSpec`, `Track`, `Selection`. At merge: add to `devdocs/memory.md` that in pandas 3 `pd.Index(multiindex)` gives an Index of tuples. Not yet in the spec: texts and styles (back-end phase). `Selection` keeps drawn positions as `positions` (`.cells` is the selector). `one()` says "give the cell by its position (.iloc or .cells)".
-- [ ] Drawing part and gallery section, after the matplotlib back end
+- [x] Drawing part and gallery section: `.loc`/`.iloc`/`.cells` on drawn tables with inserted rows and columns, `table(..., empty_cols=)`, 44 tests by drawn bounds, `examples/placement/`; checked by the coordinator 2026-12-18
 - Source: The house package `_int_or_indexpos`, `cell_of`, original/drawn mappings (`table.py:152`, `:1220`, `:1552`)
 
 #### Header module

@@ -14,6 +14,7 @@ sphinx-gallery (`docs/conf.py` → `sphinx_gallery_conf`) runs every `plot_*.py`
 |---|---|
 | Layers on a table (shading, spans, shapes, arrows, text) | `examples/layers/` |
 | Layout core (selections, transforms) | `examples/layout_core/` |
+| Placement (`loc`, `iloc`, `cells`, inserted rows) | `examples/placement/` |
 | Headers | `examples/headers/` |
 | Row labels | `examples/rows/` |
 | pandas Styler | `examples/styler/` |

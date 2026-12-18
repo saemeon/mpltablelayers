@@ -11,6 +11,8 @@ Gotchas, quirks and "deliberate, not a bug". Curated: rewrite entries as things 
 - **`add_table_multispan_cell` defaults to `zorder=-1`** (background shading). For spans that must paint over the cells below (banners, category headers, total rules), pass `zorder=2` or higher. The same applies to `add_hierarchical_header`: add `"zorder": 2` to `default_properties` if the cells below have a fill.
 
 ## pandas
+- **A label slice on the rows of a drawn table often fails.** The rows keep their drawn order, so a row MultiIndex is rarely sorted, and pandas slices a MultiIndex by labels only if it is sorted (`UnsortedIndexError`). `t.loc` says so; use a list of keys, a mask or `.iloc`. The lookups themselves would warn (`PerformanceWarning`) on each call; `grid` silences that warning.
+- **A mask for `t.loc` has one value per row of `t.data`, not of the input frame.** Empty rows such as `("_", None)` are left out of `t.data` (`RowLayout.from_frame`), so a mask built on the input frame is too long. Build it on `t.data`.
 - **In pandas 3, `pd.Index(multiindex)` returns an Index of tuples, not the MultiIndex.** `TableSpec` keeps an existing Index unchanged for this reason.
 
 ## Docs

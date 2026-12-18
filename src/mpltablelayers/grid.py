@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import warnings
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -35,6 +37,11 @@ __all__ = [
 
 Cell = tuple[int, int]
 _NO_KEY = "no key of the DataFrame; give a full key, e.g. a tuple of a MultiIndex"
+_MASK = (
+    "a boolean mask has one value per data row ({n_rows}) or data column "
+    "({n_cols}); inserted rows and columns (empty rows from the data included) "
+    "are not data rows"
+)
 
 
 @dataclass(frozen=True, eq=False)
@@ -191,10 +198,23 @@ def loc(spec: TableSpec, key: Any) -> Selection:
         len(spec.index), len(spec.columns), spec.index, spec.columns
     )
     try:
-        found = frame.loc[key]
+        with _quiet_lexsort():
+            found = frame.loc[key]
+    except pd.errors.UnsortedIndexError as err:
+        msg = (
+            f"{key!r}: pandas slices a MultiIndex by labels only if it is sorted, "
+            "and the rows keep their drawn order; give a list of keys, a mask or "
+            f"positions (.iloc) ({err})"
+        )
+        raise KeyError(msg) from err
     except KeyError as err:
         msg = f"{key!r}: {_NO_KEY}"
         raise KeyError(msg) from err
+    except IndexError as err:
+        if not _has_mask(key):
+            raise
+        msg = _MASK.format(n_rows=len(spec.index), n_cols=len(spec.columns))
+        raise IndexError(msg) from err
     row_key, col_key = _split_key(key, spec.index)
     selection = _body_selection(spec, found, row_key, col_key)
     return selection
@@ -214,7 +234,14 @@ def iloc(spec: TableSpec, key: Any) -> Selection:
     """
     frame = _position_frame(len(spec.index), len(spec.columns))
     row_key, col_key = _split_key(key, None)
-    selection = _body_selection(spec, frame.iloc[key], row_key, col_key)
+    try:
+        found = frame.iloc[key]
+    except IndexError as err:
+        if not _has_mask(key):
+            raise
+        msg = _MASK.format(n_rows=len(spec.index), n_cols=len(spec.columns))
+        raise IndexError(msg) from err
+    selection = _body_selection(spec, found, row_key, col_key)
     return selection
 
 
@@ -326,7 +353,8 @@ def _body_selection(
 def _label_positions(index: pd.Index, key: Any, what: str) -> list[int]:
     series = pd.Series(np.arange(len(index)), index=index)
     try:
-        found = series.loc[key]
+        with _quiet_lexsort():
+            found = series.loc[key]
     except KeyError as err:
         msg = f"{what} {key!r}: {_NO_KEY}"
         raise KeyError(msg) from err
@@ -344,9 +372,29 @@ def _split_key(key: Any, index: pd.Index | None) -> tuple[Any, Any]:
 
 def _is_full_key(key: tuple, index: pd.MultiIndex) -> bool:
     try:
-        return key in index
+        with _quiet_lexsort():
+            return key in index
     except TypeError:
         return False
+
+
+@contextlib.contextmanager
+def _quiet_lexsort() -> Iterator[None]:
+    # rows stay in drawn order, so a MultiIndex is often not sorted; pandas then
+    # warns on every lookup, which says nothing about the selection
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", pd.errors.PerformanceWarning)
+        yield
+
+
+def _has_mask(key: Any) -> bool:
+    parts = key if isinstance(key, tuple) else (key,)
+    return any(
+        not isinstance(part, str | slice)
+        and np.ndim(part) == 1
+        and pd.api.types.is_bool_dtype(np.asarray(part))
+        for part in parts
+    )
 
 
 def _unique(positions: list[Cell]) -> tuple[Cell, ...]:
