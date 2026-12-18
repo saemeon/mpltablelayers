@@ -217,3 +217,6 @@ Owner: an axes from `add_axes`, `add_row_axes` or `add_column_axes` has no frame
 
 ## [2026-12-18] decision | Cell axes option: axis_off=True
 Owner: the option is `axis_off=True` by default, `axis_off=False` for a normal axes. "frameless" was the wrong word: in matplotlib the frame (`frameon`) is the axes patch, while the option turns the axis off (`set_axis_off`). Considered: `axis=True` to opt in; the owner preferred `axis_off`.
+
+## [2026-12-18] decision | Layout control is part of 0.2
+Owner: steps 5 to 11 (all layout control items) belong to 0.2; the release waits for them. `Selection.set` is split out as its own item (it is the base of the header and title row options) and absorbs the idea of hiding header or label texts. Order: header breaks, small fixes, alignment and the `Selection.set` design start now; sizes in points after `Selection.set` merges (both touch the core); header style and title row options build on `Selection.set`.
