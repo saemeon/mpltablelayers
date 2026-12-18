@@ -2,6 +2,9 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
+- [ ] [Outlines above cell borders](#outlines-above-cell-borders)
+- [ ] [Connections between tables](#connections-between-tables)
+- [ ] [Empty rows by key](#empty-rows-by-key)
 ## Todo
 ## Review
 ## Ideas
@@ -9,12 +12,9 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - Engine: `Cells.rects()` for the shared block format with chartbridge (proposal, 2026-12-18, pending owner review): (row_start, row_stop, col_start, col_stop) on the drawn grid, 0-based, half-open, exact and disjoint, row-major; unlike `blocks()` it never covers unselected title or empty rows. A host mixin reads only `host.table_spec()` and `host.table_data()`.
 - Engine: a second `TableSpec` constructor from a row index, a column index and plain title-row and empty-row lists, for hosts without a DataFrame (e.g. chartbridge). A thin classmethod; the dataclass constructor already takes no DataFrame. Waiting on the owner.
 - Backends: blume's label pad is `fontsize * 0.7` used as pixels, so it changes with dpi (about 0.5 em at 100 dpi). From the label-pad worker.
-- Links: `add_connection` ends only at a data point of an axes; joining two tables needs an `add_column_axes` detour. Let `to` take a selection plus a point in its coordinates. From the gallery worker.
 - Layers: `square=True` (selection transform, `PatchLayer`) uses the longer side; an option for the shorter side would keep a circle inside a wide cell. From the gallery worker.
-- Rows: select an empty row by its key (e.g. `t.rows["_chart"]`); today only `t.cells[-1, ...]` reaches it, since empty rows are not in `t.data`. From the chart-row worker.
 - Core: `set(text=...)` works because `text` is a `Text` property, but `set` does not document it; document it or add a cleaner way to write a label in an empty cell. From the chart-row worker.
 - Gallery: `chart_links/plot_0_trend_across_rows.py` could use an empty chart row instead of a labelled "Trend" row. From the chart-row worker.
-- Layers: an outline from `highlight_*` or `outline` with `fill=False` sits below the cell borders (zorder 2.5), so it needs a negative `pad` to show; consider a higher default zorder for outlines. From the highlight worker.
 - Core: `Selection.values` gives None for header cells and for missing body values alike; a helper for "body cells with values" would save each feature from checking `spec.region`. From the highlight worker.
 
 ## Topics
@@ -25,6 +25,19 @@ Scope (owner, 2026-12-18): 0.2 also holds the layout control from a house-style 
 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.
+
+### Ideas before 0.2
+Owner (2026-12-18): build three ideas before 0.2; no hurry with the release.
+
+#### Outlines above cell borders
+done when: an outline (`outline`, `highlight_*` with `fill=False`, a rule where it applies) is visible over the cell borders without a negative `pad`, existing images unchanged except where an outline was hidden or needed the pad workaround
+- [ ] Today patches sit below the cell edges (zorder 2.5), so an outline needs `pad=-3` to show.
+
+#### Connections between tables
+done when: `add_connection` can end at a cell of another table (a selection plus a point in its cell coordinates), following both layouts; the rank-change example uses it instead of the `add_column_axes` detour
+
+#### Empty rows by key
+done when: `t.rows`, `t.cells`-free selection of an empty row by its key works (e.g. `t.rows["_chart"]`), in the engine only; the chart-row example uses it instead of `t.cells[-1, ...]`
 
 ### Other table outputs
 After 0.2 (owner, 2026-12-18). Besides the matplotlib figure, export a table to other tools; the house-package exporter comes first.
