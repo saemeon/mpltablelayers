@@ -38,11 +38,6 @@ h2{margin-top:2em;border-bottom:1px solid #ccc}
 <td>read</td>
 </tr>
 <tr>
-<td>The house package <code>table.py</code> <code>add_table_cell_axes</code> (:358), <code>_attach_below_chart</code> (:1611)</td>
-<td>both functions</td>
-<td>read</td>
-</tr>
-<tr>
 <td>great_tables reference index (posit-dev.github.io/great-tables/reference/)</td>
 <td>index blurbs, via a fetch agent</td>
 <td>read (index only)</td>
@@ -625,7 +620,7 @@ h2{margin-top:2em;border-bottom:1px solid #ccc}
 <li><code>get_window_extent(renderer) -&gt; Bbox</code> and <code>__call__(renderer) -&gt; Bbox</code>: the callable form is accepted by <code>annotate</code> as <code>xycoords=sel</code>.
    Checked on matplotlib 3.11.2 (scratch script, 2026-12-18): <code>Bbox.set_points</code> moves every point transformed by a <code>BboxTransformTo</code> on it; <code>annotate</code> accepts a <code>Transform</code> or a callable returning a <code>Bbox</code> as <code>xycoords</code>, but not an object that only has <code>get_window_extent</code>; <code>ConnectionPatch</code> accepts a <code>Transform</code> but not a callable. So <code>transform</code> is the form that works everywhere.
    These two are the biggest lever in this brainstorm: one S item that makes every matplotlib annotation tool work on table cells.</li>
-<li><strong>Re-placement.</strong> Today each <code>SpanCell</code> and <code>CellEllipse</code> puts six interceptors on two anchor cells. Proposal: one hook per table (<code>Backend.on_layout</code>, after the positions) updates all live bboxes, then all layers. Fewer hooks, one order, and layers that span many cells cost the same as one-cell layers. Axes layers use an axes locator (the house package's <code>add_table_cell_axes</code>), which calls the same update.</li>
+<li><strong>Re-placement.</strong> Today each <code>SpanCell</code> and <code>CellEllipse</code> puts six interceptors on two anchor cells. Proposal: one hook per table (<code>Backend.on_layout</code>, after the positions) updates all live bboxes, then all layers. Fewer hooks, one order, and layers that span many cells cost the same as one-cell layers. Axes layers use an axes locator, which calls the same update.</li>
 <li><strong>Z-order.</strong> matplotlib draws the table as one artist: each cell's fill and text together, in <code>Table.draw</code>. A layer is either below the whole table or above it; it cannot go between a cell's fill and its text. Below only shows where the cells are transparent (today's gotcha in <code>devdocs/memory.md</code>: <code>edges="open"</code> removes the fill). Two options:</li>
 <li>A: named bands: <code>"back"</code> (below the table, cells made transparent where a back layer sits) and <code>"front"</code> (above). Simple; a back layer forces transparent cells.</li>
 <li>B: the back end draws cell fills itself as back-band layers and turns the cells' own fill off. Then fills, heat, data bars and shades compose in one order, and text is always on top. More work in the back end (M), but one model.
@@ -634,7 +629,7 @@ h2{margin-top:2em;border-bottom:1px solid #ccc}
 <li><strong>Units.</strong> Offsets and paddings in points, sizes inside a cell as fractions of the cell. Matches matplotlib (<code>offset points</code>, <code>transAxes</code>). The row indent uses em (design 6); a layer <code>pad</code> could also accept em. Decide one unit for <code>pad</code> across layers.</li>
 <li><strong>Values.</strong> Value layers (heat, data bar, icons, markers, per-cell plots) need the data behind the cells: <code>Selection.values</code> (the DataFrame values, not the texts).</li>
 <li><strong>Removal.</strong> Each layer has <code>remove()</code>: removes its artists and its entry in the table's layer list.</li>
-<li><strong>Export record.</strong> <code>Table.history</code> (design 9) records each layer as kind, data keys, region and parameters. A layer that takes a callable (value → colour) records its result per cell (colour, icon), not the callable. Axes layers record the rectangle and kind <code>"axes"</code>; their content is not exportable. The house package's export then reads highlights from shade, heat and highlight layers.</li>
+<li><strong>Export record.</strong> <code>Table.history</code> records each layer as kind, data keys, region and parameters. A layer that takes a callable (value → colour) records its result per cell (colour, icon), not the callable. Axes layers record the rectangle and kind <code>"axes"</code>; their content is not exportable.</li>
 <li><strong>Legend.</strong> Value layers can return legend handles (icon set classes, heat colourbar).</li>
 </ol>
 <h3>2.2 Base layers</h3>
@@ -697,8 +692,8 @@ h2{margin-top:2em;border-bottom:1px solid #ccc}
 <li><strong>Icon fonts, emoji and flag assets.</strong> Reason: font and asset dependencies, licences. We take glyphs, markers or image arrays from the user.</li>
 <li><strong>A rule language for conditional formatting</strong> (Excel-like "top 10 %", "above average"). Reason: Python callables and the pandas Styler (design 7) already do it. We take a callable or a Styler.</li>
 <li><strong>Interactivity</strong> (hover, tooltips, sorting). Reason: matplotlib output is static; mplcursors works on our artists if a user wants it.</li>
-<li><strong>Other output formats</strong> (HTML, LaTeX, Word). Reason: great_tables, gt and flextable do that well. Only the <code>TableSpec</code> and <code>history</code> record leave the package, for the house package's export.</li>
-<li><strong>House styles.</strong> Reason: presets show the parts; a house style (the house package) is a configuration in its own package.</li>
+<li><strong>Other output formats</strong> (HTML, LaTeX, Word). Reason: great_tables, gt and flextable do that well. Only the <code>TableSpec</code> and <code>history</code> record leave the package.</li>
+<li><strong>Organisation styles.</strong> Reason: presets show the parts; an organisation's own style is a configuration in its own package.</li>
 </ul>
 <h2>4. The name</h2>
 <p>PyPI checks (2026-12-18). <code>uv pip index versions &lt;name&gt;</code> does not exist in the installed uv (it prints the help), so I used the PyPI JSON API (<code>https://pypi.org/pypi/&lt;name&gt;/json</code>, 404 = free):</p>
@@ -751,7 +746,7 @@ h2{margin-top:2em;border-bottom:1px solid #ccc}
 <li>Pro: short; keeps "layers".</li>
 <li>Con: loses the matplotlib signal; could be any table tool (data frames, databases).</li>
 </ul>
-<p><strong>Proposal: A.</strong> The design makes the layer idea literal (everything after the spec is a layer on a selection), so the name describes the package better now than before. Use the tagline "Tables for matplotlib, built from layers" in the README and PyPI summary to say that it is the table engine. If the owner wants a rename, do it before the first PyPI upload: nothing is released, so it costs only the repo, the docs URL and the house package's imports now, and much more later.</p>
+<p><strong>Proposal: A.</strong> The design makes the layer idea literal (everything after the spec is a layer on a selection), so the name describes the package better now than before. Use the tagline "Tables for matplotlib, built from layers" in the README and PyPI summary to say that it is the table engine. If the owner wants a rename, do it before the first PyPI upload: nothing is released, so it costs only the repo and the docs URL now, and much more later.</p>
 <h2>5. First release and later</h2>
 <p>Fast first release (0.1): the layers that the design already lists, plus the items that give the most for the least.</p>
 <table>
@@ -780,7 +775,7 @@ h2{margin-top:2em;border-bottom:1px solid #ccc}
 </tr>
 <tr>
 <td>Span axes (<code>add_axes</code> over a rectangle) and <code>t.plot</code> per cell</td>
-<td>the owner's wish; S on top of the house package's locator</td>
+<td>the owner's wish; S with an axes locator</td>
 </tr>
 <tr>
 <td>Heat colouring</td>

@@ -165,3 +165,6 @@ src/mpltablelayers/_version.py
 
 # moved-aside local output (never deleted)
 tmp/
+
+# local notes and word list (never on GitHub)
+local/

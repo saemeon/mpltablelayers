@@ -23,25 +23,23 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 ## Topics
 
 ### First release (0.1)
-Goal (owner, 2026-12-18): a first release as fast as possible, then the house package runs on it and its table code shrinks; minor releases may still break the API until the house package's next release. The general-purpose table pieces live here, and the house package becomes one configuration of them. Decided: a table object built in steps, with `make_table` as a thin wrapper; design for the house package now; keep the matplotlib, blume and plottable back ends; 0.1 holds all modules below. The gallery gets one section per module, each showing several configurations and use cases. Interface (owner, 2026-12-18): flat, everything public at the top level with clean names (e.g. `mtl.booktabs`, `mtl.expand_periods`), for discoverability; modules stay internal; the end goal, refactoring towards it is allowed. Design: `devdocs/design-table-object.md` (approved 2026-12-18); layers: `devdocs/brainstorm-layers.md` (accepted 2026-12-18). Name kept: mpltablelayers, tagline "Tables for matplotlib, built from layers". Sources: the house package's `table.py`, `tablestyle.py` (HEAD bfd9313); the house package session's answer of 2026-12-18 is summarised in `devdocs/log.md`.
+Goal (owner, 2026-12-18): a first release as fast as possible; minor releases may still break the API. The general-purpose table pieces live here. Decided: a table object built in steps, with `make_table` as a thin wrapper; keep the matplotlib, blume and plottable back ends; 0.1 holds all modules below. The gallery gets one section per module, each showing several configurations and use cases. Interface (owner, 2026-12-18): flat, everything public at the top level with clean names (e.g. `mtl.booktabs`, `mtl.expand_periods`), for discoverability; modules stay internal; the end goal, refactoring towards it is allowed. Design: `devdocs/design-table-object.md` (approved 2026-12-18); layers: `devdocs/brainstorm-layers.md` (accepted 2026-12-18). Name kept: mpltablelayers, tagline "Tables for matplotlib, built from layers".
 
 #### Placement module
 done when: `grid` maps pandas keys (labels, tuples, slices, masks) and drawn ints to cells, with inserted rows and columns, tested against hand-built tables; gallery section "Placement"
 - [x] Pure part (no matplotlib): `_spec.py` (`TableSpec`, `Region`, `Track`), `grid.py` (`Selection`, `.loc`/`.iloc`/`.cells`/`header`/`labels`), 42 tests (checked by the coordinator 2026-12-18); branch `claude/placement-spec-*`, take only `_spec.py`, `grid.py`, `tests/layouts.py`, `tests/test_spec.py`, `tests/test_grid.py`. Exports wanted: `grid`, `Region`, `TableSpec`, `Track`, `Selection`. At merge: add to `devdocs/memory.md` that in pandas 3 `pd.Index(multiindex)` gives an Index of tuples. Not yet in the spec: texts and styles (back-end phase). `Selection` keeps drawn positions as `positions` (`.cells` is the selector). `one()` says "give the cell by its position (.iloc or .cells)".
 - [x] Drawing part and gallery section: `.loc`/`.iloc`/`.cells` on drawn tables with inserted rows and columns, `table(..., empty_cols=)`, 44 tests by drawn bounds, `examples/placement/`; checked by the coordinator 2026-12-18
-- Source: The house package `_int_or_indexpos`, `cell_of`, original/drawn mappings (`table.py:152`, `:1220`, `:1552`)
 
 #### Header module
-done when: a column MultiIndex gives header levels, spans and breaks through a style; at least three styles (house-style, booktabs, boxed) and a custom one in the gallery section "Headers"; built-in expanders for Period, datetime, interval and split-text columns, and the break rules `empty_labels` and `frequency` (note 5)
+done when: a column MultiIndex gives header levels, spans and breaks through a style; at least three styles (plain, booktabs, boxed) and a custom one in the gallery section "Headers"; built-in expanders for Period, datetime, interval and split-text columns, and the break rules `empty_labels` and `frequency` (note 5)
 - [x] Pure part (no matplotlib): `headers.py` (`HeaderLayout.from_columns`, `.blanked()`, expanders, break rules, `HeaderStyle` and presets), `periods.py` (`parse`), 45 tests (checked by the coordinator 2026-12-18); take only these two files and `tests/test_headers.py`. Empty labels are `""`; the back end must draw them.
 - [x] Drawing part and gallery section: `table(..., header=, header_layout=, rows=)`, private `_styles.py`, presets drawn as artists on `Selection.transform`, gallery sections `examples/header_styles/` and `examples/row_styles/`; checked by the coordinator 2026-12-18
-- Source: The house package `_build_header_rows`, `header_breaks`, `_period_levels`; mpltablelayers `resolve_header_spans`, `add_hierarchical_header`
+- Source: mpltablelayers `resolve_header_spans`, `add_hierarchical_header`
 
 #### Row label module
 done when: a row MultiIndex gives indent, parent rows, title rows and empty rows through a style, tested; gallery section "Row labels" with several styles
 - [x] Pure part (no matplotlib): `rows.py` (`RowLayout.from_frame`, `RowStyle`, presets `indent`, `titles`, `columns`), 19 tests (checked by the coordinator 2026-12-18); branch `claude/row-layout-b1b25f`, take only `rows.py` and `tests/test_rows.py`
 - [x] Drawing part and gallery section: `table(..., header=, header_layout=, rows=)`, private `_styles.py`, presets drawn as artists on `Selection.transform`, gallery sections `examples/header_styles/` and `examples/row_styles/`; checked by the coordinator 2026-12-18
-- Source: The house package `tablestyle.row_layout`, `drop_empty_rows`
 
 #### Layers module
 done when: on top of the layout core, five base layers (`PatchLayer`, `PathLayer`, `TextLayer`, `AxesLayer`, `LinkLayer`) and a per-cell `map`; in 0.1 these configurations: shade, span, ellipse, circle, box and rounded box via `Selection.add_patch(...)`, rules, heat colouring, a note below the table; `Selection.annotate(text, ...)` as matplotlib's `annotate`; all on matplotlib and blume, shapes also on wrapped plottable tables; gallery section "Layers" shows each method and the same result built from a base layer
@@ -54,26 +52,19 @@ done when: on top of the layout core, five base layers (`PatchLayer`, `PathLayer
 
 #### Charts in cells
 done when: an axes can cover a cell or a span of cells (an `AxesLayer` on the layout core) selected by key, by content or by drawn position, and follows layout changes; gallery section "Charts in cells" (sparkline, bar, shared scale)
-- Source: The house package `add_table_cell_axes` (`table.py:358`)
 
 #### Table aligned to an axes
 done when: a table can sit below an x axis with column edges in data units (dates too), and next to a y axis with rows matching bars; both follow resizing and limit changes; gallery section "Alignment"
-- Source: The house package `_attach_below_chart` (`table.py:1611`); the y-axis case is new
 
 #### Styler module
 done when: a pandas Styler gives colours, bold, italic, text colour, alignment, formats and hidden rows/columns; unknown CSS warns; gallery section "pandas Styler"
 - [x] Pure part (no matplotlib): `styler.py` (`read_styler`, `StyledTable`, `CellStyle`, helpers), 79 tests (checked by the coordinator 2026-12-18); take only `styler.py` and `tests/test_styler.py`.
 - [x] Drawing part and gallery section: `table()` accepts a Styler; private `_styled.py` applies fills, font weight and style, text colour, alignment, display text and hidden rows/columns; example `examples/styler/plot_2_draw_styler.py`; 293 tests and strict Sphinx build checked by the coordinator 2026-12-18
-- Source: The house package `tablestyle.read_styler` and helpers (pandas and stdlib only); a test guards the pandas Styler internals
 
 #### Gallery polish
 done when: every gallery example follows the "Data and look" rules in `devdocs/architecture.md` (neutral made-up data, thumbnail figure between 4:3 and 3:2 with a small table, finished look), checked by viewing each page and its card; the scraper crops empty space (e.g. `matplotlib_scraper` with `bbox_inches="tight"`) if that helps; the owner has looked at the gallery (owner)
 - Owner, 2026-12-18: some examples do not look good; wide tables give poor square thumbnails.
 - Run after the four drawing workers are merged, since they add examples.
-
-#### The house package on mpltablelayers
-done when: The house package's the house table function runs on mpltablelayers and the house package's pinned table exports (`tests/test_table_exports.py`) and examples are unchanged (owner)
-- Owner, 2026-12-18: the part of the interface the house package uses is a stable surface: small and simple (`mtl.table(...)`, header and row styles, the period expander and break rules, the selectors), guarded by contract tests, changed only with a deprecation; the rest may still break before its next release. List the surface in `devdocs/` when the port starts.
 
 ### Health
 

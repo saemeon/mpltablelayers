@@ -27,8 +27,8 @@ repos:
       - id: ruff-format
   - repo: local
     hooks:
-      - id: no-host-brand
-        name: no internal brand name in the repo
-        language: pygrep
-        entry: "(?i)(?<![A-Za-z0-9+/])snb"
-        exclude: ^\.pre-commit-config\.yaml$
+      - id: local-words
+        name: no word from the local word list
+        language: system
+        entry: python3 tools/check_local_words.py
+        exclude: ^local/

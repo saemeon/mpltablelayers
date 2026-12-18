@@ -19,3 +19,4 @@ Styled overlay layers (span cells, background shading, multi-level headers) on t
 - `blume` and `plottable` are supported back ends but not runtime dependencies: they are in the `doc` dependency group (for their gallery examples), not in `[project] dependencies`.
 - Public interface is flat (owner, 2026-12-18): every public name is importable from `mpltablelayers`; modules are internal. Design: `devdocs/design-table-object.md`.
 - sphinx-gallery writes `docs/auto_examples/`. Do not edit those files by hand.
+- `local/` is untracked: notes on downstream users and the word list of the `local-words` hook. Read it before work for a downstream package; never commit its content.
