@@ -8,15 +8,57 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - Rows: an empty row at the end of the data is dropped, so it cannot hold a chart row under the table (the natural use of `add_row_axes`); today a labelled row with blank `formats` does it. From the chart-links worker.
 - Gallery: a test that each example's built page has one image per figure; splitting one figure over several `# %%` cells silently loses later layers. From the chart-links worker.
 - Layers: brackets and badges are tested on matplotlib only, not on plottable. From the brackets worker.
-- Rows: a `label_width=` keyword on `mtl.table` (in em) that fixes the label-column width and turns the fit off; today the fit only grows the column, so it cannot be made narrower. Not in 0.1.1 (coordinator, 2026-12-18). From the first-look worker.
 - Core: no public way to hide header or label texts, and in `t.artist.get_celld()` the label column is 0, not matplotlib's -1; a `t.header.set(visible=False)`-like call or a line in `devdocs/memory.md`. From the gallery worker.
 - Docs: `devdocs/design-table-object.md` still describes the old helpers (module table, `make_table` as a thin wrapper); mark it as history or update it to `mtl.table`. From the hard-cut worker.
 - Layers: `map_cells` skips cells without a value, so a missing value in a selection stays unshaded; a keyword such as `skip_missing=False` would draw on them too. Public API, so not built. From the layers worker.
 - Layers: `sel.transform` is the union box, so one patch on a selection that skips title or empty rows also covers them; a per-cell form (`map_cells`) is the answer, and the gallery should show it. From the placement worker.
 - Core: `_styled.apply` sets Styler styles on matplotlib cells directly; once `Selection.set` exists (design note section 7), route it through `.set`, so Styler styles and user `.set` calls work together and are recorded. From the Styler worker.
-- Core: column widths in em or points that stay fixed when the figure is resized (today widths are axes fractions, so a row-label column set in em is converted once at build). From the header/row worker.
 
 ## Topics
+
+### Layout control
+Feedback from a house-style wrapper built on 0.1.1 (14 points, 2026-12-18): what the wrapper had to do by hand. Each item below groups the points it covers.
+
+#### Sizes in points at draw
+done when: row heights and column widths are kept in points or em and laid out at each draw; a pixel test after a resize and after an axes height change passes
+- [ ] Row heights in points, laid out at draw; today they are axes fractions from `_approx_text_height` at build, so a later axes height change squashes the rows (point 14).
+- [ ] A row with multi-line label or cell texts grows; the wrapper scales such rows by 1 + 0.75 * (lines - 1) (point 9).
+- [ ] Data columns share the axes width, with the label columns on top; today each drawn column gets 1/n, label columns counted in (point 1).
+- [ ] The label-column fit also shrinks, or `label_width=` (em) fixes it; today it only grows (point 2; was an idea).
+- [ ] Column widths in em or points that stay fixed on resize (was an idea).
+
+#### Header style options
+done when: `HeaderStyle` takes a row height, a vertical alignment, a cell edge width and a line left of each label, with a gallery example
+- [ ] Header row height and vertical alignment; the wrapper scales header cells by 1.4 and sets `va="bottom"` (point 3).
+- [ ] With `span="blank"`, one vertical line left of each label and none left of a blank repeat; `vertical_lines="groups"`/`"all"` draw elsewhere, and double with `span="spancell"` (point 4).
+- [ ] An edge width for the cell edges; `rule_width` covers only the rules (point 5).
+
+#### Header breaks by default
+done when: "2025" above its quarters stops at the year column with `expand_auto`, for a DataFrame and a Styler, without a hand-built `HeaderLayout`
+- Q!: Should `mtl.table` apply `breaks_frequency` and `breaks_empty_labels` by default when it expands columns, or take a `breaks=` keyword?
+  - why: today an expanded "2025" runs on over the next column unless the user builds `HeaderLayout.from_columns(..., breaks=[...])`, and for a Styler must read `styler.data.columns` (point 7)
+  - options: default on, `breaks=` to change | only a `breaks=` keyword | leave as is
+  - proposed: default on, `breaks=` to change
+Notes: the wrapper builds `HeaderLayout.from_columns(columns, expand=expand_auto, breaks=[breaks_frequency, breaks_empty_labels])`.
+
+#### Title row options
+done when: `RowStyle` takes the title row height, the title alignment and its padding; the `mode` docstring says when "titles" differs from "indent"
+- [ ] Title row height and text padding (point 6); title alignment, e.g. flush left and top; today the text is centred with a fixed 2 pt offset and the wrapper moves each text with gid `mtl-title-text` (point 11).
+- [ ] Docstring: "titles" differs from "indent" only for a first-level label with a row of its own (`("A", None)`): it gets the title look and its children one indent step less. Indexes without such rows draw the same (checked by the coordinator, 2026-12-18).
+
+#### Alignment below the tick labels
+done when: `align_below` places the table below the x axis' tight box at each draw; a test with long tick labels after a resize passes
+- [ ] Today the table overlaps the tick labels; the wrapper measures `ax.xaxis.get_tightbbox` once and adds it to `pad`, which does not follow later layout changes (point 8).
+
+#### Small fixes from the wrapper feedback
+done when: the three points below are done or dropped with a log entry
+- [ ] jinja2: the Styler route needs it (pandas' `.style`); declare an extra `mpltablelayers[styler]` or raise a clear error (point 10).
+- [ ] The error for an empty outer label (`("", "Row 1")`) says to write `("Row 1", None)` for plain rows above the first title (point 12).
+- [ ] `Selection.add_axes` calls `fig.add_axes`, so a library that styles every new axes styles cell axes too; an option for a plain, frameless axes (point 13).
+- Q: Name of the option for a plain cell axes?
+  - why: the old helper made a plain axes with `axis("off")`; a wrapping library's axes styling reaches cell axes today
+  - options: `frameless=True` | `plain=True` | default plain, `axis=True` to keep the frame
+  - proposed: `frameless=True`
 
 ### Release 0.2
 Goal (owner, 2026-12-18): new features before the house-package port, which another session does. Each feature is a configuration of the base layers, in its own module, with a gallery example. The coordinator decides new public names (matplotlib/pandas vocabulary) and logs them; the owner reviews them in the gallery before 0.2.

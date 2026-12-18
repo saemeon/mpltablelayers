@@ -202,3 +202,6 @@ Owner agreed after a review of all 66 public names: names form families by their
 
 ## [2026-12-18] done | README with an example and "Under the hood"
 The README now has badges, a figure at the top (two header levels, indented rows, shaded rows, data bars, an outline, a footnote, a bracket, a note), its code under "Example", "What it provides" by name family, and "Under the hood" (selection transform, plain artists). Modelled on the busdayaxis README. `tools/readme_figure.py` draws `docs/assets/showcase.png` from the README code; `tests/test_readme.py` runs every README code block (seen failing with `add_patch`). Checks: pytest 697 passed; ty passes; prek passes.
+
+## [2026-12-18] decision | Triage of the wrapper feedback (14 points)
+A house-style wrapper on 0.1.1 sent 14 friction points. Grouped into six backlog items under the new topic "Layout control" in ROADMAP.md: sizes in points at draw (points 1, 2, 9, 14), header style options (3, 4, 5), header breaks by default (7, with a Q!), title row options (6, 11), alignment below the tick labels (8), small fixes (10, 12, 13, with a Q). The ideas `label_width=` and "column widths in em" merged into "Sizes in points at draw". Checked: `RowStyle(mode="titles")` differs from "indent" only for a first-level label with its own row; noted as a docstring task.
