@@ -15,6 +15,8 @@ Names form families by their first word, so they sort together in autocompletion
 
 Sphinx with sphinx-gallery and the pydata-sphinx-theme. `docs/conf.py` holds the configuration. Pages in `docs/*.md` are Markdown (myst-parser); `docs/api.md` renders the docstrings with autodoc and numpydoc. Build: `uv run sphinx-build -W --keep-going -b html docs docs/_build/html` (strict: a warning fails the build). `.github/workflows/docs.yml` runs the same build and deploys `docs/_build/html` to GitHub Pages on a push to main.
 
+The figure at the top of `README.md` is `docs/assets/showcase.png`, drawn from the README's "Example" code by `tools/readme_figure.py`: run it after that code changes. `tests/test_readme.py` runs every Python block of the README.
+
 For agents, the build also writes `llms.txt` (an index, llmstxt.org), `llms-full.txt` (all pages in one file) and a Markdown copy of each page (`page.html.md`, `page.md`), with the extension `sphinx_llm.txt` (sphinx-llm). Its Markdown builder warns "unknown node type" for nodes it skips (gallery images, abbreviations, numpydoc classifiers); a filter in `conf.py` drops only these warnings. The description at the top of `llms.txt` is `llms_txt_details` in `conf.py`: update it when the core API changes.
 
 ## Gallery
