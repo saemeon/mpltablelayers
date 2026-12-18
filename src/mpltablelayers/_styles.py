@@ -245,8 +245,8 @@ def _draw_header(
         if wanted:
             artists.append(_hline(ax, sel.transform, y, style.rule_width, gid))
 
-    for row0, col in _vertical_lines(spec, layout, style):
-        sel = t.cells[row0:n_levels, col]
+    for row0, row1, col in _vertical_lines(spec, layout, style):
+        sel = t.cells[row0:row1, col]
         line = Line2D(
             [0, 0], [0, 1], transform=sel.transform, color="k",
             linewidth=style.rule_width, zorder=LINE_ZORDER, clip_on=False,
@@ -268,16 +268,33 @@ def _draw_header(
 
 def _vertical_lines(
     spec: TableSpec, layout: HeaderLayout, style: HeaderStyle
-) -> list[tuple[int, int]]:
-    """Return (first header row, drawn column) of each line at a column's left."""
+) -> list[tuple[int, int, int]]:
+    """Return (first row, row after the last, drawn column) of each line at a left.
+
+    Lines in one column that touch join into one, so no line is drawn twice.
+    """
     if style.vertical_lines == "none":
         return []
-    levels = [0] if style.vertical_lines == "groups" else range(layout.nlevels)
-    lines = []
+    n_levels = layout.nlevels
+    levels = [0] if style.vertical_lines == "groups" else range(n_levels)
+    rows: dict[int, set[int]] = {}
     for span in layout.spans:
         col = spec.drawn_col(span.start_col)
-        if span.level in levels and col > 0:
-            lines.append((span.level, col))
+        if span.level not in levels or col == 0:
+            continue
+        if style.vertical_lines == "labels":
+            if span.label:
+                rows.setdefault(col, set()).add(span.level)
+        else:
+            rows.setdefault(col, set()).update(range(span.level, n_levels))
+    lines = []
+    for col, covered in sorted(rows.items()):
+        ordered = sorted(covered)
+        start = ordered[0]
+        for prev, row in zip(ordered, [*ordered[1:], None], strict=True):
+            if row != prev + 1:
+                lines.append((start, prev + 1, col))
+                start = row
     return lines
 
 

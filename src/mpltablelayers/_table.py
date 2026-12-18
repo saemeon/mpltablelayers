@@ -41,8 +41,8 @@ class Table:
     """A drawn table, with selections bound to it.
 
     Make it with `table`, or wrap a plottable table with `Table.wrap`. Selections
-    (`loc`, `iloc`, `cells`, `rows`, `header`, `labels`) return a `Selection` whose
-    ``transform`` follows the drawn cells.
+    (`loc`, `iloc`, `cells`, `rows`, `header`, `labels`, `titles`) return a
+    `Selection` whose ``transform`` follows the drawn cells.
 
     Attributes
     ----------
@@ -128,6 +128,18 @@ class Table:
         MultiIndex, slices, lists and boolean masks.
         """
         return _Indexer(self, grid.rows)
+
+    @property
+    def titles(self) -> grid.Selection:
+        """Select every cell of the title rows, the title texts included.
+
+        Title rows are the rows a row style inserts above each group of rows
+        (`RowStyle`). Set their look with `Selection.set`, e.g.
+        ``t.titles.set(height=1.4, ha="left", va="top")``. Empty if the table has
+        no title rows.
+        """
+        selection = replace(grid.titles(self.spec), table=self)
+        return selection
 
     @property
     def artists(self) -> list[Artist]:

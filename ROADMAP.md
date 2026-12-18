@@ -2,8 +2,6 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Title row options](#title-row-options)
-- [ ] [Header style options](#header-style-options)
 ## Todo
 - [ ] [Sizes in points at draw](#sizes-in-points-at-draw)
 ## Review
@@ -29,18 +27,7 @@ done when: row heights and column widths are kept in points or em and laid out a
 - [ ] The label-column fit also shrinks, or `label_width=` (em) fixes it; today it only grows (point 2; was an idea).
 - [ ] Column widths in em or points that stay fixed on resize (was an idea).
 - [ ] `set(height=)` reads its base from a row that `set` has not touched, and `align_below` sets cell heights itself, so the base differs after `align_below`; take the row heights recorded in `Table._row_heights` over here. From the Selection.set worker.
-
-#### Header style options
-done when: header row height, vertical alignment, edge width and the lines left of labels are set through `Selection.set`, with a gallery example
-- [ ] Header row height and vertical alignment; the wrapper scales header cells by 1.4 and sets `va="bottom"` (point 3).
-- [ ] With `span="blank"`, one vertical line left of each label and none left of a blank repeat; `vertical_lines="groups"`/`"all"` draw elsewhere, and double with `span="spancell"` (point 4).
-- [ ] An edge width for the cell edges; `rule_width` covers only the rules (point 5).
-
-#### Title row options
-done when: title row height, title alignment and padding are set with `Selection.set` on the title rows (or a `RowStyle` setting that calls it); the `mode` docstring says when "titles" differs from "indent"
-- [ ] Title row height and text padding (point 6); title alignment, e.g. flush left and top; today the text is centred with a fixed 2 pt offset and the wrapper moves each text with gid `mtl-title-text` (point 11).
-- [ ] A public selector for title rows, `t.titles` (as `t.rows`), so `t.titles.set(...)` styles them; today the gallery uses `t.cells[t.spec.title_rows(), :]`. Name decided by the coordinator (2026-12-18). From the Selection.set worker.
-- [ ] Docstring: "titles" differs from "indent" only for a first-level label with a row of its own (`("A", None)`): it gets the title look and its children one indent step less. Indexes without such rows draw the same (checked by the coordinator, 2026-12-18).
+- [ ] The `pad` of a title text is a fraction of the first column's width; give text pads in em or points. From the title-rows worker.
 
 ### First release (0.1)
 Goal (owner, 2026-12-18): a first release as fast as possible; minor releases may still break the API. The general-purpose table pieces live here. Decided: a table object built in steps, with `make_table` as a thin wrapper; keep the matplotlib, blume and plottable back ends; 0.1 holds all modules below. The gallery gets one section per module, each showing several configurations and use cases. Interface (owner, 2026-12-18): flat, everything public at the top level with clean names (e.g. `mtl.booktabs`, `mtl.expand_periods`), for discoverability; modules stay internal; the end goal, refactoring towards it is allowed. Design: `devdocs/design-table-object.md` (approved 2026-12-18); layers: `devdocs/brainstorm-layers.md` (accepted 2026-12-18). Name kept: mpltablelayers, tagline "Tables for matplotlib, built from layers".

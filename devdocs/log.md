@@ -237,3 +237,11 @@ Checks by the coordinator after merging all three: pytest 715 passed; ty passes;
 
 ## [2026-12-18] done | Selection.set
 `sel.set(**props) -> Selection` as approved (`devdocs/design-selection-set.md`): `_cellprops.py` routes keys to cell or text, records row heights (`Table._row_heights`) and span texts (`Table._span_texts`, replacing gid lookups); va top/bottom in matplotlib and blume cells with a 0.25 em pad; header style, row style and the Styler apply through `set`. Example `selections/plot_3_set_properties.py`. Fixed on the way: Styler CSS on a spanning header label reaches the label. Checks by the coordinator: pytest 743 passed (27 new tests failed before, incl. rendered pixels after a resize); ty passes; prek passes; strict Sphinx build 33 of 33; all 131 existing gallery images identical before and after (pixel compare); new example viewed. Feedback taken into the roadmap: `t.titles` selector (title row options), the height base after `align_below` (sizes in points).
+
+## [2026-12-18] done | Header style options
+Header row height, vertical alignment and edge width go through `Selection.set` (`t.header[:].set(height=1.4, va="bottom")`, `t.cells[:, :].set(linewidth=...)`); no new `HeaderStyle` fields (owner: one general `set`). New value `vertical_lines="labels"` (name decided by the coordinator): one line left of each header label, none left of a blank repeat, with both span kinds. Fixed: "all" and "groups" drew two overlapping lines in one column. Example `headers/plot_4_header_options.py`.
+
+## [2026-12-18] done | Title row options
+`Table.titles` (a property; title rows have no data keys) selects the title rows with their title texts, so `t.titles.set(height=, ha=, va=, pad=)` styles them; `RowStyle.title_props` takes the same keys. The `mode` docstring says when "titles" differs from "indent". The fixed 2 pt offset was already gone with `Selection.set`. Example `rows/plot_3_title_rows.py`; `selections/plot_3_set_properties.py` uses `t.titles`.
+
+Checks by the coordinator after merging both: pytest 766 passed; ty passes; prek passes; strict Sphinx build 35 of 35; 134 existing gallery images identical before and after (pixel compare); both new examples viewed.

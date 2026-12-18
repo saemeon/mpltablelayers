@@ -20,6 +20,9 @@ Before 1.0, a minor release can break the API.
   edge, on matplotlib and blume tables. A text over several cells (a spanning
   header label, a title text) counts as the text of each cell it covers, so
   `set` reaches it without a gid. `visible=False` hides header or label texts.
+- `Table.titles` selects the title rows, title texts included, so
+  `t.titles.set(height=1.4, ha="left", va="top", pad=0.02)` sets their height,
+  alignment and padding. `RowStyle.title_props` takes the same keys.
 - `Table.align_below`, `Table.align_beside` and `Table.plot_column`, so every
   public function on a selection or a table is also a method of the same name.
 - `mtl.data_bars` (and `Selection.data_bars`) draws a bar inside each cell, its
@@ -37,6 +40,9 @@ Before 1.0, a minor release can break the API.
   symbol) right after a cell's drawn text, on body, header or label cells, and
   the notes listed below the table, numbered in reading order; the same note
   keeps one mark.
+- `HeaderStyle(vertical_lines="labels")` draws a line left of each header
+  cell with a label, in that cell only: no line left of a blank repeat
+  (`span="blank"`) and none through an empty cell under a label.
 
 ### Changed
 
@@ -62,6 +68,9 @@ Before 1.0, a minor release can break the API.
 
 ### Fixed
 
+- `vertical_lines="all"` and `"groups"` draw one line per column: before, a
+  top-level line and a lower-level line at the same column overlapped and
+  looked darker.
 - The error for a row key with an empty outer label, e.g. `("", "Row 1")`,
   names the key to write for a plain row above the first title:
   `("Row 1", None)`.

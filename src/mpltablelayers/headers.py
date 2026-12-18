@@ -545,8 +545,11 @@ class HeaderStyle:
         `cmidrule`, so that the lines of adjacent spans stay apart.
     box_spans : bool
         If True, a box around each header cell.
-    vertical_lines : {"none", "groups", "all"}
-        Vertical lines between the top-level groups, between all columns, or none.
+    vertical_lines : {"none", "groups", "all", "labels"}
+        Vertical lines in the header: none; between the top-level groups; left of
+        every span, down to the lowest level; or left of each header cell with a
+        label, that cell only (no line left of a blank repeat or through an empty
+        cell). A line left of the first drawn column is never drawn.
     rule_width : float
         Line width of the rules and lines, in points.
     align : str or sequence of str
@@ -559,6 +562,13 @@ class HeaderStyle:
         back end's padding.
     space_below : int
         Empty rows between the header and the body.
+
+    Notes
+    -----
+    Row height, vertical alignment and cell edges are not style settings: set
+    them with `Selection.set` on the header cells, e.g.
+    ``t.header[:].set(height=1.4, va="bottom")`` or
+    ``t.cells[:, :].set(linewidth=0.5)``.
     """
 
     span: Literal["spancell", "blank"] = "spancell"
@@ -568,7 +578,7 @@ class HeaderStyle:
     span_rules: bool = False
     trim_span_rules: bool = False
     box_spans: bool = False
-    vertical_lines: Literal["none", "groups", "all"] = "none"
+    vertical_lines: Literal["none", "groups", "all", "labels"] = "none"
     rule_width: float = 0.8
     align: str | Sequence[str] = "center"
     bold_levels: Sequence[int] = ()

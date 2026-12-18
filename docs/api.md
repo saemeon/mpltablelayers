@@ -35,6 +35,12 @@ Every public name is importable from `mpltablelayers`.
 .. autoproperty:: Table.rows
 ```
 
+`t.titles` selects the title rows that a row style inserts, title texts included.
+
+```{eval-rst}
+.. autoproperty:: Table.titles
+```
+
 ## Headers
 
 ### Header layout

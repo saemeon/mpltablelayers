@@ -161,12 +161,10 @@ def test_all_vertical_lines_never_cross_a_span_label(draw):
     style = dataclasses.replace(mtl.plain_header, vertical_lines="all")
     _, _, ax = draw(style)
     lines = sorted(_ends(v) for v in _by_gid(ax, "mtl-header-vline"))
-    # level 0: left of A and B, down through level 1; level 1: left of x, y and z
+    # level 0: left of A and B, down through level 1; level 1: left of y
     assert lines == [
-        (100, 150, 100, 225),
         (100, 150, 100, 300),
         (200, 150, 200, 225),
-        (300, 150, 300, 225),
         (300, 150, 300, 300),
     ]
 
@@ -219,12 +217,9 @@ def test_period_header_as_a_configuration(draw):
     # 5 columns of 80 px, 3 rows of 100 px; header rows 100-300 px
     lines = sorted(_ends(v) for v in _by_gid(ax, "mtl-header-vline"))
     assert lines == [
-        (80, 100, 80, 200),
         (80, 100, 80, 300),
-        (160, 100, 160, 200),
         (160, 100, 160, 300),
         (240, 100, 240, 200),
-        (320, 100, 320, 200),
         (320, 100, 320, 300),
     ]
 

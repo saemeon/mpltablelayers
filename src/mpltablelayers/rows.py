@@ -277,13 +277,20 @@ class RowStyle:
         How the levels are drawn. "indent": one label column, each level one indent
         step, titles as the layout gives them. "titles": as "indent", and each label
         of the first level is drawn as a title row. "columns": one label column per
-        level, outer labels as vertical spans, as in a pivot table.
+        level, outer labels as vertical spans, as in a pivot table. "titles" differs
+        from "indent" only for a first-level label with a row of its own, e.g.
+        ``("A", None)``: its label gets the text properties of `title_props`, and
+        the rows below it are one indent step less. An index without such rows
+        draws the same in both modes.
     indent : float
         Indent per level, in em.
     parent_bold : bool
         If True, parent rows are drawn in bold.
     title_props : dict
-        Text and cell properties of title rows, drawn as full-width spans.
+        Properties of the title rows, as `Selection.set` takes them: text keys
+        (``fontweight``, ``ha``, ``va``, ...) reach the title text, which spans
+        the full width; cell keys (``facecolor``, ``pad``, ...) and ``height``
+        reach the title rows. Titles are flush left by default.
     empty_row_height : float
         Height of an empty row, as a multiple of the height of a body row.
     label_space : float

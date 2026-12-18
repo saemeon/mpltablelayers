@@ -47,9 +47,9 @@ _ = plt.tight_layout()
 # %%
 # Title rows
 # ----------
-# The title rows of a row style are inserted rows: select them by their drawn
-# positions. Here they are taller, with their texts at the bottom, so that each
-# group starts with some space above its title.
+# The title rows of a row style are inserted rows: ``t.titles`` selects them,
+# title texts included. Here they are taller, with their texts at the bottom,
+# so that each group starts with some space above its title.
 
 index = pd.MultiIndex.from_tuples(
     [("Hot", "Tea"), ("Hot", "Coffee"), ("Cold", "Juice"), ("Cold", "Soda")]
@@ -67,7 +67,6 @@ t = mtl.table(
     bbox=(0, 0, 1, 1),
 )
 
-titles = t.cells[t.spec.title_rows(), :]
-titles.set(height=1.6, va="bottom", color="#c0504d")
+t.titles.set(height=1.6, va="bottom", color="#c0504d")
 
 _ = plt.tight_layout()
