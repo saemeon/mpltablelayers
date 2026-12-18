@@ -114,7 +114,7 @@ def test_label_column_fits_and_data_columns_share_the_rest(draw):
     t, fig, ax = draw(fontsize=10)
     label = _extent(t.backend.cell(1, 0), fig)
     text = t.backend.cell(3, 0).get_text()  # "three", the longest label
-    need = _extent(text, fig).width / (1 - 2 * 0.1)
+    need = _extent(text, fig).width + 10 * PX  # a pad of 0.5 em each side
     assert label.width == pytest.approx(need, abs=1)
     data = [_extent(t.backend.cell(1, c), fig).width for c in (1, 2)]
     assert data[0] == pytest.approx(data[1])
@@ -287,7 +287,8 @@ def test_default_title_pad_is_the_first_cells_pad(draw):
     fig.canvas.draw()
     (title,) = [a for a in ax.get_children() if a.get_gid() == "mtl-title-text"]
     first = _extent(t.backend.cell(1, 0), fig)
-    assert _extent(title, fig).x0 == pytest.approx(first.x0 + 0.1 * first.width, abs=1)
+    # the label pad, 0.5 em of 10 pt
+    assert _extent(title, fig).x0 == pytest.approx(first.x0 + 5 * PX, abs=1)
 
 
 # other back ends
@@ -336,3 +337,59 @@ def test_size_record_holds_the_drawn_sizes_and_box():
     np.testing.assert_allclose(record.rows_pt, [150 / 4 * 72 / 100] * 4)
     np.testing.assert_allclose(record.box, (0.25, 0.5, 0.75, 0.75))
     plt.close(fig)
+
+
+# default pad of label cells
+
+
+@pytest.mark.parametrize("label", ["x", "Vienna"])
+def test_fitted_label_column_is_its_text_plus_1_em(draw, label):
+    data = pd.DataFrame({"a": [1.0]}, index=[label])
+    t, fig, ax = draw(data, fontsize=10)
+    text = _extent(t.backend.cell(1, 0).get_text(), fig).width
+    # 0.5 em each side: 10 pt = 13.9 px at 100 dpi
+    assert _extent(t.backend.cell(1, 0), fig).width == pytest.approx(
+        text + 10 * PX, abs=0.5
+    )
+
+
+def test_label_text_sits_half_an_em_from_the_cell_edge(draw):
+    data = pd.DataFrame({"a": [1.0]}, index=["x"])
+    t, fig, ax = draw(data, fontsize=10)
+    cell = t.backend.cell(1, 0)
+    cell.get_text().set_horizontalalignment("left")
+    fig.canvas.draw()
+    assert _extent(cell.get_text(), fig).x0 == pytest.approx(
+        _extent(cell, fig).x0 + 5 * PX, abs=1
+    )
+
+
+def test_set_pad_overrides_the_label_pad(draw):
+    data = pd.DataFrame({"a": [1.0]}, index=["Vienna"])
+    t, fig, ax = draw(data, fontsize=10)
+    t.cells[:, 0].set(pad=1)
+    fig.canvas.draw()
+    text = _extent(t.backend.cell(1, 0).get_text(), fig).width
+    assert _extent(t.backend.cell(1, 0), fig).width == pytest.approx(
+        text + 20 * PX, abs=0.5
+    )
+
+
+def test_auto_font_size_keeps_the_base_size_with_a_pad_in_em(draw):
+    # the required width of a cell with a pad in em was in pixels, its width in
+    # axes fractions, so the auto font size shrank to 1 pt
+    t, fig, ax = draw()
+    t.cells[:, 1].set(pad=0.5)
+    fig.canvas.draw()
+    assert t.backend.cell(1, 1).get_fontsize() == 10
+
+
+def test_blume_label_keeps_blumes_own_pad(draw):
+    pytest.importorskip("blume")
+    data = pd.DataFrame({"a": [1.0]}, index=["x"])
+    t, fig, ax = draw(data, fontsize=10, backend="blume")
+    text = _extent(t.backend.cell(1, 0).get_text(), fig).width
+    # blume pads each side by 0.7 times the font size, taken as pixels: 7 px
+    assert _extent(t.backend.cell(1, 0), fig).width == pytest.approx(
+        text + 2 * 0.7 * 10, abs=0.5
+    )

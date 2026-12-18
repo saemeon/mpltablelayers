@@ -283,9 +283,9 @@ def test_auto_width_label_column_follows_its_text():
     renderer = fig.canvas.get_renderer()
     text = t.artist[1, 0].get_text().get_window_extent(renderer)
     x0, _, x1, _ = _bounds(t, 1, 0)
-    # matplotlib's Cell.get_required_width: the text width times 1 + 2 * PAD (0.1)
+    # the text width plus a label pad of 0.5 em each side: 1 em of 8 pt is 100 / 9 px
     np.testing.assert_allclose(x1, 225, atol=1e-6)
-    np.testing.assert_allclose(x1 - x0, text.width * 1.2, rtol=1e-6)
+    np.testing.assert_allclose(x1 - x0, text.width + 8 / 72 * DPI, rtol=1e-6)
     plt.close(fig)
 
 

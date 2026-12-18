@@ -2,10 +2,10 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Sizes in points at draw](#sizes-in-points-at-draw)
 ## Todo
 ## Review
 ## Ideas
+- Backends: blume's label pad is `fontsize * 0.7` used as pixels, so it changes with dpi (about 0.5 em at 100 dpi). From the label-pad worker.
 - Selections by condition (owner, 2026-12-18; decide after 0.2). Two options: (a) pandas style: `t.loc` accepts a boolean mask or a callable, as pandas does, plus `sel.where(cond)`; (b) an expression API like Polars: `t.select(mtl.col("Q4") > 10).shade()`. Both give a scattered selection, so every layer must then draw one shape per cell. (a) fits the label-based model users know; (b) reads cleaner but is a second way to say the same thing. Would cover the highlight family as a special case.
 - Links: `add_connection` ends only at a data point of an axes; joining two tables needs an `add_column_axes` detour. Let `to` take a selection plus a point in its coordinates. From the gallery worker.
 - Layers: `square=True` (selection transform, `PatchLayer`) uses the longer side; an option for the shorter side would keep a circle inside a wide cell. From the gallery worker.
@@ -20,11 +20,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 ### Release 0.2
 Goal (owner, 2026-12-18): new features before the house-package port, which another session does. Each feature is a configuration of the base layers, in its own module, with a gallery example. The coordinator decides new public names (matplotlib/pandas vocabulary) and logs them; the owner reviews them in the gallery before 0.2.
 Scope (owner, 2026-12-18): 0.2 also holds the layout control from a house-style wrapper built on 0.1.1 (14 points, items below). The release waits for all of them.
-
-#### Sizes in points at draw
-done when: row heights and column widths are kept in points or em and laid out at each draw; a pixel test after a resize and after an axes height change passes
-- [x] Rows in points, multi-line rows grow, data columns share the width, labels fit their texts, `label_width=`, `set(width=)` in em, the `set(height=)` base after `align_below`, pads in em, a size record (`Table._sizes`) for exports.
-- [ ] A label cell keeps matplotlib's pad (10 % of the cell width), so a one-letter label gets almost no margin; give label cells a pad of 0.5 em (12 tests encode the old pad; auto font size must still shrink).
 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.

@@ -277,3 +277,6 @@ Eight new examples: zebra stripes (rows/), correlation circles, confusion matrix
 
 ## [2026-12-18] decision | Selections by condition: an idea for after 0.2
 Owner asked about queries in selections and a Polars-like expression API. Recorded as an idea with two options (pandas mask/callable in `loc` plus `where`, or expressions); decide after 0.2.
+
+## [2026-12-18] done | Sizes in points at draw: label margin
+Label cells pad their text by `LABEL_PAD_EM = 0.5` (header corner cells too), in placement and in the fitted width; `set(pad=)` overrides it; blume keeps its own pad. Fixed: with a pad in em, `get_required_width` returned pixels where matplotlib's auto font size expects table coordinates, so auto font size fell to 1 pt (also for any `set(pad=)`). 6 new tests, 9 old expected values recomputed by hand. Coordinator checks: pytest 909 passed; ty and prek pass; strict build 46 of 46; 68 of 100 images changed, 6 pairs viewed (labels 0.5 em from the edge, layouts unchanged). This closes the item.

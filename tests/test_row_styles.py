@@ -62,9 +62,10 @@ def test_indent_shifts_each_level_by_em(draw):
     a = t.artist[2, 0].get_text()
     b = t.artist[4, 0].get_text()
     assert [p.get_text(), a.get_text(), b.get_text()] == ["P", "a", "b"]
-    np.testing.assert_allclose(_text_px(p), [0.1 * 200, 225])
-    np.testing.assert_allclose(_text_px(a), [0.1 * 200 + EM, 175])
-    np.testing.assert_allclose(_text_px(b), [0.1 * 200, 75])
+    # a label cell pads its text by 0.5 em
+    np.testing.assert_allclose(_text_px(p), [0.5 * EM, 225])
+    np.testing.assert_allclose(_text_px(a), [0.5 * EM + EM, 175])
+    np.testing.assert_allclose(_text_px(b), [0.5 * EM, 75])
     assert a.get_horizontalalignment() == "left"
 
 
@@ -73,7 +74,8 @@ def test_indent_in_em_follows_the_font_size(draw):
     t.artist.set_fontsize(5)
     fig.canvas.draw()
     a = t.artist[2, 0].get_text()
-    np.testing.assert_allclose(_text_px(a)[0], 0.1 * 200 + 2 * 5 / 72 * 100)
+    # pad 0.5 em and indent 2 em, both of 5 pt
+    np.testing.assert_allclose(_text_px(a)[0], 2.5 * 5 / 72 * 100)
 
 
 def test_title_row_is_a_text_over_the_full_width(draw):
@@ -82,7 +84,7 @@ def test_title_row_is_a_text_over_the_full_width(draw):
     (title,) = _by_gid(ax, "mtl-title-text")
     assert title.get_text() == "Q"
     # title row is drawn row 3: 100-150 px
-    np.testing.assert_allclose(_text_px(title), [0.1 * 200, 125])
+    np.testing.assert_allclose(_text_px(title), [0.5 * EM, 125])
 
 
 def test_title_props_go_to_text_and_cells(draw):
@@ -99,7 +101,7 @@ def test_titles_mode_does_not_indent_below_a_first_level_row(draw):
     t, _, _ = draw(mtl.title_rows)
     p = t.artist[1, 0].get_text()
     a = t.artist[2, 0].get_text()
-    np.testing.assert_allclose(_text_px(a)[0], 0.1 * 200)
+    np.testing.assert_allclose(_text_px(a)[0], 0.5 * EM)
     assert p.get_fontweight() == "bold"
     assert a.get_fontweight() == "normal"
 
@@ -118,7 +120,7 @@ def test_columns_mode_draws_outer_labels_once_in_the_first_row(draw):
     assert texts == [["", ""], ["P", ""], ["", "a"], ["Q", "b"], ["", "c"]]
     # 3 columns of 400/3 px, 5 rows of 60 px: Q in drawn row 3 (60-120 px)
     q = t.artist[3, 0].get_text()
-    np.testing.assert_allclose(_text_px(q), [0.1 * 400 / 3, 90])
+    np.testing.assert_allclose(_text_px(q), [0.5 * EM, 90])
     assert q.get_horizontalalignment() == "left"
 
 
@@ -158,7 +160,8 @@ def test_label_text_follows_a_resize(draw):
     fig.set_size_inches(8, 3)
     fig.canvas.draw()
     a = t.artist[2, 0].get_text()
-    np.testing.assert_allclose(_text_px(a), [0.1 * 400 + EM, 175])
+    # the pad is in em, so it does not grow with the column
+    np.testing.assert_allclose(_text_px(a), [0.5 * EM + EM, 175])
 
 
 def test_flat_index_draws_plain_labels(draw):

@@ -25,6 +25,7 @@ from ._spec import TableSpec
 
 __all__ = [
     "FILL_ZORDER",
+    "LABEL_PAD_EM",
     "TABLE_ZORDER",
     "VPAD_EM",
     "Backend",
@@ -39,6 +40,9 @@ FILL_ZORDER = 0.5
 TABLE_ZORDER = 2.5
 #: Space between a top- or bottom-aligned text and the cell edge, in em.
 VPAD_EM = 0.25
+#: Horizontal text padding of a label cell, in em; a fraction of the cell width
+#: (matplotlib's ``Cell.PAD``) would grow with the fitted label.
+LABEL_PAD_EM = 0.5
 
 
 def get_axes(artist: Artist) -> Axes:
@@ -148,10 +152,19 @@ class _BackFill(_PatchBase):
         return cell.PAD * cell.get_window_extent(renderer).width
 
     def get_required_width(self, renderer) -> float:
-        """Return the cell width its text needs, in display units."""
+        """Return the cell width its text needs, in table coordinates.
+
+        The unit of matplotlib's method, which the auto font size compares with
+        the cell width.
+        """
         if self._mtl_pad_em is None:
             return super().get_required_width(renderer)  # ty: ignore[unresolved-attribute]
-        return self._mtl_required_width(renderer)
+        cell = cast(Cell, self)
+        width = self._mtl_required_width(renderer)
+        (x0, _), (x1, _) = (
+            cell.get_data_transform().inverted().transform([(0.0, 0.0), (width, 0.0)])
+        )
+        return float(x1 - x0)
 
     def _mtl_required_width(self, renderer) -> float:
         """Return the cell width its text needs, in display units; 0 if no text."""
@@ -241,6 +254,9 @@ class MatplotlibBackend:
     fill and its text.
     """
 
+    #: Default text padding of the label cells, in em; None keeps the cell's own.
+    _label_pad_em: float | None = LABEL_PAD_EM
+
     def __init__(self) -> None:
         self._artist: _HookedTable | None = None
         self.fills: _CellFills | None = None
@@ -288,6 +304,8 @@ class MatplotlibBackend:
                     facecolor="w",
                     loc=cellLoc,
                 )
+                if col < spec.n_label_cols:
+                    table[row, col]._mtl_pad_em = self._label_pad_em
         # sizes in em, laid out at each draw
         base = table.FONTSIZE if fontsize is None else fontsize
         table._mtl_sizes = _sizes.Sizes(base, tuple(range(spec.n_label_cols)))
@@ -428,8 +446,11 @@ class BlumeBackend(MatplotlibBackend):
     """Back end for blume's `Table`, a fork of matplotlib's.
 
     It draws as `MatplotlibBackend` does; blume keeps its own auto font size and
-    text padding.
+    text padding (0.7 times the font size, also on the label cells).
     """
+
+    # blume's pad follows the font size, so it does not grow with a fitted label
+    _label_pad_em = None
 
     def _table_class(self) -> type:
         return _blume_classes()[1]

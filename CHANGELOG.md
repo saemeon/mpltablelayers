@@ -72,6 +72,11 @@ Before 1.0, a minor release can break the API.
 
 ### Changed
 
+- A row-label cell pads its text by 0.5 em on each side, in the text placement
+  and in the fitted width of a label column; `Selection.set(pad=...)` still
+  overrides it.
+  Before, it kept matplotlib's pad of 10 % of the cell width, so a short label
+  touched the cell edges and a long one got a wide margin.
 - An empty row at the end of the data (no drawn label and no values, e.g.
   `("_", None)` or `""`) is now drawn as an empty row below the last row; before,
   it was left out. Select it with `t.cells[-1, :]`, make it taller with
@@ -120,6 +125,9 @@ Before 1.0, a minor release can break the API.
 
 ### Fixed
 
+- With a pad in em (`set(pad=...)`), the auto font size no longer shrinks a
+  table to 1 pt: the required width of such a cell was in pixels, not in table
+  coordinates.
 - Without `bbox`, rows no longer get squashed when the figure or the axes gets
   lower.
 - `set(height=...)` after `align_below` or `align_beside` takes the base row
