@@ -211,3 +211,6 @@ Owner: the README figure must come from simple code that shows how little a rich
 
 ## [2026-12-18] decision | Layout control: three answers; scope stays
 Owner answers on the wrapper feedback: header breaks on by default when `mtl.table` expands columns, with a `breaks=` keyword; cell properties get one general `Selection.set` (styles apply theirs through it, Styler styles too) instead of a keyword per need; `add_axes` gets `frameless=True`. The owner first put "Layout control" into the 0.2 scope, then withdrew it as a mistake: it stays its own topic, in the backlog.
+
+## [2026-12-18] decision | Cell axes frameless by default
+Owner: an axes from `add_axes`, `add_row_axes` or `add_column_axes` has no frame, ticks or face by default, like the `cell_*` charts; `frameless=False` opts out for a normal axes. No custom Axes subclass (other code and styling libraries expect a plain axes). Replaces the opt-in `frameless=True` decided earlier today. A change to 0.1 behaviour, allowed in alpha.
