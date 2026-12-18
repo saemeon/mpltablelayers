@@ -14,7 +14,7 @@ from .cellaxes import (
     cell_sparkline,
     plot_column,
 )
-from .cellmarks import add_icons, data_bars, delta_arrows
+from .cellmarks import data_bars, delta_arrows, icons
 from .footnotes import add_footnote
 from .grid import Selection
 from .headers import (
@@ -37,10 +37,10 @@ from .layers import (
     PathLayer,
     TextLayer,
     add_note,
-    add_patch,
     annotate,
     heat,
     map_cells,
+    outline,
     rule,
     selection_transform,
     shade,
@@ -90,9 +90,7 @@ __all__ = [
     "add_column_axes",
     "add_connection",
     "add_footnote",
-    "add_icons",
     "add_note",
-    "add_patch",
     "add_row_axes",
     "align_below",
     "align_beside",
@@ -114,9 +112,11 @@ __all__ = [
     "expand_split",
     "grouped",
     "heat",
+    "icons",
     "indented_rows",
     "label_columns",
     "map_cells",
+    "outline",
     "parse_period",
     "plain_header",
     "plot_column",

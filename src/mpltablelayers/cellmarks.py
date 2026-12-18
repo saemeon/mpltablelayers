@@ -20,7 +20,7 @@ from .layers import Layer, LayerGroup, PatchLayer, PathLayer, TextLayer
 if TYPE_CHECKING:
     from .grid import Selection
 
-__all__ = ["add_icons", "data_bars", "delta_arrows"]
+__all__ = ["data_bars", "delta_arrows", "icons"]
 
 
 class _DataBars(LayerGroup):
@@ -162,10 +162,10 @@ def _icon_layers(
     return group
 
 
-def add_icons(
+def icons(
     selection: Selection,
     thresholds: Sequence[float],
-    icons: Sequence[str],
+    glyphs: Sequence[str],
     *,
     colors: Sequence[Any] | None = None,
     loc: str = "left",
@@ -184,7 +184,7 @@ def add_icons(
         Cells to mark. Cells without a numeric value get no icon.
     thresholds : sequence of float
         Class limits, increasing.
-    icons : sequence of str
+    glyphs : sequence of str
         Glyph of each class, from the lowest; one more than `thresholds`. Any
         text works, e.g. ``"●"``, ``"▲"`` or ``"★★☆"``; the font must have the
         glyph.
@@ -202,19 +202,19 @@ def add_icons(
     LayerGroup
         One `TextLayer` per icon.
     """
-    if len(icons) != len(thresholds) + 1:
+    if len(glyphs) != len(thresholds) + 1:
         msg = (
             f"give one icon more than thresholds: {len(thresholds)} thresholds, "
-            f"{len(icons)} icons"
+            f"{len(glyphs)} icons"
         )
         raise ValueError(msg)
-    if colors is not None and len(colors) != len(icons):
-        raise ValueError(f"give one colour per icon: {len(icons)} icons")
+    if colors is not None and len(colors) != len(glyphs):
+        raise ValueError(f"give one colour per icon: {len(glyphs)} icons")
     limits = np.asarray(thresholds, dtype=float)
 
     def pick(value: float) -> tuple[str, Any]:
         k = int(np.digitize(value, limits))
-        return icons[k], None if colors is None else colors[k]
+        return glyphs[k], None if colors is None else colors[k]
 
     group = _icon_layers(selection, pick, loc, offset, props)
     return group

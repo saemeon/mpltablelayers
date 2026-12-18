@@ -15,7 +15,7 @@ Before 1.0, a minor release can break the API.
 - `mtl.data_bars` (and `Selection.data_bars`) draws a bar inside each cell, its
   length by the cell's value, on one scale for the whole selection; negative
   values draw left of a zero line, and cells without a number get no bar.
-- `mtl.add_icons` (and `Selection.add_icons`) draws an icon in each cell, chosen
+- `mtl.icons` (and `Selection.icons`) draws an icon in each cell, chosen
   by thresholds; `mtl.delta_arrows` draws ▲ or ▼ by the sign of the value.
 - `add_bracket` (and `Selection.add_bracket`): a square bracket or a curly brace
   along one side of a selection, with an optional label, at the selection's edge
@@ -27,6 +27,11 @@ Before 1.0, a minor release can break the API.
   symbol) right after a cell's drawn text, on body, header or label cells, and
   the notes listed below the table, numbered in reading order; the same note
   keeps one mark.
+
+### Changed
+
+- `add_patch` is now `outline` (also `Selection.outline`): it draws a shape
+  around the cells, while matplotlib's `Axes.add_patch` adds a patch you made.
 
 ### Fixed
 

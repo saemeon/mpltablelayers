@@ -158,7 +158,7 @@ def test_data_bars_reject_a_selection_without_numbers(drawn):
 
 def test_add_icons_picks_glyph_and_colour_by_threshold(drawn):
     t, fig = drawn
-    group = mtl.add_icons(
+    group = mtl.icons(
         t.loc[:, :], [1.5, 3], ["L", "M", "H"], colors=["red", "grey", "blue"]
     )
     texts = [layer.artist for layer in group.layers]
@@ -173,14 +173,14 @@ def test_add_icons_picks_glyph_and_colour_by_threshold(drawn):
 
 def test_add_icons_on_the_right(drawn):
     t, fig = drawn
-    icon = mtl.add_icons(t.loc["x", "a"], [0], ["o", "+"], loc="right").layers[0]
+    icon = mtl.icons(t.loc["x", "a"], [0], ["o", "+"], loc="right").layers[0]
     assert _extent(icon.artist, fig)[2] == pytest.approx(2 * CW - 3 * PT)
 
 
 def test_add_icons_needs_one_icon_more_than_thresholds(drawn):
     t, _ = drawn
     with pytest.raises(ValueError, match="one icon more"):
-        mtl.add_icons(t.loc[:, :], [1, 2], ["a", "b"])
+        mtl.icons(t.loc[:, :], [1, 2], ["a", "b"])
 
 
 def test_delta_arrows_by_sign_and_none_at_zero():
@@ -201,7 +201,7 @@ def test_delta_arrows_by_sign_and_none_at_zero():
 
 @pytest.mark.parametrize(
     ("method", "args"),
-    [("data_bars", ()), ("add_icons", ([2], ["a", "b"])), ("delta_arrows", ())],
+    [("data_bars", ()), ("icons", ([2], ["a", "b"])), ("delta_arrows", ())],
 )
 def test_selection_methods_delegate(drawn, method, args):
     t, _ = drawn

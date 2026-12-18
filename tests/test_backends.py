@@ -169,8 +169,8 @@ def test_plottable_block_has_bottom_left_origin(wrapped):
 def test_plottable_patch_with_pad_and_round_box_follow_resize(wrapped):
     t, tab, fig = wrapped
     pt = 100 / 72
-    box = t.loc["z", "a"].add_patch("box", pad=2)  # plottable cell (2, 1)
-    round_box = t.loc["x", "b"].add_patch("round", pad=1)  # plottable cell (0, 2)
+    box = t.loc["z", "a"].outline("box", pad=2)  # plottable cell (2, 1)
+    round_box = t.loc["x", "b"].outline("round", pad=1)  # plottable cell (0, 2)
     for _ in range(2):
         x0, y0, x1, y1 = _plottable_px(tab, fig, 2, 1)
         grown = (x0 - 2 * pt, y0 - 2 * pt, x1 + 2 * pt, y1 + 2 * pt)

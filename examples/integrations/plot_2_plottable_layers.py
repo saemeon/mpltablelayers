@@ -6,7 +6,7 @@ Layers on a plottable table
 drawn row 0 is plottable's column-label row, drawn column 0 its index column, and
 ``loc`` takes the keys of the DataFrame. plottable places its cells once, in data
 coordinates, so each selection's ``transform`` maps onto them and ``shade``,
-``add_patch``, ``rule``, ``heat``, ``annotate`` and ``add_note`` work. ``span``
+``outline``, ``rule``, ``heat``, ``annotate`` and ``add_note`` work. ``span``
 does not: plottable's cells have no edges, fill or text to copy, so it raises an
 error. Column groups are not part of the grid, and header and row styles do not
 apply.
@@ -46,7 +46,7 @@ t = mtl.Table.wrap(tab)
 # A shade over the leader's row, a rounded box around the best attack, a rule
 # above the relegation place and an arrow at the most goals conceded.
 t.cells[1, :].shade(facecolor="#e3eef8")
-t.loc["Lions", "Scored"].add_patch("round", pad=1, edgecolor="C2", linewidth=1.5)
+t.loc["Lions", "Scored"].outline("round", pad=1, edgecolor="C2", linewidth=1.5)
 t.cells[5, :].rule("above", color="C3", linewidth=1.2)
 t.loc["Herons", "Conceded"].annotate(
     "most",

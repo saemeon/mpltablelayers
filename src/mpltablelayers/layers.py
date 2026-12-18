@@ -1,7 +1,7 @@
 """Layers: plain matplotlib artists placed on a selection of table cells.
 
 Each layer puts one matplotlib artist on ``Selection.transform``, so it follows the
-cells. Function forms (`shade`, `add_patch`, `rule`, `heat`, ...) configure the
+cells. Function forms (`shade`, `outline`, `rule`, `heat`, ...) configure the
 five base layers.
 """
 
@@ -57,7 +57,7 @@ __all__ = [
     "PathLayer",
     "TextLayer",
     "add_note",
-    "add_patch",
+    "outline",
     "annotate",
     "heat",
     "map_cells",
@@ -542,7 +542,7 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
 _SHAPES = ("box", "round", "ellipse", "circle")
 
 
-def add_patch(
+def outline(
     selection: Selection,
     kind: str = "box",
     *,

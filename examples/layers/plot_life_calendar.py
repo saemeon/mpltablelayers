@@ -4,7 +4,7 @@ Life calendar
 
 Eighty years of fifty-two weeks each as a table of 52 rows and 80 columns: one
 column per year, one row per week. One ``shade`` covers the years lived, a second
-one the weeks of the current year; ``add_patch`` circles this week and
+one the weeks of the current year; ``outline`` circles this week and
 ``annotate`` points at it.
 """
 
@@ -34,7 +34,7 @@ lived = "#4a7ab5"
 t.iloc[:, :age_years].shade(facecolor=lived)
 t.iloc[:age_weeks, age_years].shade(facecolor=lived)
 now = t.iloc[age_weeks, age_years]
-now.add_patch("circle", pad=1.5, edgecolor="#c0504d", linewidth=1.5)
+now.outline("circle", pad=1.5, edgecolor="#c0504d", linewidth=1.5)
 now.annotate(
     "this week",
     xy=(1, 0.5),

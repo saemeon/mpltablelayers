@@ -56,7 +56,7 @@ t.loc["Total", :].rule("above", linewidth=1.5, color="0.2")
 
 margin = report.loc[regions, "Margin"]
 worst = margin.stack().idxmin()
-t.loc[worst[0], ("Margin", worst[1])].add_patch(
+t.loc[worst[0], ("Margin", worst[1])].outline(
     "ellipse", pad=2, edgecolor="#c0504d", linewidth=1.5
 )
 t.add_note("Source: made-up ledger figures, in thousands.", pad=6, fontsize=9)

@@ -176,11 +176,11 @@ class Selection:
 
         return layers.span(self, *args, **kwargs)
 
-    def add_patch(self, *args: Any, **kwargs: Any) -> Any:
-        """Outline the selection; see `mpltablelayers.add_patch`."""
+    def outline(self, *args: Any, **kwargs: Any) -> Any:
+        """Outline the selection; see `mpltablelayers.outline`."""
         from . import layers
 
-        return layers.add_patch(self, *args, **kwargs)
+        return layers.outline(self, *args, **kwargs)
 
     def annotate(self, *args: Any, **kwargs: Any) -> Any:
         """Annotate a point of the selection; see `mpltablelayers.annotate`."""
@@ -206,11 +206,11 @@ class Selection:
 
         return cellmarks.data_bars(self, *args, **kwargs)
 
-    def add_icons(self, *args: Any, **kwargs: Any) -> Any:
-        """Draw an icon in each cell by its value; see `mpltablelayers.add_icons`."""
+    def icons(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw an icon in each cell by its value; see `mpltablelayers.icons`."""
         from . import cellmarks
 
-        return cellmarks.add_icons(self, *args, **kwargs)
+        return cellmarks.icons(self, *args, **kwargs)
 
     def delta_arrows(self, *args: Any, **kwargs: Any) -> Any:
         """Draw an arrow in each cell by its sign; see `mpltablelayers.delta_arrows`."""

@@ -90,7 +90,7 @@ def test_patch_sits_between_fill_and_text(drawn):
 
 def test_box_pad_is_in_points_and_does_not_scale_with_figure(drawn):
     t, fig, _ = drawn
-    layer = mtl.add_patch(t.cells[1:3, 1:3], "box", pad=3)  # rows 1-2, cols 1-2
+    layer = mtl.outline(t.cells[1:3, 1:3], "box", pad=3)  # rows 1-2, cols 1-2
     block = (W / 3, 0, W, 2 * H / 3)
     np.testing.assert_allclose(_extent(layer.artist, fig), _grow(block, 3 * PT))
     _resize(fig)
@@ -100,7 +100,7 @@ def test_box_pad_is_in_points_and_does_not_scale_with_figure(drawn):
 
 def test_pad_follows_dpi(drawn):
     t, fig, _ = drawn
-    layer = mtl.add_patch(t.loc["x", "a"], "box", pad=(6, 0))  # drawn (1, 1)
+    layer = mtl.outline(t.loc["x", "a"], "box", pad=(6, 0))  # drawn (1, 1)
     fig.set_dpi(200)
     fig.canvas.draw()
     expected = _grow(_cell_px(1, 1, 2 * W, 2 * H), 6 * 200 / 72, 0)
@@ -109,7 +109,7 @@ def test_pad_follows_dpi(drawn):
 
 def test_ellipse_fills_padded_box(drawn):
     t, fig, _ = drawn
-    layer = mtl.add_patch(t.loc["y", "a"], "ellipse", pad=2)  # drawn (2, 1)
+    layer = mtl.outline(t.loc["y", "a"], "ellipse", pad=2)  # drawn (2, 1)
     assert not layer.artist.get_fill()
     np.testing.assert_allclose(
         _extent(layer.artist, fig), _grow(_cell_px(2, 1), 2 * PT), atol=1e-6
@@ -118,7 +118,7 @@ def test_ellipse_fills_padded_box(drawn):
 
 def test_circle_is_round_on_screen_before_and_after_resize(drawn):
     t, fig, _ = drawn
-    layer = mtl.add_patch(t.loc["x", "a"], "circle")  # drawn (1, 1): 400/3 x 100
+    layer = mtl.outline(t.loc["x", "a"], "circle")  # drawn (1, 1): 400/3 x 100
     for scale in (1, 2):
         if scale == 2:
             _resize(fig)
@@ -131,7 +131,7 @@ def test_circle_is_round_on_screen_before_and_after_resize(drawn):
 
 def test_round_box_follows_cells_and_keeps_its_radius(drawn):
     t, fig, _ = drawn
-    layer = mtl.add_patch(t.loc["x", "b"], "round", pad=2, rounding=5)  # (1, 2)
+    layer = mtl.outline(t.loc["x", "b"], "round", pad=2, rounding=5)  # (1, 2)
     patch = layer.artist
     np.testing.assert_allclose(_extent(patch, fig), _grow(_cell_px(1, 2), 2 * PT))
     assert patch.get_boxstyle().rounding_size == pytest.approx(5 * PT)
@@ -144,7 +144,7 @@ def test_round_box_follows_cells_and_keeps_its_radius(drawn):
 def test_add_patch_rejects_unknown_kind(drawn):
     t, _, _ = drawn
     with pytest.raises(ValueError, match="'star'"):
-        mtl.add_patch(t.loc["x", "a"], "star")
+        mtl.outline(t.loc["x", "a"], "star")
 
 
 def test_span_covers_block_and_centres_its_text(drawn):
@@ -394,7 +394,7 @@ def test_remove_takes_artists_out(drawn):
     [
         ("shade", (), mtl.PatchLayer),
         ("span", ("s",), mtl.LayerGroup),
-        ("add_patch", ("circle",), mtl.PatchLayer),
+        ("outline", ("circle",), mtl.PatchLayer),
         ("annotate", ("n",), mtl.LinkLayer),
         ("rule", ("above",), mtl.PathLayer),
         ("heat", (), mtl.LayerGroup),

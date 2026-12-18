@@ -3,7 +3,7 @@ Shade, span, outlines, rules and notes
 ======================================
 
 Each method of a selection puts one layer on its cells: ``shade`` fills them,
-``span`` draws one cell over them, ``add_patch`` outlines them, ``rule`` draws a
+``span`` draws one cell over them, ``outline`` outlines them, ``rule`` draws a
 line along one edge and ``annotate`` points at them. ``Table.add_note`` writes
 below the table.
 """
@@ -35,10 +35,10 @@ t.cells[2, :].shade(facecolor="#e3eef8")
 t.header[0, "Q1":"Q2"].span("First half", fontweight="bold")
 
 # Outlines: a box, a rounded box, an ellipse and a circle.
-t.loc["Bread":"Cheese", "Q3"].add_patch("box", pad=2, edgecolor="C0")
-t.loc["Coffee", "Q1":"Q2"].add_patch("round", pad=1, edgecolor="C2")
-t.loc["Fruit", "Q4"].add_patch("ellipse", pad=3, edgecolor="C3", lw=1.5)
-t.loc["Coffee", "Q4"].add_patch("circle", edgecolor="C4", lw=1.5)
+t.loc["Bread":"Cheese", "Q3"].outline("box", pad=2, edgecolor="C0")
+t.loc["Coffee", "Q1":"Q2"].outline("round", pad=1, edgecolor="C2")
+t.loc["Fruit", "Q4"].outline("ellipse", pad=3, edgecolor="C3", lw=1.5)
+t.loc["Coffee", "Q4"].outline("circle", edgecolor="C4", lw=1.5)
 
 # Rules: under the header (above the span, which draws over the table), and
 # above the total, trimmed at its ends.

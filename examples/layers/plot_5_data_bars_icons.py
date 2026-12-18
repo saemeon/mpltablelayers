@@ -3,7 +3,7 @@ Data bars, icon sets and delta arrows
 =====================================
 
 ``data_bars`` draws a bar inside each cell, its length by the cell's value, on one
-scale for the whole selection. ``add_icons`` picks an icon per cell by
+scale for the whole selection. ``icons`` picks an icon per cell by
 thresholds, and ``delta_arrows`` draws ▲ or ▼ by the sign of a change. Each is a
 configuration of the base layers, one layer per cell, so the marks follow the
 cells.
@@ -30,7 +30,7 @@ ax.axis("off")
 t = mtl.table(league, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
 _ = t.loc[:, "Points"].data_bars(color="#e3eef8")
 _ = t.loc[:, "Goal diff"].data_bars()
-_ = t.loc[:, "Win %"].add_icons(
+_ = t.loc[:, "Win %"].icons(
     [35, 50], ["●", "●", "●"], colors=["#c0504d", "0.75", "#4a7ab5"]
 )
 _ = t.loc[:, "Change"].delta_arrows()

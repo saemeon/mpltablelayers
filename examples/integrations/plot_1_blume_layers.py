@@ -37,7 +37,7 @@ t = mtl.table(
 # Heat colours under the texts, an ellipse around the warmest value, a rule
 # under one row and a note below.
 t.loc[:, :].heat(cmap="coolwarm", alpha=0.6)
-t.loc["Southbay", "Jul"].add_patch("ellipse", pad=1, edgecolor="black", linewidth=1.2)
+t.loc["Southbay", "Jul"].outline("ellipse", pad=1, edgecolor="black", linewidth=1.2)
 t.cells[3, :].rule("below", trim=4, linewidth=0.6)
 t.add_note("Mean temperature in °C, made-up cities.", pad=6)
 
