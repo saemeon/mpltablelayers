@@ -5,6 +5,7 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - [ ] [Per cell or per group](#per-cell-or-per-group)
 - [ ] [Selection coverage](#selection-coverage)
 ## Todo
+- [ ] [Generic selection engine](#generic-selection-engine)
 ## Review
 ## Ideas
 - Backends: blume's label pad is `fontsize * 0.7` used as pixels, so it changes with dpi (about 0.5 em at 100 dpi). From the label-pad worker.
@@ -38,6 +39,12 @@ done when: each verb's natural mode (per cell or per group) is stated in its doc
 - [ ] `span`, `add_bracket` stay group-only; per-cell verbs (`set`, `heat`, `data_bars`, ...) need no `per=`.
 - [ ] `Selection.iter_cells()` (engine; given to the selection coverage worker, as `grid.py` is its file).
 - [ ] Owner (2026-12-18): no `sel.each` proxy; `per=` is the one switch, `iter_cells` the plain loop, `map_cells` the shortcut.
+
+#### Generic selection engine
+done when: a private subpackage (e.g. `_select/`) holds `TableSpec`, the header and row layouts and all key resolution, imports no matplotlib (a test checks `sys.modules` in a fresh interpreter), and returns a plain cell set that the matplotlib `Selection` wraps; public API and gallery images unchanged
+- [ ] Owner (via chartbridge, 2026-12-18): build the engine generic inside mpltablelayers so chartbridge's Table could use it later; extract to a package only later. Estimate sent to chartir: about 1,200 lines of pandas-only code (`_spec.py`, `headers.py`, `rows.py`, key resolution in `grid.py`), mostly moving code.
+- [ ] Interface sketch: `TableSpec.from_frame`, `Cells` (positions, `blocks`, `iter_cells`, `|`, `&`, `-`, `where`), selectors `loc`, `iloc`, `rows`, `labels`, `header`, `titles`, `cells`, `body`, and `Indexer` for the `x.loc[...]` syntax. Dependency: pandas.
+- [ ] Starts after "Selection coverage" and "Per cell or per group" are merged (both edit `grid.py`).
 
 ### Other table outputs
 After 0.2 (owner, 2026-12-18). Besides the matplotlib figure, export a table to other tools; the house-package exporter comes first.
