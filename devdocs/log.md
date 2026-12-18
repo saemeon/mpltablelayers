@@ -148,3 +148,6 @@ The owner looked at the gallery: ready for 0.1.
 
 ## [2026-12-18] done | ty check passes
 `uv run ty check` exits 0 (was 69 errors). Annotations fixed at the source (`Backend.cell -> Cell`, a typed `artist` property, read-only protocol members in `_spec.py`); private `get_axes`/`get_figure` helpers in `_backend.py` raise a clear `ValueError` when an artist has no axes or figure; six `ty: ignore` comments where matplotlib's stubs are wrong (private methods, `Literal` alignments, `get_fontsize`) and one where ty cannot narrow a tuple by `len()`. No real bug found. Checks by the coordinator: ty "All checks passed!"; pytest 522 passed; prek passes; strict Sphinx build 27 of 27. CHANGELOG now has a `0.1.0` section and a new Unreleased one.
+
+## [2026-12-18] decision | No covered values in examples
+Owner: covering cells to hide values (a black box, a span) is bad practice, since in PDF and SVG the covered text stays in the file and can be copied. The library allows it, but no example does it; the `span` docstring has a Notes section that says to leave the value out of the data (`formats=`) instead. Checked: no example hides values today.

@@ -500,6 +500,13 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
     -------
     LayerGroup
         The rectangle layer and the text layer.
+
+    Notes
+    -----
+    A span covers the cell texts, it does not remove them. In vector output
+    (PDF, SVG) the covered texts stay in the file and can be selected and
+    copied. To withhold a value, leave it out of the data, e.g. with
+    ``formats={col: lambda v: ""}`` in `table`.
     """
     table = _table(selection)
     corner = table.backend.cell(min(selection.rows), min(selection.cols))

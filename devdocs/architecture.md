@@ -30,6 +30,7 @@ Every folder under `examples/` needs a `GALLERY_HEADER.rst`: sphinx-gallery leav
 - Thumbnails are cards of 400 x 280 px (aspect about 1.4). The thumbnail figure (the first, or the one named by `# sphinx_gallery_thumbnail_number = N`) has an aspect between 4:3 and 3:2, e.g. `figsize=(6, 4.2)`, and a small table (at most about 6 columns and 8 rows) that fills it. Show wide tables in a later figure.
 - An example is self-contained: copied alone, it runs. It imports only installed packages and top-level `mpltablelayers` names (`import mpltablelayers as mtl`), no helper module from `examples/` and no `mpltablelayers.<module>`. `tests/test_examples_self_contained.py` checks this.
 - One look across sections: `fontsize=11` for a table that fills its figure (10 in multi-panel figures); a light shade `#e3eef8`, accent blue `#4a7ab5` and accent red `#c0504d`; grey `0.75` for plain bars; titles of code keys in monospace.
+- No example hides values by covering them (a black box or a span over the cells): in PDF and SVG the covered text stays in the file and can be copied. To leave a value out, leave it out of the data (`formats=`); the `span` docstring says so too. (owner, 2026-12-18)
 - An example should look finished: readable font size, no clipped text, little empty space around the table.
 
 ### File names
