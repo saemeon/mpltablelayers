@@ -102,9 +102,20 @@ Before 1.0, a minor release can break the API.
 - `HeaderStyle(vertical_lines="labels")` draws a line left of each header
   cell with a label, in that cell only: no line left of a blank repeat
   (`span="blank"`) and none through an empty cell under a label.
+- `add_connection` ends at the cells of another table: `to` takes a selection
+  of any table in the same figure, and `to_xy` a point in its coordinates
+  (default `(0, 0.5)`, the left middle), e.g.
+  `left.loc["Plums", :].add_connection(right.labels["Plums"])`. The line
+  follows both tables. Calls to a data point of an axes are unchanged.
 
 ### Changed
 
+- A layer that draws only an edge now draws above the cell borders, the spans
+  and the header rules, so its colour shows without a negative `pad`: `outline`,
+  `rule`, a `highlight_*` with `fill=False` and any `PatchLayer` without fill
+  (`fill=False` or a transparent `facecolor`). Filled patches (`shade`, `heat`,
+  filled highlights) stay below the cell borders and texts. Give `zorder` for
+  the old order.
 - `annotate` and `add_badge` take `per=`, as `shade`: one text per block of
   adjacent cells (the default), per cell, or on the box. On a selection with
   gaps the default is now one per block instead of one on the box; use

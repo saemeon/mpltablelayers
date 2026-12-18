@@ -2,12 +2,11 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Outlines above cell borders](#outlines-above-cell-borders)
-- [ ] [Connections between tables](#connections-between-tables)
 - [ ] [Empty rows by key](#empty-rows-by-key)
 ## Todo
 ## Review
 ## Ideas
+- Layers: an outline on the outer edge of the table lies half outside it and looks thinner there (e.g. `layers/plot_6_highlights`); an inward offset of half the line width on outer edges would even it out. From the coordinator, merging the outlines worker.
 - Engine: a structural `GridLike` protocol in `_select/` (proposal to chartbridge, 2026-12-18, pending owner review): `index`, `columns`, `drawn_rows`, `drawn_cols` (tracks with `region: str`, `pos: int`), `title_labels`. The engine derives shape, region, data key and the level lookups from these with free functions; TableSpec gains `title_labels`. Lets chartbridge feed the engine without importing mpltablelayers.
 - Engine: `Cells.rects()` for the shared block format with chartbridge (proposal, 2026-12-18, pending owner review): (row_start, row_stop, col_start, col_stop) on the drawn grid, 0-based, half-open, exact and disjoint, row-major; unlike `blocks()` it never covers unselected title or empty rows. A host mixin reads only `host.table_spec()` and `host.table_data()`.
 - Engine: a second `TableSpec` constructor from a row index, a column index and plain title-row and empty-row lists, for hosts without a DataFrame (e.g. chartbridge). A thin classmethod; the dataclass constructor already takes no DataFrame. Waiting on the owner.
@@ -28,13 +27,6 @@ Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 
 
 ### Ideas before 0.2
 Owner (2026-12-18): build three ideas before 0.2; no hurry with the release.
-
-#### Outlines above cell borders
-done when: an outline (`outline`, `highlight_*` with `fill=False`, a rule where it applies) is visible over the cell borders without a negative `pad`, existing images unchanged except where an outline was hidden or needed the pad workaround
-- [ ] Today patches sit below the cell edges (zorder 2.5), so an outline needs `pad=-3` to show.
-
-#### Connections between tables
-done when: `add_connection` can end at a cell of another table (a selection plus a point in its cell coordinates), following both layouts; the rank-change example uses it instead of the `add_column_axes` detour
 
 #### Empty rows by key
 done when: `t.rows`, `t.cells`-free selection of an empty row by its key works (e.g. `t.rows["_chart"]`), in the engine only; the chart-row example uses it instead of `t.cells[-1, ...]`

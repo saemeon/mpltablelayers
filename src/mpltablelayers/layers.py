@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from matplotlib import colormaps, rcParams
 from matplotlib.cm import ScalarMappable
-from matplotlib.colors import Colormap, Normalize
+from matplotlib.colors import Colormap, Normalize, to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.patches import (
     ConnectionPatch,
@@ -40,7 +40,7 @@ from matplotlib.transforms import (
 )
 
 from . import _backend
-from ._backend import TABLE_ZORDER
+from ._backend import OUTLINE_ZORDER, TABLE_ZORDER
 
 if TYPE_CHECKING:
     from matplotlib.artist import Artist
@@ -205,8 +205,10 @@ class PatchLayer(Layer):
     square : bool
         If True, the box is the square around the cells.
     **props
-        Patch properties, as ``Patch.set``. Without a ``zorder`` the patch sits
-        above the cell fills and below the cell texts.
+        Patch properties, as ``Patch.set``. Without a ``zorder`` a filled patch
+        sits above the cell fills and below the cell edges and texts; a patch
+        without fill (``fill=False`` or a transparent ``facecolor``) sits above
+        the cell edges, so its edge shows over a cell border.
     """
 
     def __init__(
@@ -222,6 +224,9 @@ class PatchLayer(Layer):
             patch = Rectangle((0, 0), 1, 1)
         props["transform"] = selection_transform(selection, pad, square=square)
         _place(patch, _axes(selection), props)
+        # a patch without fill has a transparent face colour
+        if "zorder" not in props and to_rgba(patch.get_facecolor())[3] == 0:
+            patch.set_zorder(OUTLINE_ZORDER)
         super().__init__(selection, [patch])
 
 
@@ -859,7 +864,8 @@ def rule(
     trim : float
         Length cut from each end of the line, in points (booktabs' ``cmidrule``).
     **props
-        Line properties, as ``Line2D.set``.
+        Line properties, as ``Line2D.set``. Without a ``zorder`` the line sits
+        above the cell edges, so it shows over a cell border.
 
     Returns
     -------
@@ -877,6 +883,7 @@ def rule(
     pad = (-trim, 0) if axis == 0 else (0, -trim)
     props.setdefault("color", "black")
     props.setdefault("linewidth", 0.8)
+    props.setdefault("zorder", OUTLINE_ZORDER)
     layer = PathLayer(selection, xy, pad=pad, **props)
     return layer
 

@@ -3,9 +3,10 @@ Rank change between two tables
 ==============================
 
 ``add_connection`` draws a line from a row of one table to a row of a second
-table. The end point is a data point of an axes: ``add_column_axes`` over the
-row labels of the second table maps ``y = i`` to its i-th row, so the line ends
-on the row of the same product.
+table. With a selection as ``to``, the line ends at a point of those cells:
+``to_xy=(0, 0.5)``, the default, is their left middle. So each line runs from
+the right edge of a product in the first table to the label of the same product
+in the second table, and it follows both tables when the figure changes size.
 
 The tables rank the made-up sales of a market stall in two years. Lines of the
 products that rose are blue, of those that fell red.
@@ -38,21 +39,16 @@ for ax, year in zip((ax_left, ax_right), sales, strict=True):
 left, right = tables["2025"], tables["2026"]
 _ = right.labels[:].set(ha="left")
 
-# An axes over the row labels of the 2026 table: y = i is its i-th row. Its
-# x axis is free; x = 0 is the left edge of the labels, which are left-aligned so
-# that each line ends at its product.
+# The labels of the 2026 table are left-aligned, so that each line ends at its
+# product.
 
-target = right.labels[:].add_column_axes()
-target.set_xlim(0, 1)
-
-order_2026 = list(ranked["2026"].index)
 for rank_2025, product in enumerate(ranked["2025"].index):
-    rank_2026 = order_2026.index(product)
+    rank_2026 = list(ranked["2026"].index).index(product)
     color = "#4a7ab5" if rank_2026 < rank_2025 else "#c0504d"
     if rank_2026 == rank_2025:
         color = "0.6"
     _ = left.loc[product, :].add_connection(
-        (0, rank_2026), target, xy=(1, 0.5), color=color, linewidth=1.2
+        right.labels[product], color=color, linewidth=1.2
     )
 
 _ = plt.tight_layout()

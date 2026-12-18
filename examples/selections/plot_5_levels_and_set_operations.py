@@ -51,7 +51,7 @@ year_2026 = t.header[:, pd.col("year") == "2026"] | t.loc[:, pd.col("year") == "
 year_2026.shade(facecolor="#e3eef8")
 
 # a row level in pd.col: the rows of the station shops in both regions
-t.rows[pd.col("shop") == "Station"].outline(edgecolor="#c0504d", linewidth=1.5, pad=-2)
+t.rows[pd.col("shop") == "Station"].outline(edgecolor="#c0504d", linewidth=1.5)
 
 # a title row by its label
 t.titles["South"].set(color="#4a7ab5")

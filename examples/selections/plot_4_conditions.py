@@ -35,9 +35,7 @@ t = mtl.table(rain, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
 t.loc[:, :].where(lambda d: d >= 80).shade(facecolor="#e3eef8")
 
 # pd.col in the row position: April wetter than January, in Rome, Madrid, Vienna
-t.loc[pd.col("Apr") > pd.col("Jan"), "Apr"].outline(
-    edgecolor="#c0504d", linewidth=1.5, pad=-2
-)
+t.loc[pd.col("Apr") > pd.col("Jan"), "Apr"].outline(edgecolor="#c0504d", linewidth=1.5)
 
 _ = plt.tight_layout()
 
@@ -99,6 +97,7 @@ for ax, per in zip(axes.flat, ["block", "cell", "box", "region"], strict=True):
     t = mtl.table(rain, ax=ax, bbox=(0, 0, 1, 1), fontsize=10)
     wet = t.loc[:, :].where(lambda d: d >= 60)
     wet.shade(facecolor="#e3eef8", per="cell")
+    # a negative pad keeps the outlines of adjacent cells apart
     wet.outline(per=per, edgecolor="#c0504d", linewidth=1.5, pad=-2)
     ax.set_title(f'per="{per}"', loc="left", fontsize=10, fontfamily="monospace")
 

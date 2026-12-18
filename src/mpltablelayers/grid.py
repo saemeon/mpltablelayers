@@ -360,7 +360,7 @@ class Selection(Cells):
         return links.add_color_key(self, *args, **kwargs)
 
     def add_connection(self, *args: Any, **kwargs: Any) -> Any:
-        """Draw a line to another axes; see `mpltablelayers.add_connection`."""
+        """Draw a line to another axes or table; see `mpltablelayers.add_connection`."""
         from . import links
 
         return links.add_connection(self, *args, **kwargs)

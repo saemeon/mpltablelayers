@@ -29,7 +29,7 @@ t = mtl.table(sales, ax=ax, header=mtl.booktabs)
 t.loc["Cheese", :].shade(facecolor="#fde8d8")
 
 # Select by condition: a pd.col expression (pandas 3) or a function of t.data.
-t.loc[pd.col("Q3") > 100, "Q3"].outline(edgecolor="C3", pad=-2)
+t.loc[pd.col("Q3") > 100, "Q3"].outline(edgecolor="C3")
 
 # Keep the selected cells that meet a condition; one shape per block of cells.
 t.loc[:, :].where(lambda d: d < 70).set(color="C3")

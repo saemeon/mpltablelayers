@@ -284,6 +284,61 @@ def test_add_connection_runs_from_cell_to_data_point_and_follows_resize(drawn):
     np.testing.assert_allclose(vertices[-1], (800, 150), atol=1e-6)
 
 
+@pytest.fixture
+def two_tables():
+    # Figure 8 x 3 in at 100 dpi: two tables side by side, each 400 x 300 px with
+    # cells of 100 x 100 px; the right table starts at x = 400
+    fig = plt.figure(figsize=(8, 3), dpi=100)
+    data = pd.DataFrame(
+        {"a": [1.0, 4.0], "b": [3.0, 2.0], "c": [5.0, 6.0]}, index=["x", "y"]
+    )
+    tables = []
+    for left in (0, 0.5):
+        ax = fig.add_axes((left, 0, 0.5, 1))
+        ax.axis("off")
+        t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+        equal_columns(t)
+        tables.append(t)
+    fig.canvas.draw()
+    yield tables[0], tables[1], fig
+    plt.close(fig)
+
+
+def test_add_connection_to_a_cell_of_another_table_follows_resize(two_tables):
+    left, right, fig = two_tables
+    # from the right middle of left "x", "c" (400, 150) to the left middle of
+    # right "y", "a" (500, 50)
+    left.loc["x", "c"].add_connection(right.loc["y", "a"], color="red", linewidth=3)
+    assert _red_box(fig) == pytest.approx((400, 50, 500, 150), abs=3)
+    _resize_wide(fig)  # 1600 x 600 px: every length doubles
+    assert _red_box(fig) == pytest.approx((800, 100, 1000, 300), abs=3)
+
+
+def test_add_connection_to_a_point_of_another_selection(two_tables):
+    left, right, fig = two_tables
+    # to the top middle of right "x", :: (650, 200); from (400, 150)
+    layer = left.loc["x", "c"].add_connection(
+        right.loc["x", :], to_xy=(0.5, 1), color="red", linewidth=3
+    )
+    vertices = _path_px(layer.artist)
+    np.testing.assert_allclose(
+        [vertices[0], vertices[-1]], [(400, 150), (650, 200)], atol=1e-6
+    )
+    assert _red_box(fig) == pytest.approx((400, 150, 650, 200), abs=3)
+
+
+def test_add_connection_needs_axes_only_for_a_data_point(two_tables):
+    left, right, fig = two_tables
+    with pytest.raises(TypeError, match="axes"):
+        left.loc["x", "c"].add_connection((0, 0))
+    with pytest.raises(TypeError, match="axes"):
+        left.loc["x", "c"].add_connection(right.loc["x", "a"], fig.axes[1])
+
+
+def _resize_wide(fig):
+    fig.set_size_inches(16, 6)
+
+
 # a chart row: an empty row at the end of the data, under the table
 
 

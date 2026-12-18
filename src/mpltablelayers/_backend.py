@@ -26,6 +26,7 @@ from ._select.spec import TableSpec
 __all__ = [
     "FILL_ZORDER",
     "LABEL_PAD_EM",
+    "OUTLINE_ZORDER",
     "TABLE_ZORDER",
     "VPAD_EM",
     "Backend",
@@ -38,6 +39,10 @@ __all__ = [
 # between the cell fills and the cell texts; a text (3) sits above both.
 FILL_ZORDER = 0.5
 TABLE_ZORDER = 2.5
+# A layer that draws only an edge (an outline, a rule) sits above the cell edges,
+# the spans and the header rules, so a coloured edge shows over a black border;
+# a text layer (3) stays above it.
+OUTLINE_ZORDER = TABLE_ZORDER + 0.2
 #: Space between a top- or bottom-aligned text and the cell edge, in em.
 VPAD_EM = 0.25
 #: Horizontal text padding of a label cell, in em; a fraction of the cell width

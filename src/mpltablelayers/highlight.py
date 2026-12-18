@@ -126,8 +126,8 @@ def highlight_max(
         Space added on each side of a cell, in points.
     **props
         Patch properties of each highlight, as ``Patch.set``; e.g.
-        ``edgecolor="C3", fill=False`` draws an outline instead of a fill. The
-        cell borders draw above a highlight, so give an outline a negative `pad`.
+        ``edgecolor="C3", fill=False`` draws an outline instead of a fill,
+        above the cell borders.
 
     Returns
     -------
@@ -168,8 +168,8 @@ def highlight_min(
         Space added on each side of a cell, in points.
     **props
         Patch properties of each highlight, as ``Patch.set``; e.g.
-        ``edgecolor="C3", fill=False`` draws an outline instead of a fill. The
-        cell borders draw above a highlight, so give an outline a negative `pad`.
+        ``edgecolor="C3", fill=False`` draws an outline instead of a fill,
+        above the cell borders.
 
     Returns
     -------
@@ -232,8 +232,8 @@ def highlight_between(
         Space added on each side of a cell, in points.
     **props
         Patch properties of each highlight, as ``Patch.set``; e.g.
-        ``edgecolor="C3", fill=False`` draws an outline instead of a fill. The
-        cell borders draw above a highlight, so give an outline a negative `pad`.
+        ``edgecolor="C3", fill=False`` draws an outline instead of a fill,
+        above the cell borders.
 
     Returns
     -------
@@ -290,8 +290,8 @@ def highlight_null(
         Space added on each side of a cell, in points.
     **props
         Patch properties of each highlight, as ``Patch.set``; e.g.
-        ``edgecolor="C3", fill=False`` draws an outline instead of a fill. The
-        cell borders draw above a highlight, so give an outline a negative `pad`.
+        ``edgecolor="C3", fill=False`` draws an outline instead of a fill,
+        above the cell borders.
 
     Returns
     -------

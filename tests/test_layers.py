@@ -85,9 +85,45 @@ def test_shade_covers_cell_before_and_after_resize(drawn):
 def test_patch_sits_between_fill_and_text(drawn):
     t, _, _ = drawn
     shade = mtl.shade(t.loc["x", "a"])
-    line = mtl.rule(t.loc["x", "a"])
+    heat = mtl.heat(t.loc[:, "a"])
     assert FILL_ZORDER < shade.artist.get_zorder() < TABLE_ZORDER
-    assert FILL_ZORDER < line.artist.get_zorder() < TABLE_ZORDER
+    assert FILL_ZORDER < heat.layers[0].artist.get_zorder() < TABLE_ZORDER
+
+
+def _red_at(fig, x, y):
+    """Return True if the pixel at window (x, y) is red, not black or white."""
+    fig.canvas.draw()
+    rgb = np.asarray(fig.canvas.buffer_rgba())[:, :, :3] / 255
+    r, g, b = rgb[rgb.shape[0] - 1 - int(y), int(x)]
+    return bool(r > 0.6 and g < 0.4 and b < 0.4)
+
+
+# the left edge of drawn cell (1, 1) at its middle height: a black cell border
+EDGE = (W / 3, 1.5 / 3 * H)
+
+
+@pytest.mark.parametrize(
+    "draw",
+    [
+        lambda sel: sel.outline(edgecolor="red", linewidth=2),
+        lambda sel: sel.outline("round", edgecolor="red", linewidth=2),
+        lambda sel: mtl.highlight_max(sel, edgecolor="red", fill=False, linewidth=2),
+        lambda sel: mtl.PatchLayer(sel, facecolor="none", edgecolor="red", lw=2),
+        lambda sel: sel.rule("left", color="red", linewidth=2),
+    ],
+    ids=["outline", "round", "highlight", "facecolor-none", "rule"],
+)
+def test_edge_only_layer_draws_over_the_cell_border(drawn, draw):
+    t, fig, _ = drawn
+    assert not _red_at(fig, *EDGE)  # the black border alone
+    draw(t.loc[["x"], ["a"]])  # drawn (1, 1)
+    assert _red_at(fig, *EDGE)
+
+
+def test_filled_patch_stays_below_the_cell_border(drawn):
+    t, fig, _ = drawn
+    t.loc[["x"], ["a"]].shade(facecolor="red", edgecolor="red", linewidth=2)
+    assert not _red_at(fig, *EDGE)
 
 
 def test_box_pad_is_in_points_and_does_not_scale_with_figure(drawn):

@@ -2,7 +2,8 @@
 
 `add_row_axes` and `add_column_axes` map data coordinates to the cells, so a line
 or bars line up with them; `add_color_key` draws swatches in a chart's colours;
-`add_connection` draws a line from a cell to a point in another axes.
+`add_connection` draws a line from a cell to a point in another axes or to
+the cells of another table.
 """
 
 from __future__ import annotations
@@ -374,29 +375,39 @@ def _kind_of(item: Any) -> str:
 
 def add_connection(
     selection: Selection,
-    to: tuple[float, float],
-    axes: Axes,
+    to: tuple[float, float] | Selection,
+    axes: Axes | None = None,
     xy: tuple[float, float] = (1, 0.5),
+    *,
+    to_xy: tuple[float, float] = (0, 0.5),
     **kwargs: Any,
 ) -> LinkLayer:
-    """Draw a line from a point of a selection to a data point of another axes.
+    """Draw a line from a point of a selection to a data point or another selection.
 
     Natural mode: per group; one line from a point of the whole selection, no ``per=``.
 
-    The line is a ``ConnectionPatch`` on the figure; it follows the cells and the
-    axes when the figure is resized or the axis limits change.
+    The line is a ``ConnectionPatch`` on the figure; it follows the cells, the
+    axes and the cells of the other selection when the figure is resized or the
+    axis limits change. In ``ConnectionPatch`` terms, `xy` is ``xyA`` in the
+    coordinates of `selection`, and the end point is ``xyB``: `to` in the data
+    coordinates of `axes`, or `to_xy` in the coordinates of the selection `to`.
 
     Parameters
     ----------
     selection : Selection
         Cells the line starts from; with gaps, their box covers the gaps too.
-    to : (float, float)
-        End point, in data coordinates of `axes`.
-    axes : matplotlib.axes.Axes
-        Axes of the end point, e.g. a chart beside the table.
+    to : (float, float) or Selection
+        End point, in data coordinates of `axes`; or cells the line ends at, of
+        any table in the same figure, e.g. a row of a second table.
+    axes : matplotlib.axes.Axes or None
+        Axes of the end point, e.g. a chart beside the table. Needed if `to` is a
+        point; not allowed if `to` is a selection.
     xy : (float, float)
         Start point, in selection coordinates ((0, 0) bottom left, (1, 1) top
         right of the cells).
+    to_xy : (float, float)
+        End point, in coordinates of the selection `to`, as `xy`; (0, 0.5) is
+        the left middle. Ignored if `to` is a point.
     **kwargs
         Forwarded to ``ConnectionPatch``: ``arrowstyle``, ``connectionstyle``,
         ``shrinkA``, ``shrinkB`` and line properties. The line is grey and thin
@@ -407,7 +418,17 @@ def add_connection(
     LinkLayer
         The layer; its ``artist`` is the ``ConnectionPatch``.
     """
+    from .grid import Selection
+
+    if isinstance(to, Selection):
+        if axes is not None:
+            raise TypeError("axes: give no axes when to is a selection")
+        end, coords = to_xy, to.transform
+    else:
+        if axes is None:
+            raise TypeError("axes: give the axes of the data point to")
+        end, coords = to, axes.transData
     kwargs.setdefault("color", "0.4")
     kwargs.setdefault("linewidth", 0.8)
-    layer = LinkLayer(selection, xy, to=to, to_coords=axes.transData, **kwargs)
+    layer = LinkLayer(selection, xy, to=end, to_coords=coords, **kwargs)
     return layer

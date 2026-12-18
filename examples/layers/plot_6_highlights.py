@@ -31,6 +31,7 @@ ax.axis("off")
 t = mtl.table(weather, ax=ax, bbox=(0, 0, 1, 1), fontsize=11, formats=digits)
 _ = t.loc[:, :].highlight_max(axis=0, facecolor="#f6d6d5")
 _ = t.loc[:, :].highlight_min(axis=0, facecolor="#e3eef8")
+# a negative pad draws the dashed line inside the cell, apart from its border
 _ = t.loc[:, :].highlight_null(
     edgecolor="0.4", fill=False, linewidth=1.5, linestyle="--", pad=-3
 )
@@ -50,7 +51,7 @@ ax.axis("off")
 u = mtl.table(weather, ax=ax, bbox=(0, 0, 1, 1), fontsize=11, formats=digits)
 _ = u.loc[:, :].highlight_max(axis=1, facecolor="#f6d6d5")
 _ = u.loc[:, :].highlight_between(
-    left=10, right=15, edgecolor="#4a7ab5", fill=False, linewidth=1.5, pad=-2
+    left=10, right=15, edgecolor="#4a7ab5", fill=False, linewidth=1.5
 )
 
 _ = plt.tight_layout()
