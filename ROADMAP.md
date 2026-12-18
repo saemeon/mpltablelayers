@@ -2,11 +2,11 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-## Todo
 - [ ] [Data bars and icons](#data-bars-and-icons)
 - [ ] [Footnote marks](#footnote-marks)
 - [ ] [Brackets and badges](#brackets-and-badges)
 - [ ] [Table-to-chart links](#table-to-chart-links)
+## Todo
 ## Review
 ## Ideas
 - Rows: a `label_width=` keyword on `mtl.table` (in em) that fixes the label-column width and turns the fit off; today the fit only grows the column, so it cannot be made narrower. Not in 0.1.1 (coordinator, 2026-12-18). From the first-look worker.
