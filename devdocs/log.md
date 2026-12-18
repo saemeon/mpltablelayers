@@ -55,3 +55,9 @@ In-scope files of six worker branches copied into main (uncommitted): `_spec.py`
 
 ## [2026-12-18] decision | No dependency on interceptor-registry
 Owner: replace interceptor-registry with a small private hook (option not taken: keep the package; reverses the earlier decision to release its v0.2.0 first). Reason: with the layout core, the table needs one hook after its cells are placed, not interceptors per cell; the package is about 1040 lines, mostly async, generator and context-manager support we do not use. Built tables override `_update_positions` in a `Table` subclass; wrapped tables get one instance hook from `_hooks.py`. Part of the ROADMAP item "Layout core".
+
+## [2026-12-18] done | Strict docs build
+`uv run mkdocs build --strict` builds with no WARNING or ERROR (Python 3.14.7, mkdocs 1.6.1, mkdocs-gallery 0.10.4), checked by the coordinator in the worker's worktree and again after the merge (commit 073a77b). Changes: `examples/README.rst` renamed to `.md` (mkdocs-gallery needs `.md` or `.txt`); blume and plottable in the `doc` group, so their examples build; `docs/hooks/ast_compat.py` restores `ast.Str` on Python 3.14 for mkdocs-gallery.
+
+## [2026-12-18] decision | MIT licence
+Owner: mpltablelayers is MIT-licensed (was BSD-3-Clause), as interceptor-registry is. Changed: `LICENSE`, `license = "MIT"` in `pyproject.toml`, the header of `__init__.py`. Nothing was released under the old licence.
