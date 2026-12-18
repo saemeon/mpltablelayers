@@ -242,6 +242,30 @@ class Selection:
 
         return cellaxes.add_axes(self, *args, **kwargs)
 
+    def add_row_axes(self, *args: Any, **kwargs: Any) -> Any:
+        """Add an axes on the column centres; see `mpltablelayers.add_row_axes`."""
+        from . import links
+
+        return links.add_row_axes(self, *args, **kwargs)
+
+    def add_column_axes(self, *args: Any, **kwargs: Any) -> Any:
+        """Add an axes on the row centres; see `mpltablelayers.add_column_axes`."""
+        from . import links
+
+        return links.add_column_axes(self, *args, **kwargs)
+
+    def add_color_key(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw a swatch beside each cell; see `mpltablelayers.add_color_key`."""
+        from . import links
+
+        return links.add_color_key(self, *args, **kwargs)
+
+    def add_connection(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw a line to another axes; see `mpltablelayers.add_connection`."""
+        from . import links
+
+        return links.add_connection(self, *args, **kwargs)
+
 
 class Indexer:
     """Make a selector usable with square brackets, as ``spec_loc[key]``.

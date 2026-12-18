@@ -46,6 +46,7 @@ from .layers import (
     shade,
     span,
 )
+from .links import add_color_key, add_column_axes, add_connection, add_row_axes
 from .periods import parse as parse_period
 from .rows import RowLayout, RowStyle
 from .rows import columns as label_columns
@@ -85,10 +86,14 @@ __all__ = [
     "add_axes",
     "add_badge",
     "add_bracket",
+    "add_color_key",
+    "add_column_axes",
+    "add_connection",
     "add_footnote",
     "add_icons",
     "add_note",
     "add_patch",
+    "add_row_axes",
     "align_below",
     "align_beside",
     "annotate",

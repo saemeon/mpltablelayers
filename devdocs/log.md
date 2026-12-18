@@ -193,3 +193,6 @@ Merged `brackets.py` (`add_bracket`, `add_badge`, with `Selection` methods), 26 
 
 ## [2026-12-18] done | Footnote marks
 Merged `footnotes.py` (`add_footnote` and `Selection.add_footnote`), 51 tests incl. rendered pixels after a resize, example `layers/plot_5_footnotes.py`; notes below a table now stack in the order added (fix in `layers.add_note`). At merge, a loop variable `layers` that shadowed the module was renamed (ruff F402). Checks by the coordinator: pytest 667 passed; ty passes; prek passes; strict Sphinx build 30 of 30; the example page viewed.
+
+## [2026-12-18] done | Table-to-chart links
+Merged `links.py` (`add_row_axes`, `add_column_axes`, `add_color_key`, `add_connection`, each with a `Selection` method), tests incl. rendered pixels after a resize and after a column width change, two examples in the new gallery section `chart_links`. The worker found and fixed the stale-transform bug of `devdocs/memory.md` in the row axes (`pass_through = True` on the scale transform). Checks by the coordinator: pytest 696 passed; ty passes; prek passes; strict Sphinx build 32 of 32; both example pages viewed. All four 0.2 features are now on main; next is the owner review of the new names in the gallery.

@@ -125,3 +125,14 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 .. autofunction:: cell_dot
 .. autofunction:: cell_range
 ```
+
+## Links to charts
+
+`sel.add_row_axes(...)`, `sel.add_column_axes(...)`, `sel.add_color_key(...)` and `sel.add_connection(...)` are the functions below with `sel` first.
+
+```{eval-rst}
+.. autofunction:: add_row_axes
+.. autofunction:: add_column_axes
+.. autofunction:: add_color_key
+.. autofunction:: add_connection
+```

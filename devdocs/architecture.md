@@ -27,6 +27,7 @@ sphinx-gallery (`docs/conf.py` → `sphinx_gallery_conf`) runs every `plot_*.py`
 | Layers on a table (shading, spans, shapes, arrows, text, own layers) | `examples/layers/` |
 | Charts in cells | `examples/charts_in_cells/` |
 | Table aligned to an axes | `examples/alignment/` |
+| Links to charts (axes on cell centres, colour keys, connectors) | `examples/chart_links/` |
 | Integration with a table back end (blume, plottable) | `examples/integrations/` |
 | Known limitation or caveat | `examples/known_limitations/` (add it to `subsection_order`) |
 

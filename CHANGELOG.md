@@ -33,6 +33,13 @@ Before 1.0, a minor release can break the API.
 - Notes below a table (`add_note`, and the note list of `add_footnote`) stack
   in the order they were added; before, two `add_note(side="below")` calls
   drew over each other.
+- `add_row_axes` and `add_column_axes` (also `sel.add_row_axes()`,
+  `sel.add_column_axes()`): an axes over cells whose x (y) data positions are the
+  cell centres, so a line or bars line up with the columns (rows) of the table.
+- `add_color_key` (also `sel.add_color_key()`): a swatch beside each cell in the
+  colours of a chart's lines, bars or markers.
+- `add_connection` (also `sel.add_connection()`): a line from a cell to a data point of another
+  axes, which follows both on resize.
 
 ## [0.1.1] - 2026-12-18
 

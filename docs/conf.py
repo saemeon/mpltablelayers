@@ -47,6 +47,7 @@ sphinx_gallery_conf = {
         "../examples/layers",
         "../examples/charts_in_cells",
         "../examples/alignment",
+        "../examples/chart_links",
         "../examples/integrations",
     ],
     "within_subsection_order": "FileNameSortKey",
