@@ -19,23 +19,24 @@ import pandas as pd
 
 import mpltablelayers as mtl
 
+# Library loans in thousands, by medium
 index = pd.MultiIndex.from_tuples(
     [
-        ("Headline", None),
-        ("Goods", None),
-        ("Goods", "Food"),
-        ("Goods", "Energy"),
-        ("Services", None),
-        ("Services", "Rent"),
+        ("All loans", None),
+        ("Books", None),
+        ("Books", "Fiction"),
+        ("Books", "Non-fiction"),
+        ("Media", None),
+        ("Media", "Films"),
         ("_", None),  # an empty row
-        ("Core inflation", "Trimmed mean"),  # a title above its rows
-        ("Core inflation", "Median"),
+        ("Digital", "E-books"),  # a title above its rows
+        ("Digital", "Audiobooks"),
     ]
 )
 data = pd.DataFrame(
     {
-        "2024": [2.1, 1.5, 2.0, -0.5, 2.8, 3.1, None, 2.4, 2.2],
-        "2025": [1.9, 1.2, 1.8, 0.3, 2.5, 2.9, None, 2.1, 2.0],
+        "2024": [412, 305, 188, 117, 64, 41, None, 31, 12],
+        "2025": [398, 287, 171, 116, 58, 37, None, 39, 14],
     },
     index=index,
 )
@@ -89,20 +90,20 @@ draw(layout, 3.6)
 # %%
 # Repeated keys with ``"_"`` markers
 # ----------------------------------
-# The same rows twice, e.g. month-on-month and year-on-year: a first label that
+# The same rows twice, e.g. for two branches of the library: a first label that
 # starts with ``"_"`` makes each key unique but is not drawn. A first label without
 # ``"_"`` would be drawn as a title row instead.
 
 index = pd.MultiIndex.from_tuples(
     [
-        ("_m/m", "Goods"),
-        ("_m/m", "Services"),
+        ("_north", "Books"),
+        ("_north", "Media"),
         ("_", None),
-        ("_y/y", "Goods"),
-        ("_y/y", "Services"),
+        ("_south", "Books"),
+        ("_south", "Media"),
     ]
 )
-data = pd.DataFrame({"2025": [0.1, 0.2, None, 1.5, 2.5]}, index=index)
+data = pd.DataFrame({"2025": [154, 31, None, 133, 27]}, index=index)
 draw(mtl.RowLayout.from_frame(data), 2.2)
 
 _ = plt.tight_layout()

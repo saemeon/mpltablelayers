@@ -92,14 +92,14 @@ draw(layout, data, "expand_intervals(group=...)")
 # ---------------------
 # ``expand_split(sep)`` splits text labels into levels. A label with fewer parts is
 # filled with "" below. The keys stay as written, so the data is still addressed as
-# ``data["Prices | Goods"]``.
+# ``data["Sales | Online"]``.
 
 columns = [
-    "Prices | Goods",
-    "Prices | Services",
-    "Wages | Public",
-    "Wages | Private",
-    "GDP",
+    "Sales | Online",
+    "Sales | Store",
+    "Returns | Online",
+    "Returns | Store",
+    "Staff",
 ]
 data = pd.DataFrame(
     rng.normal(2, 1, size=(2, 5)), index=["2024", "2025"], columns=columns

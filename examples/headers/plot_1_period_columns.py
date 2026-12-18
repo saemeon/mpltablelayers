@@ -22,12 +22,12 @@ import mpltablelayers as mtl
 columns = [
     *pd.period_range("2024Q3", periods=4, freq="Q"),
     *pd.period_range("2025-01", periods=3, freq="M"),
-    "Weight",
+    "Target",
 ]
 rng = np.random.default_rng(0)
 data = pd.DataFrame(
-    rng.normal(2, 1, size=(3, len(columns))).round(1),
-    index=["Goods", "Services", "Energy"],
+    rng.integers(20, 90, size=(3, len(columns))),
+    index=["Bikes", "Scooters", "Helmets"],
     columns=columns,
 )
 
@@ -65,7 +65,7 @@ def draw(ax, layout, data):
         if span.width > 1:  # the span cell carries the label
             for col in range(span.start_col, span.end_col + 1):
                 header[span.level][col] = ""
-    body = [[f"{v:.1f}" for v in row] for row in data.to_numpy()]
+    body = [[f"{v:.0f}" for v in row] for row in data.to_numpy()]
     table = ax.table(
         cellText=header + body,
         rowLabels=[""] * layout.nlevels + list(data.index),

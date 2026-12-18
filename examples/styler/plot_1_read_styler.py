@@ -6,8 +6,8 @@ Cell styles from a pandas Styler
 bold and italic, alignment, number formats and hidden rows and columns.
 
 It returns a ``StyledTable``: the data without hidden rows, the style of each styled
-cell and the formatted texts. Here the styles are drawn with ``make_table``;
-``mtl.table`` takes a Styler directly and draws them (see "Draw a pandas Styler").
+cell and the formatted texts. ``mtl.table`` takes the Styler itself and draws what
+``read_styler`` reads (see "Draw a pandas Styler").
 """
 
 # %%
@@ -18,11 +18,12 @@ import pandas as pd
 
 import mpltablelayers as mtl
 
+# Mean monthly temperature in °C
 data = pd.DataFrame(
     {
-        "Goods": [1.234, 2.5, -0.3, 4.1],
-        "Services": [2.0, 3.1, 2.2, -1.0],
-        "Energy": [5.5, -2.2, 0.4, 1.0],
+        "Oslo": [-4.3, -3.1, 0.4, 5.2],
+        "Lisbon": [11.6, 12.4, 14.9, 16.1],
+        "Cairo": [14.1, 15.6, 18.3, 22.4],
     },
     index=["Jan", "Feb", "Mar", "Apr"],
 )
@@ -30,7 +31,7 @@ styler = (
     data.style.format("{:.1f}")
     .highlight_max(color="#c6efce")
     .map(lambda v: "color: #c00000" if v < 0 else "")
-    .set_properties(subset=["Goods"], **{"font-weight": "bold"})
+    .set_properties(subset=["Oslo"], **{"font-weight": "bold"})
     .set_properties(subset=pd.IndexSlice["Feb", :], **{"font-style": "italic"})
     .map_index(lambda v: "font-weight: bold; background-color: #dbe6f2", axis=1)
     .hide(["Mar"])
@@ -61,43 +62,11 @@ print("left out:", unread.left_out)
 print("warning: ", caught[0].message)
 
 # %%
-# Drawn with make_table
-# ---------------------
-# Each ``CellStyle`` becomes a property dictionary of ``make_table``, by the same
-# (row, column) positions. A background becomes a shade behind the cell
-# (``span_cells``): the cells of ``make_table`` are open at the sides, and
-# matplotlib does not fill an open cell.
+# Drawn
+# -----
+# ``mtl.table`` draws the same styles: fills, bold, italic, text colour and the
+# formatted texts, without the hidden row.
 
-
-def properties(style):
-    """Return the make_table properties of a cell style."""
-    text = {}
-    if style.weight:
-        text["weight"] = style.weight
-    if style.style:
-        text["style"] = style.style
-    if style.color:
-        text["color"] = style.color
-    if style.align:
-        text["ha"] = style.align
-    return {"text_props": text}
-
-
-shown = styled.data.astype(object)
-for (row, col), text in styled.texts.items():
-    shown.iloc[row, col] = text
-
-fig, ax = plt.subplots(figsize=(5, 1.8))
+fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
-_ = mtl.make_table(
-    shown,
-    ax=ax,
-    cell_properties=[(cell, properties(s)) for cell, s in styled.cells.items()],
-    span_cells=[
-        (cell, 1, 1, {"facecolor": s.background})
-        for cell, s in styled.cells.items()
-        if s.background
-    ],
-)
-
-_ = plt.tight_layout()
+t = mtl.table(styler, ax=ax, bbox=(0, 0, 1, 1), fontsize=13)
