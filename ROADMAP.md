@@ -25,5 +25,5 @@ Goal (owner, 2026-12-18): a first release as fast as possible; minor releases ma
 
 #### Type check passes in CI
 done when: the `typecheck` job of `.github/workflows/lint.yml` (`uv run ty check`) passes on main
-- [x] `uv run ty check` passes locally (was 69 errors; no real bug; 6 `ty: ignore` where the matplotlib stubs are wrong); checked by the coordinator 2026-12-18. CI confirms on the next push.
+- [x] `uv run ty check` passes locally (was 69 errors; no real bug; 6 `ty: ignore` where the matplotlib stubs are wrong); checked by the coordinator 2026-12-18. CI "Checks" passed on 91a70da.
 - [ ] Delete the `PYPI_API_TOKEN` secret, no longer used since trusted publishing (owner).
