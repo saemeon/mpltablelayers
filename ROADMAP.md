@@ -2,14 +2,16 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Chart row under the table](#chart-row-under-the-table)
-- [ ] [Ideas cleanup](#ideas-cleanup)
-- [ ] [Highlight family](#highlight-family)
 - [ ] [More gallery examples](#more-gallery-examples)
 - [ ] [Sizes in points at draw](#sizes-in-points-at-draw)
 ## Todo
 ## Review
 ## Ideas
+- Rows: select an empty row by its key (e.g. `t.rows["_chart"]`); today only `t.cells[-1, ...]` reaches it, since empty rows are not in `t.data`. From the chart-row worker.
+- Core: `set(text=...)` works because `text` is a `Text` property, but `set` does not document it; document it or add a cleaner way to write a label in an empty cell. From the chart-row worker.
+- Gallery: `chart_links/plot_0_trend_across_rows.py` could use an empty chart row instead of a labelled "Trend" row. From the chart-row worker.
+- Layers: an outline from `highlight_*` or `outline` with `fill=False` sits below the cell borders (zorder 2.5), so it needs a negative `pad` to show; consider a higher default zorder for outlines. From the highlight worker.
+- Core: `Selection.values` gives None for header cells and for missing body values alike; a helper for "body cells with values" would save each feature from checking `spec.region`. From the highlight worker.
 
 ## Topics
 
@@ -29,23 +31,6 @@ done when: row heights and column widths are kept in points or em and laid out a
 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.
-
-#### Chart row under the table
-done when: an empty row at the end of the data is kept as a drawn row, and a gallery example draws a chart in it with `add_row_axes`, aligned with the columns
-- [ ] An empty last row (e.g. `("_", None)` or a key without values) is kept, not dropped, so it can hold a chart row (was an idea, from the chart-links worker).
-- [ ] Gallery example: a trend line or bars in the last row, on the column centres; the row can be taller with `set(height=)`.
-
-#### Ideas cleanup
-done when: each point below is done, with a test where it is code
-- [ ] A test that each example's built page has one image per figure (splitting one figure over several `# %%` cells loses later layers).
-- [ ] Brackets and badges tested on plottable.
-- [ ] `devdocs/design-table-object.md` marked as history where it describes the old helpers, with a pointer to `mtl.table`.
-- [ ] `map_cells(..., na_action=)` in pandas' vocabulary (`DataFrame.map`): `"ignore"` (the default, today's behaviour) skips cells without a value, `None` draws on them too.
-- [ ] The gallery shows one shape per cell for a selection that skips title or empty rows (check `layers/plot_4_selection_gaps.py` first; extend it if needed).
-
-#### Highlight family
-done when: `highlight_max`, `highlight_min`, `highlight_between` and `highlight_null` (pandas `Styler` names) work on a selection, with `axis=` as in pandas, each a configuration of the base layers, with a gallery example
-- [ ] Each shades (or with `props` outlines) the matching cells, one layer per cell; functions and `Selection` methods.
 
 #### More gallery examples
 done when: at least five new examples, each showing a use the core makes easy, with made-up neutral data

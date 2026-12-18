@@ -214,3 +214,64 @@ def test_plottable_span_fails_with_a_clear_error(wrapped):
     t, _, _ = wrapped
     with pytest.raises(TypeError, match="use shade"):
         t.loc["x", :].span("s")
+
+
+def test_plottable_bracket_and_brace_follow_the_cells_after_resize(wrapped):
+    t, tab, fig = wrapped
+    pt = 100 / 72
+    square = t.loc[:, "b"].add_bracket("right", "b", pad=3, depth=5)
+    curly = t.loc[:, "a"].add_bracket("left", kind="curly", pad=2, depth=6)
+    for _ in range(2):
+        # column b: plottable cells (0..2, 2); column a: (0..2, 1)
+        _, y0, x1, _ = _plottable_px(tab, fig, 2, 2)
+        _, _, _, y1 = _plottable_px(tab, fig, 0, 2)
+        np.testing.assert_allclose(
+            _extent(square.layers[0].artist, fig),
+            (x1 + 3 * pt, y0, x1 + 8 * pt, y1),
+        )
+        label = square.layers[1].artist
+        anchor = label.get_transform().transform(label.get_position())
+        np.testing.assert_allclose(anchor, (x1 + 11 * pt, (y0 + y1) / 2))
+        x0, y0, _, _ = _plottable_px(tab, fig, 2, 1)
+        _, _, _, y1 = _plottable_px(tab, fig, 0, 1)
+        np.testing.assert_allclose(
+            _extent(curly.layers[0].artist, fig),
+            (x0 - 8 * pt, y0, x0 - 2 * pt, y1),
+        )
+        _resize(fig)
+
+
+def test_plottable_bracket_outside_sits_at_the_table_edge(wrapped):
+    t, tab, fig = wrapped
+    pt = 100 / 72
+    group = t.loc[:, "a"].add_bracket("right", outside=True, pad=3, depth=5)
+    _, _, x1, _ = _plottable_px(tab, fig, 0, 2)  # last column b
+    x0, _, xr, _ = _extent(group.layers[0].artist, fig)
+    np.testing.assert_allclose((x0, xr), (x1 + 3 * pt, x1 + 8 * pt))
+
+
+def test_plottable_badge_sits_offset_points_beside_the_cell(wrapped):
+    t, tab, fig = wrapped
+    pt = 100 / 72
+    layer = t.loc["x", "a"].add_badge("new", offset=2)  # plottable cell (0, 1)
+    for _ in range(2):
+        fig.canvas.draw()
+        _, y0, x1, y1 = _plottable_px(tab, fig, 0, 1)
+        bx0, by0, _, by1 = _extent(layer.artist.get_bbox_patch(), fig)
+        np.testing.assert_allclose(bx0, x1 + 2 * pt, atol=0.5)
+        np.testing.assert_allclose((by0 + by1) / 2, (y0 + y1) / 2, atol=1)
+        _resize(fig)
+
+
+def test_plottable_drawn_bracket_follows_a_resize(wrapped):
+    # rendered pixels, not the transform: a cached line path would stay behind
+    t, tab, fig = wrapped
+    pt = 100 / 72
+    t.loc[:, "b"].add_bracket("right", color="red", pad=3, depth=6, zorder=5)
+    fig.canvas.draw()
+    _resize(fig)
+    image = np.asarray(fig.canvas.buffer_rgba())[..., :3].astype(int)
+    rows, cols = np.nonzero((np.abs(image - (255, 0, 0)) < 40).all(axis=-1))
+    _, _, x1, _ = _plottable_px(tab, fig, 0, 2)
+    assert abs(cols.min() - (x1 + 3 * pt)) <= 3
+    assert abs(cols.max() - (x1 + 9 * pt)) <= 3

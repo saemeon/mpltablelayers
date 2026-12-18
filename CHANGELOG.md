@@ -10,6 +10,12 @@ Before 1.0, a minor release can break the API.
 
 ### Added
 
+- `map_cells(..., na_action=)`, as pandas' `DataFrame.map`: `"ignore"` (the
+  default) skips the cells without a value, `None` makes a layer on them too.
+- A test runs each gallery example cell by cell, as sphinx-gallery does, and
+  fails if a later `# %%` cell changes a figure saved before (the change would
+  not show on the page) or a cell saves an empty figure.
+- Tests of brackets, braces and badges on plottable tables.
 - An optional extra `mpltablelayers[styler]` installs jinja2, which pandas
   needs for `df.style`.
 - `Selection.set` sets cell properties on any selection, header and title rows
@@ -28,6 +34,12 @@ Before 1.0, a minor release can break the API.
 - `mtl.data_bars` (and `Selection.data_bars`) draws a bar inside each cell, its
   length by the cell's value, on one scale for the whole selection; negative
   values draw left of a zero line, and cells without a number get no bar.
+- `mtl.highlight_max`, `highlight_min`, `highlight_between` and
+  `highlight_null` (and the `Selection` methods of the same name) shade the
+  cells whose value meets a condition, as pandas' `Styler` methods of the same
+  name: `axis=0` per column, `1` per row, `None` over the whole selection; ties
+  are all shaded. Keyword arguments go to the patch, so `edgecolor=...,
+  fill=False` draws an outline.
 - `mtl.icons` (and `Selection.icons`) draws an icon in each cell, chosen
   by thresholds; `mtl.delta_arrows` draws ▲ or ▼ by the sign of the value.
 - `add_bracket` (and `Selection.add_bracket`): a square bracket or a curly brace
@@ -46,6 +58,11 @@ Before 1.0, a minor release can break the API.
 
 ### Changed
 
+- An empty row at the end of the data (no drawn label and no values, e.g.
+  `("_", None)` or `""`) is now drawn as an empty row below the last row; before,
+  it was left out. Select it with `t.cells[-1, :]`, make it taller with
+  `set(height=...)` and draw a chart in it with `add_row_axes`. A header style's
+  bottom rule runs below it.
 - `add_axes`, `add_row_axes` and `add_column_axes` (and their `Selection`
   methods) return an axes with the axis off: no axis lines, ticks, tick labels
   or grid, also under a style that sets them in rcParams. Pass

@@ -254,3 +254,14 @@ Owner: after 0.2, design exports of a table to other tools (house-package export
 
 ## [2026-12-18] decision | Uses of the core: four items, names
 Owner: expand the gallery and build what the ideas need, during 0.2. All six ideas became items: a chart row under the table (empty last row kept), an ideas cleanup, a highlight family, more gallery examples. Names decided by the coordinator: `highlight_max`, `highlight_min`, `highlight_between`, `highlight_null` with `axis=` (pandas `Styler`); `map_cells(..., na_action=)` with `"ignore"` as default (pandas `DataFrame.map`); `cell_winloss`, `cell_bullet` (the `cell_*` family).
+
+## [2026-12-18] done | Chart row under the table
+An empty row at the end of the data (`("_", None)`, `""`, `"_chart"`) is kept and drawn below the last row, so it can hold a chart; example `chart_links/plot_2_chart_row.py` draws monthly totals as bars with `add_row_axes` in a row made 3 times taller with `set(height=3)`. Changed: a header style's bottom rule now runs below such a row (CHANGELOG says so).
+
+## [2026-12-18] done | Ideas cleanup
+`tests/test_examples_cells.py` runs each example cell by cell as sphinx-gallery does and fails when a later cell changes a saved figure or a cell saves an empty one (depends on sphinx-gallery's private `split_code_and_text_blocks`, 2 return values in 0.22; skips without sphinx-gallery). Brackets and badges tested on plottable (4 tests, no code change needed). `devdocs/design-table-object.md` marked as history where it plans the old helpers. `map_cells(..., na_action="ignore")`, `None` draws on cells without a value. `layers/plot_4_selection_gaps.py` already shows one shade per cell.
+
+## [2026-12-18] done | Highlight family
+`highlight.py`: `highlight_max`, `highlight_min`, `highlight_between`, `highlight_null` (pandas `Styler` names, `axis=` as pandas; `highlight_null` has no axis, as in pandas); one `PatchLayer` per cell; numbers only (text cells take no part); example `layers/plot_6_highlights.py`; the family is in the name families. Open: the default colour, light yellow `#fbe7a1`, for the owner.
+
+Checks by the coordinator after merging all three: pytest 858 passed; ty passes; prek passes; strict Sphinx build 37 of 37; 141 existing gallery images identical before and after; the chart-row and highlight pages viewed.

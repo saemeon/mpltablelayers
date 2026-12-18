@@ -9,6 +9,7 @@ Names form families by their first word, so they sort together in autocompletion
 - `add_*` adds a new, separate object to the table: an axes, a note, a footnote, a bracket, a badge, a colour key, a connection (as `Figure.add_axes`).
 - A plain verb draws on the box of the selected cells: `shade`, `outline`, `rule`, `span`, `annotate`, `heat`.
 - A plural noun draws one mark in each cell by its value: `data_bars`, `icons`, `delta_arrows` (as `Axes.bar`, `Axes.errorbar`).
+- `highlight_*` shades each cell whose value meets a condition, with the names and `axis` of pandas' `Styler`: `highlight_max`, `highlight_min`, `highlight_between`, `highlight_null`.
 - Other families: `align_*`, `cell_*` (chart functions for `plot_column`), `expand_*` and `breaks_*` (header expanders). A new name joins a family where it fits.
 
 ## Docs

@@ -11,7 +11,7 @@ import math
 import weakref
 from collections.abc import Callable, Sequence
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 import numpy as np
 import pandas as pd
@@ -400,7 +400,11 @@ class LayerGroup(Layer):
 
 
 def map_cells(
-    layer: Callable[..., Layer], selection: Selection, *args: Any, **params: Any
+    layer: Callable[..., Layer],
+    selection: Selection,
+    *args: Any,
+    na_action: Literal["ignore"] | None = "ignore",
+    **params: Any,
 ) -> LayerGroup:
     """Make one layer per cell, with parameters from the cell's value.
 
@@ -409,10 +413,13 @@ def map_cells(
     layer : callable
         Base layer class or any callable ``layer(cell_selection, *args, **params)``.
     selection : Selection
-        Cells to map over. Cells without a data value (missing, or outside the
-        body) are skipped.
+        Cells to map over.
     *args
         Positional arguments of `layer`; a callable is called with the value.
+    na_action : {None, "ignore"}
+        If "ignore", skip the cells without a data value (missing, or outside the
+        body), as ``DataFrame.map``. If None, make a layer on them too; a callable
+        parameter then gets the missing value (None or NaN).
     **params
         Keyword arguments of `layer`; a callable is called with the value, e.g.
         ``facecolor=lambda v: "red" if v < 0 else "none"``.
@@ -420,11 +427,13 @@ def map_cells(
     Returns
     -------
     LayerGroup
-        One layer per cell with a value.
+        One layer per mapped cell.
     """
+    if na_action not in ("ignore", None):
+        raise ValueError(f"na_action {na_action!r}: use 'ignore' or None")
     layers = []
     for position, value in zip(selection.positions, selection.values, strict=True):
-        if _is_missing(value):
+        if na_action == "ignore" and _is_missing(value):
             continue
         cell = replace(selection, positions=(position,))
         cell_args = [_resolve(a, value) for a in args]

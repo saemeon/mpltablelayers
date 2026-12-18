@@ -1,6 +1,6 @@
 # Design note: the table object
 
-Status: approved by the owner, 2026-12-18. Nothing here is built.
+Status: approved by the owner, 2026-12-18, and built. Read it as history where it plans the old helpers: the module table (section 3), `make_table` as a thin one-call wrapper (sections 3, 11, 14, 15) and the functional forms for raw tables (section 8). The entry point is `mtl.table` (`Table`, `Table.wrap`); the public interface is flat, see `devdocs/architecture.md`.
 
 Priority (owner): a first release as fast as possible. Minor releases may still break the API.
 
@@ -33,6 +33,8 @@ Table ── .loc / .iloc / .cells selections → properties, layers, cell axes;
 Reason: with a spec, the structure exists once.
 
 ## 3. Modules
+
+History: the plan before the build. The modules now are flat files in `src/mpltablelayers/` (`_table.py`, `_backend.py`, `_spec.py`, `layers.py`, ...), with no `backends/` folder, no `table.py` and no `make_table`. Use `mtl.table`.
 
 | Module | Content | Source |
 |---|---|---|
@@ -107,6 +109,7 @@ Repeated row keys, the `"_"` marker label that is not drawn, empty rows standing
 
 ## 8. Layers, cell axes, alignment
 
+- History: the first point below describes the old helpers; layers now take a `Selection` (`mtl.shade`, `mtl.span`, ...).
 - **Layers**: `SpanCell` and `CellEllipse` stay as they are and get their anchor cells from a `Selection`. The functional forms (`add_table_multispan_cell`, `add_table_cell_annotation`, `add_table_arrow_annotation`) stay for raw matplotlib tables; they call the same code.
 - **Cell axes**: `t.loc[row, col].add_axes(pad=)` returns a plain axes that follows its cell. Column form, as plottable's `ColumnDefinition.plot_fn`: `t.plot(col, fn, **kw)` calls `fn(ax, value, **kw)` for each body cell of the column, with a shared scale by default. Plot functions in `cellaxes`: `bar`, `sparkline`, `dot`, `range` (low-high with a marker); plottable's `percentile_bars`, `progress_donut`, `image` are references, not copied.
 - **Alignment**: `align.below(t, ax, col_edges=None, pad=)` (row heights fixed in inches, column edges in data units, dates allowed) and `align.beside(t, ax, row_centers=None, side="left")` (new: row centres in data units of the y axis, e.g. bar positions, so each label row sits next to its bar). Both re-place the table each time matplotlib positions it.
@@ -146,6 +149,8 @@ mtl.align.below(t, chart_ax, col_edges=edges)
 t = mtl.make_table(df, ax=ax, bold_header_levels=[0], cell_properties=[...])  # one call
 ```
 
+History: `make_table` was not kept; `mtl.table` is the one call. The module paths above read as their flat names (`mtl.booktabs`, `mtl.sparkline`, `mtl.align_below`).
+
 - **Flat interface** (owner, 2026-12-18, the end goal): every public name is reachable from the top level, with clean names, for discoverability: `mtl.table`, `mtl.Table`, `mtl.booktabs`, `mtl.boxed`, `mtl.expand_periods`, `mtl.breaks_frequency`, `mtl.sparkline`, `mtl.align_below`. The modules of section 3 are internal (`_headers.py` and so on, or kept as is and re-exported); the module paths used in this note (`headers.booktabs`, `expand.periods`) read as their flat names. Name clashes between modules are resolved by a prefix that names the kind (`expand_`, `breaks_`, `align_`).
 - Naming reference matplotlib: `table()` as `ax.table()`, class `Table`, `set`, `add_*`. Our `Table` is not a matplotlib `Artist`; it holds one (`t.artist`).
 - Stage alpha, nothing released: today's API is changed without deprecation. `make_table` keeps the parameters that map onto the table object, and drops the rest.
@@ -169,13 +174,13 @@ Dropped (owner, 2026-12-18; replaces the earlier decision to release v0.2.0 firs
 | Charts in cells | sparklines per row, bars with a shared scale, a range plot |
 | Alignment | a table below a bar chart by category and by dates; labels beside horizontal bars |
 | pandas Styler | background gradient, bold maxima, formats, hidden rows |
-| One-call tables | `make_table` and a custom style built from the presets |
+| One-call tables | `make_table` and a custom style built from the presets (history: `make_table` was not kept; see `mtl.table`) |
 
 ## 15. Order of work
 1. `_spec.py` and `grid.py` (everything depends on them), with `rows.py` and `headers.py` pure parts.
 2. matplotlib back end and `table()`; drawing parts of headers and rows; presets.
 3. `layers.py` on selections; `styler.py`; `cellaxes.py`; `align.py`.
-4. blume and plottable back ends; `make_table`.
+4. blume and plottable back ends; `make_table` (history: not kept; see `mtl.table`).
 
 ## 16. Open questions for the owner
 None.

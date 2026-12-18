@@ -28,6 +28,12 @@ from .headers import (
     grouped,
 )
 from .headers import plain as plain_header
+from .highlight import (
+    highlight_between,
+    highlight_max,
+    highlight_min,
+    highlight_null,
+)
 from .layers import (
     AxesLayer,
     Layer,
@@ -112,6 +118,10 @@ __all__ = [
     "expand_split",
     "grouped",
     "heat",
+    "highlight_between",
+    "highlight_max",
+    "highlight_min",
+    "highlight_null",
     "icons",
     "indented_rows",
     "label_columns",

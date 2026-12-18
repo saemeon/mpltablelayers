@@ -283,3 +283,58 @@ def test_add_connection_runs_from_cell_to_data_point_and_follows_resize(drawn):
     chart.set_xlim(0, 5)  # the end point moves with the limits
     vertices = _path_px(layer.artist)
     np.testing.assert_allclose(vertices[-1], (800, 150), atol=1e-6)
+
+
+# a chart row: an empty row at the end of the data, under the table
+
+
+@pytest.fixture(params=[("_", None), ""], ids=["marker-key", "flat-empty-label"])
+def chart_row(request):
+    # 4 drawn rows (header, x, y, chart row); the chart row twice as high: 5 units
+    # of 60 px, so the chart row spans y 0..120 px, row "y" 120..180 px
+    fig = plt.figure(figsize=(4, 3), dpi=100)
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.axis("off")
+    if request.param == "":
+        index = pd.Index(["x", "y", ""])
+    else:
+        index = pd.MultiIndex.from_tuples([("x", None), ("y", None), request.param])
+    data = pd.DataFrame(
+        {"a": [1.0, 4.0, None], "b": [3.0, 2.0, None], "c": [5.0, 6.0, None]},
+        index=index,
+    )
+    t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+    yield t, fig
+    plt.close(fig)
+
+
+def test_an_empty_last_row_is_drawn_and_selectable(chart_row):
+    t, fig = chart_row
+    assert t.spec.shape == (4, 4)
+    assert len(t.data) == 2
+    t.cells[-1, :].set(height=2)
+    fig.canvas.draw()
+    extent = t.cells[-1, 1:].get_window_extent()
+    np.testing.assert_allclose(extent.bounds, (100, 0, 300, 120), atol=1e-6)
+
+
+def test_chart_row_axes_covers_the_empty_last_row_after_resize(chart_row):
+    t, fig = chart_row
+    t.cells[-1, :].set(height=2)
+    ax = t.cells[-1, 1:].add_row_axes()
+    ax.set_ylim(0, 1)
+    ax.add_patch(Rectangle((-0.5, 0), 3, 1, color="red"))
+    assert _red_box(fig) == pytest.approx((100, 0, 400, 120), abs=1)
+    _resize(fig)  # 800 x 600 px: every length doubles
+    ax.set_ylim(0, 1)
+    assert _red_box(fig) == pytest.approx((200, 0, 800, 240), abs=1)
+
+
+def _red_box(fig):
+    """Return (x0, y0, x1, y1) of the pure red pixels, y up from the bottom."""
+    fig.canvas.draw()
+    rgba = np.asarray(fig.canvas.buffer_rgba())
+    red = (rgba[..., 0] > 200) & (rgba[..., 1] < 60) & (rgba[..., 2] < 60)
+    rows, cols = np.nonzero(red)
+    height = rgba.shape[0]
+    return (cols.min(), height - 1 - rows.max(), cols.max() + 1, height - rows.min())

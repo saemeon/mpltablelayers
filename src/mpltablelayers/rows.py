@@ -46,7 +46,10 @@ def _is_empty_row(key: Any, values: pd.Series) -> bool:
 
 
 def _drop_empty_rows(data: pd.DataFrame) -> tuple[pd.DataFrame, list[int]]:
-    """Return the data without its empty rows, and the rows with an empty row above."""
+    """Return the data without its empty rows, and the rows with an empty row above.
+
+    An empty row after the last row has the position ``len(kept)``.
+    """
     empty = [
         _is_empty_row(key, row)
         for key, (_, row) in zip(data.index, data.iterrows(), strict=True)
@@ -62,8 +65,6 @@ def _drop_empty_rows(data: pd.DataFrame) -> tuple[pd.DataFrame, list[int]]:
     empty_rows = [
         sum(not e for e in empty[:r]) for r, is_empty in enumerate(empty) if is_empty
     ]
-    # an empty row at the end sets nothing apart
-    empty_rows = [r for r in empty_rows if r < len(kept)]
     kept_data = data.iloc[kept]
     if len(kept) < len(data):
         kept_data = _whole_to_int(kept_data, data)
@@ -149,7 +150,8 @@ class RowLayout:
     title_rows : list of tuple of (int, str)
         The title rows: the row each title stands above, and its text.
     empty_rows : list of int
-        The rows with an empty row above.
+        The rows with an empty row above; ``len(data)`` for an empty row below the
+        last row.
     """
 
     # a DataFrame has no truth value, so layouts compare without it
@@ -181,7 +183,7 @@ class RowLayout:
         A row without a drawn label and without values (None, NaN, pd.NA or ""),
         e.g. ``("_", None)`` or ``""`` in a flat index, is an empty row: it is left
         out of `data` and drawn as an empty row above the next row. An empty row at
-        the end is left out.
+        the end is drawn below the last row, e.g. to hold a chart (`add_row_axes`).
         Its missing values do not make whole numbers float: a float column whose
         missing values were all in empty rows and whose other values are whole
         numbers is int64 in `data`.

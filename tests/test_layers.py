@@ -331,6 +331,36 @@ def test_map_cells_one_layer_per_value_with_value_params(drawn):
     assert reds == [0, 1, 1]
 
 
+def test_map_cells_na_action_none_maps_missing_values_too(drawn):
+    t, fig, _ = drawn
+    seen = []
+
+    def color(value):
+        seen.append(value)
+        return "red" if pd.isna(value) else "blue"
+
+    group = mtl.map_cells(mtl.PatchLayer, t.loc[:, :], facecolor=color, na_action=None)
+    # all four cells, b at y (drawn (2, 2)) missing
+    assert seen[:3] == [1.0, 3.0, 2.0]
+    assert len(seen) == 4
+    assert pd.isna(seen[3])
+    assert len(group.layers) == 4
+    np.testing.assert_allclose(_extent(group.layers[3].artist, fig), _cell_px(2, 2))
+    assert group.layers[3].artist.get_facecolor()[:3] == (1, 0, 0)
+
+
+def test_map_cells_na_action_ignore_is_the_default(drawn):
+    t, _, _ = drawn
+    group = mtl.map_cells(mtl.PatchLayer, t.loc[:, :], na_action="ignore")
+    assert len(group.layers) == 3
+
+
+def test_map_cells_rejects_other_na_action(drawn):
+    t, _, _ = drawn
+    with pytest.raises(ValueError, match="na_action"):
+        mtl.map_cells(mtl.PatchLayer, t.loc[:, :], na_action="drop")
+
+
 def test_map_cells_takes_a_user_layer_from_a_plain_artist(drawn):
     t, fig, _ = drawn
 

@@ -272,6 +272,30 @@ class Selection:
 
         return cellmarks.delta_arrows(self, *args, **kwargs)
 
+    def highlight_max(self, *args: Any, **kwargs: Any) -> Any:
+        """Shade the largest values; see `mpltablelayers.highlight_max`."""
+        from . import highlight
+
+        return highlight.highlight_max(self, *args, **kwargs)
+
+    def highlight_min(self, *args: Any, **kwargs: Any) -> Any:
+        """Shade the smallest values; see `mpltablelayers.highlight_min`."""
+        from . import highlight
+
+        return highlight.highlight_min(self, *args, **kwargs)
+
+    def highlight_between(self, *args: Any, **kwargs: Any) -> Any:
+        """Shade values in a range; see `mpltablelayers.highlight_between`."""
+        from . import highlight
+
+        return highlight.highlight_between(self, *args, **kwargs)
+
+    def highlight_null(self, *args: Any, **kwargs: Any) -> Any:
+        """Shade missing values; see `mpltablelayers.highlight_null`."""
+        from . import highlight
+
+        return highlight.highlight_null(self, *args, **kwargs)
+
     def add_bracket(self, *args: Any, **kwargs: Any) -> Any:
         """Bracket one side of the selection; see `mpltablelayers.add_bracket`."""
         from . import brackets

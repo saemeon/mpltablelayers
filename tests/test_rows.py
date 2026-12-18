@@ -145,10 +145,18 @@ def test_a_row_without_label_and_values_is_an_empty_row():
     assert list(layout.data.index.get_level_values(0)) == ["CPI", "Goods", "Oil"]
 
 
-def test_an_empty_row_at_the_end_is_left_out():
+def test_an_empty_row_at_the_end_is_kept_below_the_last_row():
+    # position 3 = len(data): an empty row after the last data row, e.g. a chart row
     keys = [EMPTY[0], EMPTY[1], EMPTY[3], EMPTY[2]]
     layout = rows.RowLayout.from_frame(frame(keys, [1.0, 2.0, 3.0, None]))
-    assert (layout.labels, layout.empty_rows) == (["CPI", "Goods", "Oil"], [])
+    assert (layout.labels, layout.empty_rows) == (["CPI", "Goods", "Oil"], [3])
+    assert list(layout.data["2025"]) == [1.0, 2.0, 3.0]
+
+
+def test_a_flat_index_keeps_an_empty_row_at_the_end():
+    data = pd.DataFrame({"v": [1.0, 2.0, None, None]}, index=["a", "b", "", ""])
+    layout = rows.RowLayout.from_frame(data)
+    assert (layout.labels, layout.empty_rows) == (["a", "b"], [2, 2])
 
 
 def test_empty_rows_at_the_start_and_in_a_row():
