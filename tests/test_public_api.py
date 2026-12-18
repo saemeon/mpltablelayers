@@ -30,3 +30,32 @@ def test_table_is_the_function():
     # The function `table` shadows the internal module of the same name.
     assert callable(mpltablelayers.table)
     assert not isinstance(mpltablelayers.table, type(mpltablelayers))
+
+
+# A public function whose first parameter is a selection or a table has a method
+# of the same name on `Selection` or `Table` (devdocs/architecture.md).
+METHOD_OWNERS = {
+    "selection": "Selection",
+    "sel": "Selection",
+    "table": "Table",
+    "t": "Table",
+}
+# selection_transform(sel) is the property `Selection.transform`.
+NO_METHOD = {"selection_transform"}
+
+
+def _functions_with_owner():
+    import inspect
+
+    for name in mpltablelayers.__all__:
+        obj = getattr(mpltablelayers, name)
+        if not inspect.isfunction(obj) or name in NO_METHOD:
+            continue
+        params = list(inspect.signature(obj).parameters)
+        if params and params[0] in METHOD_OWNERS:
+            yield name, METHOD_OWNERS[params[0]]
+
+
+@pytest.mark.parametrize(("name", "owner"), list(_functions_with_owner()))
+def test_function_has_a_method(name, owner):
+    assert callable(getattr(getattr(mpltablelayers, owner), name, None))

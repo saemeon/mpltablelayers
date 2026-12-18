@@ -11,7 +11,7 @@ Every public name is importable from `mpltablelayers`.
 ```{eval-rst}
 .. autofunction:: table
 .. autoclass:: Table
-   :members: loc, iloc, cells, header, labels, add_note, plot, wrap
+   :members: loc, iloc, cells, header, labels, add_note, plot_column, plot, align_below, align_beside, wrap
 ```
 
 ## Placement

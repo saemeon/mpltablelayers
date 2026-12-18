@@ -8,6 +8,11 @@ Before 1.0, a minor release can break the API.
 
 ## [Unreleased]
 
+### Added
+
+- `Table.align_below`, `Table.align_beside` and `Table.plot_column`, so every
+  public function on a selection or a table is also a method of the same name.
+
 ## [0.1.1] - 2026-12-18
 
 ### Changed

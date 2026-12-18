@@ -185,11 +185,27 @@ class Table:
 
         return layers.add_note(self, *args, **kwargs)
 
-    def plot(self, *args: Any, **kwargs: Any) -> Any:
+    def plot_column(self, *args: Any, **kwargs: Any) -> Any:
         """Draw a chart in each cell of a column; see `mpltablelayers.plot_column`."""
         from . import cellaxes
 
         return cellaxes.plot_column(self, *args, **kwargs)
+
+    def plot(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw a chart in each cell of a column; short for `Table.plot_column`."""
+        return self.plot_column(*args, **kwargs)
+
+    def align_below(self, *args: Any, **kwargs: Any) -> None:
+        """Place the table below an axes; see `mpltablelayers.align_below`."""
+        from . import align
+
+        align.align_below(self, *args, **kwargs)
+
+    def align_beside(self, *args: Any, **kwargs: Any) -> None:
+        """Place the table beside an axes; see `mpltablelayers.align_beside`."""
+        from . import align
+
+        align.align_beside(self, *args, **kwargs)
 
 
 def table(

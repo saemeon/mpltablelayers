@@ -166,3 +166,18 @@ Coordinator published `v0.1.1` with `gh release create` on 9971136 (notes from t
 
 ## [2026-12-18] decision | Scope of 0.2
 Owner: 0.2 features come before the house-package port (another session does the port): data bars and icons, footnote marks, brackets and badges, table-to-chart links. The coordinator decides new public names, following matplotlib and pandas vocabulary, and logs each; the owner reviews them in the gallery before 0.2.
+
+## [2026-12-18] decision | Names for data bars and icons
+Coordinator, on the worker's proposal: `data_bars(sel, *, vmin, vmax, color, negative_color, height, pad, zero_line)` (Excel's term; shared scale from min(0, min) to max(0, max), NaN skipped, bars below the text); `add_icons(sel, thresholds, icons, *, colors, loc, offset)` with classes as `np.digitize`; `delta_arrows(sel, *, up, down, colors, loc)` by sign, nothing at 0 or NaN. Three functions, not one, because arrows by sign need no thresholds and no mark at 0. Each returns a `LayerGroup`; `Selection` delegates; module `cellmarks.py`.
+
+## [2026-12-18] decision | Footnote names and note stacking
+Coordinator, on the footnote worker's proposal: `add_footnote(selection, text, *, marks=None, **props)` with `marks` "numbers", "letters", "symbols" or a sequence; numbering in reading order of the first marked cell (as gt); the same text reuses its mark; the note list is one Text per table, `layer.notes`; module `footnotes.py`. Notes below a table (each `add_note(side="below")` and the footnote list) stack in the order added; before, two notes overlapped.
+
+## [2026-12-18] decision | Names for table-to-chart links
+Coordinator, on the worker's proposal: `add_row_axes(sel, pad=0, **kw)` (x = i at the centre of the i-th column, exact for unequal widths) and `add_column_axes(sel, pad=0, **kw)` (y = i the i-th row from the top); `add_color_key(sel, colors, *, kind, side, size, pad)` with colours or artists; `add_connection(sel, to, axes, xy=(1, 0.5), **kw)`, renamed from the proposed `connect`, which is too generic in a flat namespace. `Selection` delegates; module `links.py`; `cellaxes.add_axes` unchanged.
+
+## [2026-12-18] decision | Names for brackets and badges
+Coordinator, on the worker's proposal: `add_bracket(selection, side="right", text=None, *, kind="square"|"curly", outside=False, pad, depth, labelpad, textprops, **props)` returning a `LayerGroup`; `add_badge(selection, text, *, side="right", offset=2, **props)` returning a `TextLayer` (a negative offset puts it inside the cell). `side` takes left, right, above, below, as `rule` and `add_note`. `Selection` delegates; module `brackets.py`; one Line2D on a transform from `Selection.transform`, with depth in points.
+
+## [2026-12-18] decision | Every function on a selection or table is also a method
+Owner: a public function whose first parameter is a selection or a table has a method of the same name (one-line delegate). Rule in `devdocs/architecture.md`; `tests/test_public_api.py::test_function_has_a_method` checks it (failed on `align_below`, `align_beside`, `plot_column` before the fix). Added `Table.align_below`, `Table.align_beside`, `Table.plot_column`; `Table.plot` stays as the short form. Exceptions: `selection_transform`, `map_cells`.
