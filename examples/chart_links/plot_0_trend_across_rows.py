@@ -48,12 +48,9 @@ t = mtl.table(
 _ = t.cells[0, 7].span("Total")
 _ = t.header[0].rule("below")
 _ = t.rows["Trend"].rule("above", linewidth=0.5, color="0.6")
-# the chart row is three rows high, the column of totals two columns wide
-for (row, col), cell in t.artist.get_celld().items():
-    if row == 4:
-        cell.set_height(3 * cell.get_height())
-    if col == 7:
-        cell.set_width(2 * cell.get_width())
+# the chart row is three rows high, the column of totals 6 em wide
+_ = t.rows["Trend"].set(height=3)
+_ = t.cells[:, 7].set(width=6)
 
 # A line through the months: the axes covers the six month cells of the row
 # "Trend"; x = 0 is the centre of "Jan", x = 5 the centre of "Jun".

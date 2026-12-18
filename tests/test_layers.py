@@ -10,6 +10,7 @@ from matplotlib.patches import Polygon
 
 import mpltablelayers as mtl
 from mpltablelayers._backend import FILL_ZORDER, TABLE_ZORDER
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -43,6 +44,7 @@ def drawn(request):
     ax.axis("off")
     data = pd.DataFrame({"a": [1.0, 2.0], "b": [3.0, None]}, index=["x", "y"])
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), backend=request.param)
+    equal_columns(t)  # hand-computed grid of equal columns
     fig.canvas.draw()
     yield t, fig, ax
     plt.close(fig)
@@ -458,6 +460,7 @@ def titled(request):
     data = pd.DataFrame({"Q1": [1.0, 2.0, 3.0, 4.0], "Q2": [5.0, 6, 7, 8]}, index=index)
     # 7 drawn rows (header, title, 2 body, title, 2 body) of 300 / 7 px, 3 columns
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), backend=request.param)
+    equal_columns(t)  # hand-computed grid of equal columns
     fig.canvas.draw()
     yield t, fig
     plt.close(fig)

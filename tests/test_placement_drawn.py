@@ -16,6 +16,7 @@ from matplotlib.table import table as mpl_table
 from matplotlib.transforms import Bbox
 
 import mpltablelayers as mtl
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -57,6 +58,7 @@ def drawn():
     ax.axis("off")
     data = pd.DataFrame(VALUES, index=INDEX, columns=COLUMNS)
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+    equal_columns(t)  # hand-computed grid of equal columns
     # the reference: matplotlib's own table with the hand-written grid
     ref_fig = plt.figure(figsize=(4, 3), dpi=100)
     ref_ax = ref_fig.add_axes((0, 0, 1, 1))
@@ -239,6 +241,7 @@ def drawn_cols():
     backend = MatplotlibBackend()
     backend.build(spec, _texts(spec, rows.data, header, rows), ax, bbox=(0, 0, 1, 1))
     t = mtl.Table(rows.data, spec, backend)
+    equal_columns(t)  # hand-computed grid of equal columns
     ref_fig = plt.figure(figsize=(4, 3), dpi=100)
     ref_ax = ref_fig.add_axes((0, 0, 1, 1))
     ref = mpl_table(ref_ax, cellText=GRID_COLS, bbox=(0, 0, 1, 1))
@@ -306,6 +309,7 @@ def drawn_empty():
     ax = fig.add_axes((0, 0, 1, 1))
     data = pd.DataFrame(VALUES, index=INDEX, columns=COLUMNS)
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), empty_cols=(1, 3))
+    equal_columns(t)  # hand-computed grid of equal columns
     ref_fig = plt.figure(figsize=(4, 3), dpi=100)
     ref_ax = ref_fig.add_axes((0, 0, 1, 1))
     ref = mpl_table(ref_ax, cellText=GRID_EMPTY, bbox=(0, 0, 1, 1))

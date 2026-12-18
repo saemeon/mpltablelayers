@@ -10,6 +10,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import ConnectionPatch, Rectangle
 
 import mpltablelayers as mtl
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -28,6 +29,7 @@ def drawn():
         {"a": [1.0, 4.0], "b": [3.0, 2.0], "c": [5.0, 6.0]}, index=["x", "y"]
     )
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+    equal_columns(t)  # hand-computed grid of equal columns
     fig.canvas.draw()
     yield t, fig
     plt.close(fig)
@@ -72,9 +74,8 @@ def test_row_axes_y_is_free_over_the_row(drawn):
 
 def test_row_axes_follows_columns_of_other_widths(drawn):
     t, fig = drawn
-    for (_, col), cell in t.artist.get_celld().items():
-        if col == 2:
-            cell.set_width(2 * cell.get_width())
+    # 160 px is 11.52 em of 10 pt at 100 dpi; the other columns share 240 px
+    t.cells[:, 2].set(width=11.52)
     # widths 1:1:2:1 of 400 px: columns at 0, 80, 160, 320, 400
     ax = t.loc["x", :].add_row_axes()
     xs = _data_px(ax, [(-0.5, 0), (0, 0), (0.5, 0), (1, 0), (1.5, 0), (2, 0)])[:, 0]
@@ -91,15 +92,15 @@ def _red_columns(fig):
 
 def test_row_axes_follows_columns_of_other_widths_after_resize(drawn):
     t, fig = drawn
-    for (_, col), cell in t.artist.get_celld().items():
-        if col == 2:
-            cell.set_width(2 * cell.get_width())
+    t.cells[:, 2].set(width=11.52)  # 160 px at 100 dpi, also after the resize
     ax = t.loc["x", :].add_row_axes()
     fig.canvas.draw()
     _resize(fig)
-    # widths 1:1:2:1 of 800 px: columns at 0, 160, 320, 640, 800
+    # 800 px: column 2 keeps 160 px, the other three share 640 px; columns at 0,
+    # 213.33, 426.67, 586.67, 800
     xs = _data_px(ax, [(-0.5, 0), (0, 0), (0.5, 0), (1, 0), (1.5, 0), (2, 0)])[:, 0]
-    np.testing.assert_allclose(xs, [160, 240, 320, 480, 640, 720], atol=1e-6)
+    expected = [640 / 3, 320, 1280 / 3, 506.6667, 1760 / 3, 2080 / 3]
+    np.testing.assert_allclose(xs, expected, atol=1e-3)
 
 
 def test_row_axes_line_is_drawn_on_the_new_centre_after_resize(drawn):
@@ -119,9 +120,7 @@ def test_row_axes_line_follows_a_column_widened_after_the_first_draw(drawn):
     ax.set_ylim(0, 1)
     ax.plot([1, 1], [0.2, 0.8], color="red", linewidth=3)
     assert abs(_red_columns(fig) - 250) < 1.5
-    for (_, col), cell in t.artist.get_celld().items():
-        if col == 1:
-            cell.set_width(2 * cell.get_width())
+    t.cells[:, 1].set(width=11.52)  # 160 px; the other columns share 240 px
     # widths 1:2:1:1 of 400 px: column "b" from 240 to 320 px
     assert abs(_red_columns(fig) - 280) < 1.5
 
@@ -304,6 +303,7 @@ def chart_row(request):
         index=index,
     )
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+    equal_columns(t)  # hand-computed grid of equal columns
     yield t, fig
     plt.close(fig)
 

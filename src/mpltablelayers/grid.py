@@ -163,18 +163,18 @@ class Selection:
         raise ValueError(msg)
 
     def set(self, **props: Any) -> Selection:
-        """Set properties of the selected cells, their texts and their rows.
+        """Set properties of the selected cells, their texts, rows and columns.
 
         A key goes to one place. Cell keys: ``facecolor``, ``edgecolor``,
         ``linewidth`` (the edge width), ``linestyle``, ``fill``, ``hatch``,
         ``antialiased``, ``visible_edges`` ("closed", "open", "horizontal",
         "vertical" or a substring of "BRTL") and ``pad`` (horizontal text padding,
-        a fraction of the cell width). Text keys: any property of
+        in em of the cell's font size). Text keys: any property of
         `matplotlib.text.Text`, e.g. ``color``, ``fontweight``, ``fontsize``,
         ``ha``, ``va``, ``visible`` or ``text``. A key that a cell and a text both
         have (``color``, ``alpha``, ``visible``, ``zorder``) goes to the text.
-        Row key: ``height``. matplotlib's aliases work (``fc``, ``lw``, ``ha``,
-        ``va``, ...).
+        Row and column keys: ``height`` and ``width``. matplotlib's aliases work
+        (``fc``, ``lw``, ``ha``, ``va``, ...).
 
         A text over several cells (a spanning header label, a title text) is the
         text of each cell it covers: a text key set on any of them sets it.
@@ -182,8 +182,12 @@ class Selection:
         Parameters
         ----------
         **props
-            Properties to set. ``height`` is a multiple of the table's default row
-            height and sets every selected row as a whole. ``va="top"`` or
+            Properties to set. ``height`` is a multiple of the table's base row
+            height (1.2 em) and sets every selected row as a whole; a row with a
+            text of several lines is at least as high as that text needs.
+            ``width`` is in em of the table's font size and sets every selected
+            column as a whole, also a label column; it stays when the figure
+            changes size. ``va="top"`` or
             ``"bottom"`` places the text a quarter of its font size from the edge.
 
         Returns
@@ -196,8 +200,8 @@ class Selection:
         AttributeError
             If a key is neither a cell nor a text property; nothing is set.
         NotImplementedError
-            For ``width``; on a plottable table, for ``height``, ``va``, ``pad``
-            and ``visible_edges``.
+            On a plottable table, for ``height``, ``width``, ``va``, ``pad`` and
+            ``visible_edges``.
 
         Warns
         -----

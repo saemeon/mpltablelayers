@@ -9,6 +9,7 @@ from matplotlib.colors import to_rgba
 
 import mpltablelayers as mtl
 from mpltablelayers._backend import FILL_ZORDER, TABLE_ZORDER
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -39,6 +40,7 @@ def _draw(data, backend):
     ax = fig.add_axes((0, 0, 1, 1))
     ax.axis("off")
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), backend=backend)
+    equal_columns(t)  # hand-computed grid of equal columns
     fig.canvas.draw()
     return t, fig
 
@@ -188,6 +190,7 @@ def test_delta_arrows_by_sign_and_none_at_zero():
     fig = plt.figure(figsize=(4, 3), dpi=100)
     ax = fig.add_axes((0, 0, 1, 1))
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+    equal_columns(t)  # hand-computed grid of equal columns
     group = mtl.delta_arrows(t.loc[:, "d"], colors=("blue", "red"))
     arrows = [layer.artist for layer in group.layers]
     assert [a.get_text() for a in arrows] == ["▲", "▼"]

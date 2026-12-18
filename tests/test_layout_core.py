@@ -9,6 +9,7 @@ from matplotlib.patches import ConnectionPatch, Rectangle
 from matplotlib.table import Table as MplTable
 
 import mpltablelayers as mtl
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -26,6 +27,7 @@ def drawn():
     # bbox fills the axes: 3 drawn columns (label, a, b) of width 1/3 and
     # 3 drawn rows (header, x, y) of height 1/3
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+    equal_columns(t)  # hand-computed grid of equal columns
     fig.canvas.draw()
     yield t, fig, ax
     plt.close(fig)
@@ -88,6 +90,7 @@ def test_window_extent_lays_out_an_undrawn_table():
     fig = plt.figure(figsize=(4, 3), dpi=100)
     ax = fig.add_axes((0, 0, 1, 1))
     t = mtl.table(pd.DataFrame({"a": [1]}), ax=ax, bbox=(0, 0, 1, 1))
+    equal_columns(t)  # hand-computed grid of equal columns
     # 2 x 2 drawn cells; body cell (1, 1) is the bottom-right quarter
     extent = t.iloc[0, 0].get_window_extent(fig.canvas.get_renderer())
     np.testing.assert_allclose(extent.extents, (W / 2, 0, W, H / 2))
@@ -113,12 +116,12 @@ def test_transform_follows_cell_sizes():
     sel = t.loc[0, "b"]  # drawn (1, 2)
     fig.canvas.draw()
     before = sel.transform.transform([[0, 0], [1, 1]])
-    for row in range(2):
-        t.artist[row, 0].set_width(2 / 3)  # label column 1/3 -> 2/3
+    # label column 2/3 of 400 px: 266.67 px is 19.2 em of 10 pt at 100 dpi
+    t.cells[:, 0].set(width=19.2)
     fig.canvas.draw()
     after = sel.transform.transform([[0, 0], [1, 1]])
-    # 4/3 wide in all, centred: column b spans [1/3, 2/3] - 1/6 in axes units
-    np.testing.assert_allclose(after[:, 0], [W * (1 - 1 / 6), W * (4 / 3 - 1 / 6)])
+    # columns a and b share the last third: b spans [5/6, 1] in axes units
+    np.testing.assert_allclose(after[:, 0], [W * 5 / 6, W])
     np.testing.assert_allclose(after[:, 1], before[:, 1])
     plt.close(fig)
 
@@ -221,6 +224,7 @@ def test_back_fill_without_visible_edges():
     fig = plt.figure(figsize=(4, 3), dpi=100)
     ax = fig.add_axes((0, 0, 1, 1))
     t = mtl.table(pd.DataFrame({"a": [1]}), ax=ax, bbox=(0, 0, 1, 1), edges="open")
+    equal_columns(t)  # hand-computed grid of equal columns
     t.artist[1, 1].set_facecolor("red")
     fig.canvas.draw()
     pixels = np.asarray(fig.canvas.buffer_rgba())

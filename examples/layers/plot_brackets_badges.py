@@ -26,7 +26,11 @@ league = pd.DataFrame(
 
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
-t = mtl.table(league, ax=ax, bbox=(0, 0.02, 0.76, 0.82), edges="open", fontsize=11)
+# label_width (in em) leaves room for the badge inside the label cell
+t = mtl.table(
+    league, ax=ax, bbox=(0, 0.02, 0.76, 0.82), edges="open", fontsize=11,
+    label_width=8,
+)  # fmt: skip
 t.cells[0, :].rule("below", linewidth=1)
 
 # A curly brace over the three match columns, labelled above it.

@@ -19,6 +19,7 @@ import pandas as pd
 import pytest
 
 import mpltablelayers as mtl
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -48,6 +49,7 @@ def draw(request):
             data, ax=ax, rows=rows, bbox=(0, 0, 1, 1), fontsize=10, edges="open",
             backend=request.param,
         )  # fmt: skip
+        equal_columns(t)  # hand-computed grid of equal columns
         fig.canvas.draw()
         figures.append(fig)
         return t, fig, ax
@@ -95,7 +97,7 @@ def test_titles_is_empty_without_title_rows(draw):
 
 
 def _check_top_left(t, fig, ax, pad):
-    """Title flush left at `pad` of the label column, top a pad below the row top."""
+    """Title flush left at `pad` em of 10 pt, top a pad below the row top."""
     title = _title(ax)
     for size in ((4, 3), (5, 4)):
         fig.set_size_inches(*size)
@@ -103,29 +105,30 @@ def _check_top_left(t, fig, ax, pad):
         width, height = 100 * size[0], 100 * size[1]
         row_h = height / 6.4
         top, bottom = height - 3 * row_h, height - 4.4 * row_h
-        left = pad * width / 2
+        left = pad * 10 / 72 * 100
         cell = t.artist[3, 1]
         assert cell.get_height() * height == pytest.approx(1.4 * row_h)
         extent = title.get_window_extent(fig.canvas.get_renderer())
         assert extent.x0 == pytest.approx(left)
         assert extent.y1 == pytest.approx(top - VPAD)
         ink = _ink(fig, 1, bottom + 1, width / 2, top - 1)
-        assert ink[0] == pytest.approx(left, abs=2)
+        # the ink starts after the glyph's side bearing, about 2 px
+        assert ink[0] == pytest.approx(left, abs=3)
         assert ink[3] == pytest.approx(top - VPAD, abs=2)
 
 
 def test_titles_set_height_top_left_and_pad(draw):
     t, fig, ax = draw()
-    t.titles.set(height=1.4, ha="left", va="top", pad=0.05)
-    _check_top_left(t, fig, ax, pad=0.05)
+    t.titles.set(height=1.4, ha="left", va="top", pad=0.5)
+    _check_top_left(t, fig, ax, pad=0.5)
 
 
 def test_row_style_title_props_take_height_va_and_pad(draw):
     style = dataclasses.replace(
-        mtl.indented_rows, title_props={"height": 1.4, "va": "top", "pad": 0.05}
+        mtl.indented_rows, title_props={"height": 1.4, "va": "top", "pad": 0.5}
     )
     t, fig, ax = draw(rows=style)
-    _check_top_left(t, fig, ax, pad=0.05)
+    _check_top_left(t, fig, ax, pad=0.5)
 
 
 def test_titles_set_reaches_the_title_text_only(draw):

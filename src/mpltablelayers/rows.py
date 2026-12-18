@@ -296,7 +296,8 @@ class RowStyle:
     empty_row_height : float
         Height of an empty row, as a multiple of the height of a body row.
     label_space : float
-        Extra width of the label column, in em.
+        Extra width of the last label column, in em, added to the width its texts
+        need at each draw. Not added to a label column of a set width.
     """
 
     mode: Literal["indent", "titles", "columns"] = "indent"

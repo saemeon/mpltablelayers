@@ -31,10 +31,11 @@ def _figure():
 def _table(ax, data, widths_px):
     """Draw `data` in `ax` with rows of ROW_PX and columns of the given widths."""
     t = mtl.table(data, ax=ax, fontsize=8)
-    ax_w, ax_h = ax.bbox.width, ax.bbox.height
-    for (_, col), cell in t.artist.get_celld().items():
-        cell.set_height(ROW_PX / ax_h)
-        cell.set_width(widths_px[col] / ax_w)
+    # at 8 pt and 100 dpi, one em is 100 / 9 px and the base row 1.2 em
+    em = 8 / 72 * DPI
+    t.cells[:, :].set(height=ROW_PX / (1.2 * em))
+    for col, width in enumerate(widths_px):
+        t.cells[:, col].set(width=width / em)
     return t
 
 
@@ -222,8 +223,7 @@ def test_beside_title_row_sits_above_its_row():
         "body",
         "body",
     ]
-    for cell in t.artist.get_celld().values():
-        cell.set_height(ROW_PX / ax.bbox.height)
+    t.cells[:, :].set(height=ROW_PX / (1.2 * 8 / 72 * DPI))
     mtl.align_beside(t, ax, pad=PAD_PT)
     fig.canvas.draw()
     # inverted y: y = 0 is at 360 - 160 / 3 px, y = 1 at 360 - 320 / 3 px

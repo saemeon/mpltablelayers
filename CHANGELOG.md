@@ -16,6 +16,15 @@ Before 1.0, a minor release can break the API.
   fails if a later `# %%` cell changes a figure saved before (the change would
   not show on the page) or a cell saves an empty figure.
 - Tests of brackets, braces and badges on plottable tables.
+- Row heights and column widths are kept in em of the table's font size and
+  laid out at each draw. Without `bbox`, rows keep their height in points when
+  the figure or the axes changes size; with `bbox`, rows stretch to fill the box
+  and keep their ratios. A row with a text of several lines (a label, a cell
+  text, a header label) grows to fit it.
+- `Selection.set(width=...)` fixes the width of whole columns, in em; it stays
+  when the figure changes size. `mtl.table(..., label_width=...)` does the same
+  for the row-label columns.
+
 - An optional extra `mpltablelayers[styler]` installs jinja2, which pandas
   needs for `df.style`.
 - `Selection.set` sets cell properties on any selection, header and title rows
@@ -27,7 +36,7 @@ Before 1.0, a minor release can break the API.
   header label, a title text) counts as the text of each cell it covers, so
   `set` reaches it without a gid. `visible=False` hides header or label texts.
 - `Table.titles` selects the title rows, title texts included, so
-  `t.titles.set(height=1.4, ha="left", va="top", pad=0.02)` sets their height,
+  `t.titles.set(height=1.4, ha="left", va="top", pad=0.2)` sets their height,
   alignment and padding. `RowStyle.title_props` takes the same keys.
 - `Table.align_below`, `Table.align_beside` and `Table.plot_column`, so every
   public function on a selection or a table is also a method of the same name.
@@ -63,6 +72,27 @@ Before 1.0, a minor release can break the API.
   it was left out. Select it with `t.cells[-1, :]`, make it taller with
   `set(height=...)` and draw a chart in it with `add_row_axes`. A header style's
   bottom rule runs below it.
+- Drawn output of most tables changes with the sizes laid out at each draw:
+  - The row-label columns fit their texts, also under the auto font size, and
+    shrink as well as grow; the data columns share the rest of the axes (or
+    `bbox`) width. Before, every column got the same share, and with a fixed
+    font size the label columns only grew, past the axes or at the cost of the
+    data columns.
+  - A row is 1.2 em of the table's font size high: 13.2 pt at `fontsize=11`
+    (before 12 pt, whatever the font size). Tables with `bbox` keep their row
+    heights, which the box sets.
+  - With the auto font size, the font size starts from 10 pt at each draw, so
+    it grows back when the figure gets wider.
+- `pad` (`Selection.set`, `HeaderStyle`, `RowStyle.title_props`) is in em of the
+  cell's font size, not a fraction of the cell width. A title text uses it as a
+  distance from the cell edge, whatever the column width.
+- `set(height=...)` is a least height: a row with a text of several lines is at
+  least as high as that text needs.
+- `RowStyle.label_space` is added at each draw, to the width the labels need.
+- Cell sizes set directly (`cell.set_width`, `cell.set_height`,
+  `t.artist.scale`) are replaced at the next draw; use `Selection.set(width=...,
+  height=...)`. `t.artist.auto_set_column_width` still works.
+
 - `add_axes`, `add_row_axes` and `add_column_axes` (and their `Selection`
   methods) return an axes with the axis off: no axis lines, ticks, tick labels
   or grid, also under a style that sets them in rcParams. Pass
@@ -84,6 +114,12 @@ Before 1.0, a minor release can break the API.
   `breaks=[]` turns them off.
 
 ### Fixed
+
+- Without `bbox`, rows no longer get squashed when the figure or the axes gets
+  lower.
+- `set(height=...)` after `align_below` or `align_beside` takes the base row
+  height of the table, not that of a moved cell; both functions follow later
+  changes of row heights and label widths.
 
 - `vertical_lines="all"` and `"groups"` draw one line per column: before, a
   top-level line and a lower-level line at the same column overlapped and

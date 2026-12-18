@@ -558,8 +558,8 @@ class HeaderStyle:
     bold_levels : sequence of int
         Levels with bold texts, from 0 at the top.
     pad : float, optional
-        Padding of the header texts, as a fraction of the cell width. If None, the
-        back end's padding.
+        Padding of the header texts, in em of their font size. If None, the back
+        end's padding.
     space_below : int
         Empty rows between the header and the body.
 

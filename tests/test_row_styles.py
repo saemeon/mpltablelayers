@@ -14,6 +14,7 @@ import pandas as pd
 import pytest
 
 import mpltablelayers as mtl
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -32,6 +33,7 @@ def draw():
         ax = fig.add_axes((0, 0, 1, 1))
         ax.axis("off")
         t = mtl.table(data, ax=ax, rows=style, bbox=(0, 0, 1, 1), fontsize=10, **kwargs)
+        equal_columns(t)  # hand-computed grid of equal columns
         fig.canvas.draw()
         figures.append(fig)
         return t, fig, ax
@@ -141,12 +143,14 @@ def test_empty_row_height(draw):
 
 
 def test_label_space_widens_the_label_column_by_em(draw):
-    t, _, _ = draw(dataclasses.replace(mtl.indented_rows, label_space=3.0))
-    # both columns start at 0.5; 3 em of 10 pt over an axes of 4 in adds e to the
-    # label column; the bbox then scales both columns by the same factor
-    e = 3 * 10 / 72 / 4
-    ratio = t.artist[1, 0].get_width() / t.artist[1, 1].get_width()
-    assert ratio == pytest.approx((0.5 + e) / 0.5)
+    plain, fig1, _ = draw(mtl.indented_rows)
+    wide, fig2, _ = draw(dataclasses.replace(mtl.indented_rows, label_space=3.0))
+    # the label columns fit their texts; 3 em of 10 pt at 100 dpi is 41.67 px
+    for t in (plain, wide):
+        t.backend.sizes.label_cols = (0,)
+        t.artist.figure.canvas.draw()
+    width = [t.artist[1, 0].get_window_extent().width for t in (plain, wide)]
+    assert width[1] - width[0] == pytest.approx(3 * 10 / 72 * 100)
 
 
 def test_label_text_follows_a_resize(draw):

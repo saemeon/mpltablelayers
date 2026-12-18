@@ -23,13 +23,8 @@ Scope (owner, 2026-12-18): 0.2 also holds the layout control from a house-style 
 
 #### Sizes in points at draw
 done when: row heights and column widths are kept in points or em and laid out at each draw; a pixel test after a resize and after an axes height change passes
-- [ ] Row heights in points, laid out at draw; today they are axes fractions from `_approx_text_height` at build, so a later axes height change squashes the rows (point 14).
-- [ ] A row with multi-line label or cell texts grows; the wrapper scales such rows by 1 + 0.75 * (lines - 1) (point 9).
-- [ ] Data columns share the axes width, with the label columns on top; today each drawn column gets 1/n, label columns counted in (point 1).
-- [ ] The label-column fit also shrinks, or `label_width=` (em) fixes it; today it only grows (point 2; was an idea).
-- [ ] Column widths in em or points that stay fixed on resize (was an idea).
-- [ ] `set(height=)` reads its base from a row that `set` has not touched, and `align_below` sets cell heights itself, so the base differs after `align_below`; take the row heights recorded in `Table._row_heights` over here. From the Selection.set worker.
-- [ ] The `pad` of a title text is a fraction of the first column's width; give text pads in em or points. From the title-rows worker.
+- [x] Rows in points, multi-line rows grow, data columns share the width, labels fit their texts, `label_width=`, `set(width=)` in em, the `set(height=)` base after `align_below`, pads in em, a size record (`Table._sizes`) for exports.
+- [ ] A label cell keeps matplotlib's pad (10 % of the cell width), so a one-letter label gets almost no margin; give label cells a pad of 0.5 em (12 tests encode the old pad; auto font size must still shrink).
 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.

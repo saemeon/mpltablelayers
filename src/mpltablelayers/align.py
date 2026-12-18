@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any, cast
 import numpy as np
 from matplotlib.axes import Axes
 
-from . import _backend
+from . import _backend, _sizes
 from ._spec import Region
 
 if TYPE_CHECKING:
@@ -38,9 +38,9 @@ def align_below(
 
     Each data column spans two neighbouring column edges in data units of the x
     axis, so a column sits under its bar, month or category. Row heights and the
-    widths of the label columns stay as they are when this function is called, in
-    inches. The table is placed again at each layout: it follows figure resizing
-    and changes of the x limits.
+    widths of the label columns are the table's own, in points (see `table`). The
+    table is placed again at each layout: it follows figure resizing, changes of
+    the x limits and later changes of its sizes.
 
     Parameters
     ----------
@@ -70,9 +70,10 @@ def align_below(
     """
     spec = t.spec
     n_cols = len(spec.columns)
-    rows_in, cols_in = _sizes_in_inches(t)
 
-    def place() -> tuple[list[_Span], list[_Span]]:
+    def place(
+        rows_px: list[float], cols_px: list[float]
+    ) -> tuple[list[_Span], list[_Span]]:
         if col_edges is None:
             edges = np.arange(n_cols + 1) - 0.5
         else:
@@ -87,11 +88,11 @@ def align_below(
         xs = ax.get_xaxis_transform().transform(np.column_stack([edges, edges * 0]))
         x_px = xs[:, 0]
         top = _outer_edge(ax, "bottom") - pad * dpi / 72
-        rows = _stack_down(top, [h * dpi for h in rows_in])
-        cols = _cols_on_edges(spec, x_px, [w * dpi for w in cols_in])
+        rows = _stack_down(top, rows_px)
+        cols = _cols_on_edges(spec, x_px, cols_px)
         return rows, cols
 
-    _attach(t, place, cols_in)
+    _attach(t, place)
 
 
 def align_beside(
@@ -105,9 +106,10 @@ def align_beside(
     """Place a table beside the y axis of an axes, each body row next to its bar.
 
     Each data row is centred on its row centre in data units of the y axis, e.g.
-    the bar positions of ``ax.barh``. Row heights and column widths stay as they
-    are when this function is called, in inches. The table is placed again at each
-    layout: it follows figure resizing and changes of the y limits.
+    the bar positions of ``ax.barh``. Row heights and column widths are the
+    table's own, in points (see `table`); data columns share the width of the
+    table's axes. The table is placed again at each layout: it follows figure
+    resizing, changes of the y limits and later changes of its sizes.
 
     Parameters
     ----------
@@ -145,9 +147,10 @@ def align_beside(
     n_rows = len(spec.index)
     if n_rows == 0:
         raise ValueError("the table has no data row to align")
-    rows_in, cols_in = _sizes_in_inches(t)
 
-    def place() -> tuple[list[_Span], list[_Span]]:
+    def place(
+        rows_px: list[float], cols_px: list[float]
+    ) -> tuple[list[_Span], list[_Span]]:
         if row_centers is None:
             centers = np.arange(n_rows, dtype=float)
         else:
@@ -161,29 +164,33 @@ def align_beside(
         dpi = _backend.get_figure(ax).dpi
         ys = ax.get_yaxis_transform().transform(np.column_stack([centers * 0, centers]))
         y_px = ys[:, 1]
-        widths = [w * dpi for w in cols_in]
+        widths = cols_px
         if side == "left":
             right = _outer_edge(ax, "left") - pad * dpi / 72
             cols = _stack_right(right - sum(widths), widths)
         else:
             cols = _stack_right(_outer_edge(ax, "right") + pad * dpi / 72, widths)
-        rows = _rows_on_centers(spec, y_px, [h * dpi for h in rows_in])
+        rows = _rows_on_centers(spec, y_px, rows_px)
         return rows, cols
 
-    _attach(t, place, cols_in)
+    _attach(t, place)
 
 
 def _attach(
     t: Table,
-    place: Callable[[], tuple[list[_Span], list[_Span]]],
-    cols_in: list[float],
+    place: Callable[[list[float], list[float]], tuple[list[_Span], list[_Span]]],
 ) -> None:
+    sizes = _sizes.of(t)
+
     def hook() -> None:
         # a later align_* call on the same table replaces this one
         if getattr(t, "_alignment", None) is not hook:
             return
-        _refresh_auto_widths(t, cols_in)
-        rows, cols = place()
+        if not sizes.rows_px:
+            return  # the table's axes has no size yet
+        cols_px = list(sizes.cols_px)
+        _refresh_auto_widths(t, cols_px)
+        rows, cols = place(list(sizes.rows_px), cols_px)
         _set_cells(t, rows, cols)
         # this hook runs after the table's own anchor update, so redo it
         t._update_anchors()
@@ -216,35 +223,17 @@ def _to_float(axis: Any, values: Sequence[Any]) -> np.ndarray:
     return np.asarray(converted, dtype=float)
 
 
-def _refresh_auto_widths(t: Table, cols_in: list[float]) -> None:
+def _refresh_auto_widths(t: Table, cols_px: list[float]) -> None:
     # matplotlib has just sized the columns of auto_set_column_width to their texts
     auto = getattr(t.artist, "_autoColumns", ())
     if not auto:
         return
     transform = t.backend.get_transform()
-    dpi = _backend.get_figure(t.artist).dpi
     origin = transform.transform((0.0, 0.0))
     for (row, col), cell in _celld(t).items():
-        if col in auto and 0 <= col < len(cols_in) and row == 0:
+        if col in auto and 0 <= col < len(cols_px) and row == 0:
             width = transform.transform((cell.get_width(), 0.0)) - origin
-            cols_in[col] = width[0] / dpi
-
-
-def _sizes_in_inches(t: Table) -> tuple[list[float], list[float]]:
-    # each drawn row's height and each drawn column's width, read from the cells
-    n_rows, n_cols = t.spec.shape
-    heights = [0.0] * n_rows
-    widths = [0.0] * n_cols
-    for (row, col), cell in _celld(t).items():
-        if 0 <= row < n_rows and 0 <= col < n_cols:
-            heights[row] = max(heights[row], cell.get_height())
-            widths[col] = max(widths[col], cell.get_width())
-    transform = t.backend.get_transform()
-    dpi = _backend.get_figure(t.artist).dpi
-    origin = transform.transform((0.0, 0.0))
-    rows_in = [(transform.transform((0.0, h)) - origin)[1] / dpi for h in heights]
-    cols_in = [(transform.transform((w, 0.0)) - origin)[0] / dpi for w in widths]
-    return rows_in, cols_in
+            cols_px[col] = width[0]
 
 
 def _stack_down(top: float, heights: Sequence[float]) -> list[_Span]:

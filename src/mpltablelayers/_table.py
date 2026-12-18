@@ -71,8 +71,12 @@ class Table:
         self._added: list[Artist] = []
         # span texts by each drawn cell they cover, for Selection.set
         self._span_texts: dict[tuple[int, int], list[Any]] = {}
-        # drawn row -> height set by Selection.set, in default row heights
-        self._row_heights: dict[int, float] = {}
+        # drawn row -> least height set by Selection.set, in base row heights;
+        # the back end's sizes hold it, if it has any
+        sizes = getattr(backend, "sizes", None)
+        self._row_heights: dict[int, float] = {} if sizes is None else sizes.rows
+        # the one size record of the table, for an export; None on plottable
+        self._sizes = sizes
         self._fontsize_warned = False
         backend.on_layout(self._update_anchors)
 
@@ -239,6 +243,7 @@ def table(
     rows: RowStyle | None = None,
     empty_cols: Sequence[int] = (),
     formats: Mapping[Hashable, str | Callable[[Any], str]] | None = None,
+    label_width: float | None = None,
     backend: str = "matplotlib",
     **kwargs,
 ) -> Table:
@@ -282,13 +287,16 @@ def table(
         string draws no text, e.g. under the charts of `Table.plot`. Missing values
         stay empty. For the columns it names, `formats` wins over the formats of a
         Styler.
+    label_width : float, optional
+        Width of each row-label column, in em of the table's font size, as
+        ``t.cells[:, 0].set(width=...)`` sets it. If None, the label columns fit
+        their texts at each draw.
     backend : {"matplotlib", "blume"}
         Table class that draws: matplotlib's or blume's (a fork of it with its own
         auto font size and text padding; needs the blume package).
     **kwargs
         Forwarded to the back end: ``loc``, ``bbox``, ``edges``, ``cellLoc``,
-        ``fontsize`` (which turns the auto font size off; the row-label columns
-        then grow to fit their labels) and any keyword of
+        ``fontsize`` (which turns the auto font size off) and any keyword of
         `matplotlib.table.Table`.
 
     Returns
@@ -305,6 +313,16 @@ def table(
     ------
     ValueError
         If both `breaks` and `header_layout` are given.
+
+    Notes
+    -----
+    Sizes are laid out at each draw, in em of the table's font size (``fontsize``,
+    else 10 pt). A row is 1.2 em high, or the multiple of that set with
+    ``set(height=...)``; a row with a text of several lines grows to fit it. The
+    row-label columns fit their texts, a column with ``set(width=...)`` keeps its
+    width, and the other columns share the rest of the axes width. Without
+    ``bbox``, the table keeps these sizes when the figure or the axes changes
+    size, placed by ``loc``; with ``bbox``, the rows stretch to fill the box.
     """
     # _styles imports this module, so it is imported here
     from . import _styles
@@ -335,6 +353,8 @@ def table(
     drawer.build(parts.spec, parts.texts, ax, **kwargs)
     drawn = Table(parts.body, parts.spec, drawer)
     drawn._add_artists(_styles.draw(drawn, parts))
+    if label_width is not None and parts.spec.n_label_cols:
+        drawn.cells[:, 0 : parts.spec.n_label_cols].set(width=label_width)
     if styled is not None:
         _styled.apply(drawn, styled, skip_cols=formatted)
     return drawn

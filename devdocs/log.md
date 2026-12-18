@@ -268,3 +268,6 @@ Checks by the coordinator after merging all three: pytest 858 passed; ty passes;
 
 ## [2026-12-18] decision | Highlight default colour
 Owner: highlights default to the light shade `#e3eef8` of the gallery look, not the yellow `#fbe7a1` the worker proposed.
+
+## [2026-12-18] done | Sizes in points at draw, merged (one point open)
+Merged from the sizes worker: `_sizes.py` lays out rows and columns in points at each draw; labels fit their texts, `label_width=`, `set(width=)` in em, `pad` in em, `Table._sizes` (font size, indent, each row and column in points, table box in figure fractions) for exports. Coordinator checks: pytest 880 passed (after giving the chart-row fixture `equal_columns`); ty and prek pass; strict build 38 of 38; 35 gallery images identical, 54 changed, mostly narrower label columns and wider data columns; chart row, first table, highlights and brackets pairs viewed. Open: label cells keep matplotlib's pad of 10 % of the width, so one-letter labels touch the edges.

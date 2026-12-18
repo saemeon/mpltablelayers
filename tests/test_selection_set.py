@@ -16,6 +16,7 @@ import pytest
 from matplotlib.colors import to_rgba
 
 import mpltablelayers as mtl
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -40,6 +41,7 @@ def draw():
         ax.axis("off")
         kwargs.setdefault("bbox", (0, 0, 1, 1))
         t = mtl.table(data, ax=ax, **kwargs)
+        equal_columns(t)  # hand-computed grid of equal columns
         fig.canvas.draw()
         figures.append(fig)
         return t, fig, ax
@@ -105,10 +107,10 @@ def test_unknown_key_raises_and_sets_nothing(draw):
     assert t.artist[1, 1].get_facecolor() == before
 
 
-def test_width_is_not_a_key_yet(draw):
+def test_width_acts_on_whole_columns(draw):
     t, _, _ = draw(PLAIN)
-    with pytest.raises(NotImplementedError, match="width"):
-        t.iloc[0, 0].set(width=2)
+    t.iloc[0, 0].set(width=2)
+    assert t.backend.sizes.cols == {1: 2}
 
 
 def test_empty_selection_sets_nothing(draw):
@@ -131,7 +133,7 @@ def test_cell_edges_and_fill(draw):
 def test_pad_sets_the_cell_padding(draw):
     t, _, _ = draw(PLAIN)
     t.iloc[0, 0].set(pad=0.25)
-    assert t.artist[1, 1].PAD == 0.25
+    assert t.artist[1, 1]._mtl_pad_em == 0.25
 
 
 # --------------------------------------------------------------------------------------
@@ -139,9 +141,10 @@ def test_pad_sets_the_cell_padding(draw):
 
 
 def test_height_is_a_multiple_of_the_default_row_height(draw):
-    t, _, _ = draw(PLAIN, bbox=None)
-    base = t.artist._approx_text_height()
+    t, fig, _ = draw(PLAIN, bbox=None)
+    base = 1.2 * 10 / 72 / 3  # 1.2 em of 10 pt over an axes of 3 in
     t.cells[0, :].set(height=1.4)
+    fig.canvas.draw()
     assert [t.artist[0, c].get_height() for c in (0, 1)] == pytest.approx(
         [1.4 * base] * 2
     )
@@ -150,9 +153,10 @@ def test_height_is_a_multiple_of_the_default_row_height(draw):
 
 
 def test_height_on_one_cell_sets_its_whole_row(draw):
-    t, _, _ = draw(PLAIN, bbox=None)
-    base = t.artist._approx_text_height()
+    t, fig, _ = draw(PLAIN, bbox=None)
+    base = 1.2 * 10 / 72 / 3
     t.cells[1, 0].set(height=2)
+    fig.canvas.draw()
     assert [t.artist[1, c].get_height() for c in (0, 1)] == pytest.approx(
         [2 * base] * 2
     )

@@ -21,7 +21,7 @@ from matplotlib.patches import ConnectionPatch, Rectangle
 from matplotlib.text import Text
 from matplotlib.transforms import Affine2DBase, ScaledTranslation, Transform
 
-from . import _backend, _cellprops, _table
+from . import _backend, _cellprops, _sizes, _table
 from ._backend import TABLE_ZORDER
 from ._spec import Region, TableSpec
 from .headers import BreakRule, HeaderLayout, HeaderStyle, expand
@@ -371,6 +371,7 @@ def _draw_rows(t: _table.Table, parts: Parts) -> list[Artist]:
     assert style is not None
     artists: list[Artist] = []
     _, text_props, _ = _cellprops.split(style.title_props)
+    _sizes.of(t).indent = style.indent
     for r in range(len(parts.body)):
         row = spec.drawn_row(r)
         if spec.n_label_cols:
@@ -414,17 +415,9 @@ def _level(parts: Parts, r: int) -> int:
 
 
 def _widen_labels(t: _table.Table, em: float) -> None:
-    """Add `em` to the width of the last label column, at the current axes size."""
-    spec, ax = t.spec, _backend.get_axes(t.artist)
-    if spec.n_label_cols == 0:
-        return
-    col = spec.n_label_cols - 1
-    fig = _backend.get_figure(ax)
-    width_in = ax.get_window_extent().width / fig.dpi
-    for row in range(spec.shape[0]):
-        cell = t.backend.cell(row, col)
-        extra = em * cell.get_fontsize() / 72 / width_in
-        cell.set_width(cell.get_width() + extra)
+    """Add `em` to the width of the last label column, at each draw."""
+    if t.spec.n_label_cols:
+        _sizes.of(t).label_space = em
 
 
 __all__: Sequence[str] = []

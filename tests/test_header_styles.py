@@ -15,6 +15,7 @@ import pandas as pd
 import pytest
 
 import mpltablelayers as mtl
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -31,6 +32,7 @@ def draw():
         ax = fig.add_axes((0, 0, 1, 1))
         ax.axis("off")
         t = mtl.table(data, ax=ax, header=style, bbox=(0, 0, 1, 1), **kwargs)
+        equal_columns(t)  # hand-computed grid of equal columns
         fig.canvas.draw()
         figures.append(fig)
         return t, fig, ax

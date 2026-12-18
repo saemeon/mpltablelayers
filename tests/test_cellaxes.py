@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 import mpltablelayers as mtl
+from tests.sizing import equal_columns
 
 matplotlib.use("Agg")
 
@@ -27,6 +28,7 @@ def drawn():
         index=["x", "y"],
     )
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+    equal_columns(t)  # hand-computed grid of equal columns
     fig.canvas.draw()
     yield t, fig
     plt.close(fig)
@@ -89,9 +91,8 @@ def test_add_axes_by_drawn_position_on_header(drawn):
 def test_add_axes_follows_cell_size_change(drawn):
     t, fig = drawn
     ax = t.loc["x", "b"].add_axes()  # drawn (1, 2)
-    for col in range(4):
-        t.backend.cell(1, col).set_height(0.5)  # row 1 now 150 px of 400
-    # matplotlib's bbox table rescales rows to fill: heights 1/3, 1/2, 1/3 of 7/6
+    t.cells[1, :].set(height=1.5)
+    # the bbox table scales rows to fill: heights 1/3, 1/2, 1/3 of 7/6
     unit = H / (1 / 3 + 1 / 2 + 1 / 3)
     y0, y1 = unit / 3, unit / 3 + unit / 2
     np.testing.assert_allclose(_position(ax, fig), (200, y0, 300, y1), atol=1e-6)
@@ -237,6 +238,7 @@ def test_cell_axes_draw_no_ticks_or_grid_in_the_cells(name):
         ax.axis("off")
         data = pd.DataFrame({"a": [1.0, 4.0], "b": [3.0, 2.0]}, index=["x", "y"])
         t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+        equal_columns(t)  # hand-computed grid of equal columns
         sel = t.cells[1:, 1:]
         cell_ax = getattr(sel, name)()
         assert _red_pixels(fig) == 0

@@ -30,8 +30,7 @@ stock = pd.DataFrame(
 # -----------------------------------------------
 # The title rows are 1.6 rows high, and each title sits at the bottom, flush
 # left with less padding than the labels. ``height`` is a multiple of the default
-# row height; ``pad`` is the horizontal padding, a fraction of the width of the
-# first column.
+# row height; ``pad`` is the horizontal padding, in em of the font size.
 
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
@@ -43,7 +42,7 @@ t = mtl.table(
     fontsize=11,
     bbox=(0, 0, 1, 1),
 )
-t.titles.set(height=1.6, ha="left", va="bottom", pad=0.02, color="#4a7ab5")
+t.titles.set(height=1.6, ha="left", va="bottom", pad=0.2, color="#4a7ab5")
 
 _ = plt.tight_layout()
 

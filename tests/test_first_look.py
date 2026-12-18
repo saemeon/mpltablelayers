@@ -71,12 +71,14 @@ def test_label_column_fits_indented_labels(ax):
     assert _overflow(t, t.spec.drawn_row(1), 0) <= 0
 
 
-def test_label_column_keeps_its_width_when_labels_fit(ax):
+def test_label_column_shrinks_to_short_labels(ax):
     data = SALES.set_axis(["A", "B", "C"])
     t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
     ax.figure.canvas.draw()
     widths = [t.backend.cell(1, c).get_width() for c in range(6)]
-    assert widths == pytest.approx([1 / 6] * 6)
+    # one-letter labels need less than a sixth; the data columns share the rest
+    assert widths[0] < 1 / 6
+    assert widths[1:] == pytest.approx([(1 - widths[0]) / 5] * 5)
 
 
 @pytest.mark.parametrize(
