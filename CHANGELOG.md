@@ -12,6 +12,14 @@ Before 1.0, a minor release can break the API.
 
 - An optional extra `mpltablelayers[styler]` installs jinja2, which pandas
   needs for `df.style`.
+- `Selection.set` sets cell properties on any selection, header and title rows
+  included: cell keys (`facecolor`, `edgecolor`, `linewidth`, `visible_edges`,
+  `pad`, ...), any text property (`color`, `fontweight`, `ha`, `va`, `visible`,
+  ...) and `height`, a multiple of the default row height for whole rows.
+  `va="top"` and `"bottom"` place a text a quarter of its font size from the
+  edge, on matplotlib and blume tables. A text over several cells (a spanning
+  header label, a title text) counts as the text of each cell it covers, so
+  `set` reaches it without a gid. `visible=False` hides header or label texts.
 - `Table.align_below`, `Table.align_beside` and `Table.plot_column`, so every
   public function on a selection or a table is also a method of the same name.
 - `mtl.data_bars` (and `Selection.data_bars`) draws a bar inside each cell, its
@@ -41,6 +49,9 @@ Before 1.0, a minor release can break the API.
   each draw, so long or rotated labels and later layout changes no longer
   overlap the table. `pad` is now the space from the labels (or from the spine
   if the axis has none there), in points.
+- `HeaderStyle`, `RowStyle` and the Styler route apply their settings through
+  `Selection.set`. `RowStyle.empty_row_height` sets the row to a multiple of the
+  default row height.
 - `add_patch` is now `outline` (also `Selection.outline`): it draws a shape
   around the cells, while matplotlib's `Axes.add_patch` adds a patch you made.
 - With a header style, `mtl.table` breaks the header spans by
@@ -54,6 +65,9 @@ Before 1.0, a minor release can break the API.
 - The error for a row key with an empty outer label, e.g. `("", "Row 1")`,
   names the key to write for a plain row above the first title:
   `("Row 1", None)`.
+- Styler CSS on a header label that spans several columns (e.g. a text colour
+  from `map_index`) now reaches the drawn label; before, it set the empty cell
+  texts under it.
 - Notes below a table (`add_note`, and the note list of `add_footnote`) stack
   in the order they were added; before, two `add_note(side="below")` calls
   drew over each other.

@@ -47,7 +47,7 @@ def apply(table: Table, styled: StyledTable, skip_cols: Set[int] = frozenset()) 
     for (row, col), style in styled.cells.items():
         position = _position(row, col, rows, spec)
         if position is not None:
-            _set(table.backend.cell(*position), style)
+            table.cells[position].set(**_props(style))
 
 
 def _drawn_rows(styled: StyledTable, spec) -> dict[int, int]:
@@ -87,18 +87,19 @@ def _position(row: int, col: int, rows: dict[int, int], spec) -> tuple[int, int]
     return rows[row], spec.drawn_col(col)
 
 
-def _set(cell, style: CellStyle) -> None:
-    """Set a cell style on a drawn cell: its fill and its text properties."""
-    text = cell.get_text()
+def _props(style: CellStyle) -> dict[str, Any]:
+    """Return the `Selection.set` properties of a cell style."""
+    props: dict[str, Any] = {}
     if style.background is not None:
-        cell.set_facecolor(style.background)
+        props["facecolor"] = style.background
     if style.weight is not None:
         # CSS's relative weights; matplotlib knows only absolute ones
-        text.set_fontweight(_RELATIVE.get(style.weight, style.weight))
+        props["fontweight"] = _RELATIVE.get(style.weight, style.weight)
     if style.style is not None:
-        text.set_fontstyle(style.style)
+        props["fontstyle"] = style.style
     if style.color is not None:
-        text.set_color(style.color)
+        props["color"] = style.color
     if style.align is not None:
         # matplotlib's Cell places its text by the text's horizontal alignment
-        text.set_horizontalalignment(style.align)
+        props["ha"] = style.align
+    return props

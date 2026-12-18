@@ -162,6 +162,60 @@ class Selection:
         )
         raise ValueError(msg)
 
+    def set(self, **props: Any) -> Selection:
+        """Set properties of the selected cells, their texts and their rows.
+
+        A key goes to one place. Cell keys: ``facecolor``, ``edgecolor``,
+        ``linewidth`` (the edge width), ``linestyle``, ``fill``, ``hatch``,
+        ``antialiased``, ``visible_edges`` ("closed", "open", "horizontal",
+        "vertical" or a substring of "BRTL") and ``pad`` (horizontal text padding,
+        a fraction of the cell width). Text keys: any property of
+        `matplotlib.text.Text`, e.g. ``color``, ``fontweight``, ``fontsize``,
+        ``ha``, ``va``, ``visible`` or ``text``. A key that a cell and a text both
+        have (``color``, ``alpha``, ``visible``, ``zorder``) goes to the text.
+        Row key: ``height``. matplotlib's aliases work (``fc``, ``lw``, ``ha``,
+        ``va``, ...).
+
+        A text over several cells (a spanning header label, a title text) is the
+        text of each cell it covers: a text key set on any of them sets it.
+
+        Parameters
+        ----------
+        **props
+            Properties to set. ``height`` is a multiple of the table's default row
+            height and sets every selected row as a whole. ``va="top"`` or
+            ``"bottom"`` places the text a quarter of its font size from the edge.
+
+        Returns
+        -------
+        Selection
+            The selection itself, so calls chain.
+
+        Raises
+        ------
+        AttributeError
+            If a key is neither a cell nor a text property; nothing is set.
+        NotImplementedError
+            For ``width``; on a plottable table, for ``height``, ``va``, ``pad``
+            and ``visible_edges``.
+
+        Warns
+        -----
+        UserWarning
+            Once per table, for ``fontsize`` while the table sizes its font
+            automatically, which overwrites the size at each draw.
+
+        Examples
+        --------
+        >>> t.header[0, :].set(fontweight="bold", height=1.4, va="bottom")
+        >>> t.loc["Total", :].set(facecolor="0.9", linewidth=1.5, visible_edges="T")
+        >>> t.labels[:].set(visible=False)
+        """
+        from . import _cellprops
+
+        _cellprops.apply(self, props)
+        return self
+
     # Layers: one-line delegates to `layers`, imported late (matplotlib).
 
     def shade(self, *args: Any, **kwargs: Any) -> Any:

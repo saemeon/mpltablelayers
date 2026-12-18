@@ -26,6 +26,7 @@ from ._spec import TableSpec
 __all__ = [
     "FILL_ZORDER",
     "TABLE_ZORDER",
+    "VPAD_EM",
     "Backend",
     "BlumeBackend",
     "MatplotlibBackend",
@@ -36,6 +37,8 @@ __all__ = [
 # between the cell fills and the cell texts; a text (3) sits above both.
 FILL_ZORDER = 0.5
 TABLE_ZORDER = 2.5
+#: Space between a top- or bottom-aligned text and the cell edge, in em.
+VPAD_EM = 0.25
 
 
 def get_axes(artist: Artist) -> Axes:
@@ -54,6 +57,23 @@ def get_figure(artist: Artist) -> Figure:
         msg = f"{type(artist).__name__} is not in a figure"
         raise ValueError(msg)
     return fig
+
+
+def _align_vertically(cell: Any, renderer) -> None:
+    """Move a cell's text to the top or the bottom of the cell, by its ``va``.
+
+    matplotlib's cell centres its text at each draw, whatever its ``va``; a top
+    or bottom text keeps `VPAD_EM` of its font size from the edge.
+    """
+    text = cell.get_text()
+    va = text.get_verticalalignment()
+    if va not in ("top", "bottom"):
+        return
+    bbox = cell.get_window_extent(renderer)
+    pad = renderer.points_to_pixels(VPAD_EM * text.get_fontsize())
+    x, _ = text.get_position()
+    y = bbox.y1 - pad if va == "top" else bbox.y0 + pad
+    text.set_position((x, y))
 
 
 class Backend(Protocol):
@@ -99,6 +119,11 @@ class _BackFill(_PatchBase):
             super().draw(renderer)
         finally:
             self._facecolor = face
+
+    def _set_text_position(self, renderer) -> None:
+        # private in matplotlib, so its stub leaves it out
+        super()._set_text_position(renderer)  # ty: ignore[unresolved-attribute]
+        _align_vertically(self, renderer)
 
     def _mtl_required_width(self, renderer) -> float:
         """Return the cell width its text needs, in display units; 0 if no text."""
@@ -321,6 +346,7 @@ def _blume_classes() -> tuple[type, type]:
         def __init__(self, *args: Any, loc: str | None = None, **kwargs: Any):
             super().__init__(*args, loc=loc, **kwargs)
             self._text.set_horizontalalignment(self._loc)
+            self._text.set_verticalalignment("center_baseline")
             self._mtl_pad: float | None = None
 
         def get_text(self) -> Any:
@@ -360,8 +386,8 @@ def _blume_classes() -> tuple[type, type]:
             ha = self._text.get_horizontalalignment()
             pad = self._get_horizontal_pad()
             x = {"left": x0 + pad, "center": x0 + width / 2}.get(ha, x0 + width - pad)
-            self._text.set_verticalalignment("center_baseline")
             self._text.set_position((x, y0 + height / 2))
+            _align_vertically(self, renderer)
 
     class _BlumeTable(blume_table.Table):
         """A blume table that runs its layout callbacks and leaves fills out."""

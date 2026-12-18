@@ -2,7 +2,6 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Selection.set](#selectionset)
 ## Todo
 - [ ] [Sizes in points at draw](#sizes-in-points-at-draw)
 - [ ] [Header style options](#header-style-options)
@@ -22,12 +21,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 Goal (owner, 2026-12-18): new features before the house-package port, which another session does. Each feature is a configuration of the base layers, in its own module, with a gallery example. The coordinator decides new public names (matplotlib/pandas vocabulary) and logs them; the owner reviews them in the gallery before 0.2.
 Scope (owner, 2026-12-18): 0.2 also holds the layout control from a house-style wrapper built on 0.1.1 (14 points, items below). The release waits for all of them.
 
-#### Selection.set
-done when: `Selection.set` sets cell properties (height, vertical alignment, edge width, visible edges, text properties) on any selection, header and title rows included; `HeaderStyle`, `RowStyle` and the Styler route apply theirs through it; a design note approved by the owner comes first
-- [ ] `Selection.set` as the one public way to set cell properties (owner, 2026-12-18: one general method, not a keyword per need); styles only collect settings. Design note section 7 has a first sketch.
-- [ ] Route the Styler styles through `Selection.set` (was an idea).
-- [ ] Covers the idea "a public way to hide header or label texts".
-
 #### Sizes in points at draw
 done when: row heights and column widths are kept in points or em and laid out at each draw; a pixel test after a resize and after an axes height change passes
 - [ ] Row heights in points, laid out at draw; today they are axes fractions from `_approx_text_height` at build, so a later axes height change squashes the rows (point 14).
@@ -35,6 +28,7 @@ done when: row heights and column widths are kept in points or em and laid out a
 - [ ] Data columns share the axes width, with the label columns on top; today each drawn column gets 1/n, label columns counted in (point 1).
 - [ ] The label-column fit also shrinks, or `label_width=` (em) fixes it; today it only grows (point 2; was an idea).
 - [ ] Column widths in em or points that stay fixed on resize (was an idea).
+- [ ] `set(height=)` reads its base from a row that `set` has not touched, and `align_below` sets cell heights itself, so the base differs after `align_below`; take the row heights recorded in `Table._row_heights` over here. From the Selection.set worker.
 
 #### Header style options
 done when: header row height, vertical alignment, edge width and the lines left of labels are set through `Selection.set`, with a gallery example
@@ -45,6 +39,7 @@ done when: header row height, vertical alignment, edge width and the lines left 
 #### Title row options
 done when: title row height, title alignment and padding are set with `Selection.set` on the title rows (or a `RowStyle` setting that calls it); the `mode` docstring says when "titles" differs from "indent"
 - [ ] Title row height and text padding (point 6); title alignment, e.g. flush left and top; today the text is centred with a fixed 2 pt offset and the wrapper moves each text with gid `mtl-title-text` (point 11).
+- [ ] A public selector for title rows, `t.titles` (as `t.rows`), so `t.titles.set(...)` styles them; today the gallery uses `t.cells[t.spec.title_rows(), :]`. Name decided by the coordinator (2026-12-18). From the Selection.set worker.
 - [ ] Docstring: "titles" differs from "indent" only for a first-level label with a row of its own (`("A", None)`): it gets the title look and its children one indent step less. Indexes without such rows draw the same (checked by the coordinator, 2026-12-18).
 
 ### First release (0.1)

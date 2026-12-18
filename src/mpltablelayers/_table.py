@@ -69,6 +69,11 @@ class Table:
             weakref.WeakValueDictionary()
         )
         self._added: list[Artist] = []
+        # span texts by each drawn cell they cover, for Selection.set
+        self._span_texts: dict[tuple[int, int], list[Any]] = {}
+        # drawn row -> height set by Selection.set, in default row heights
+        self._row_heights: dict[int, float] = {}
+        self._fontsize_warned = False
         backend.on_layout(self._update_anchors)
 
     @classmethod

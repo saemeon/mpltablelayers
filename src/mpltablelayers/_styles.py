@@ -21,7 +21,7 @@ from matplotlib.patches import ConnectionPatch, Rectangle
 from matplotlib.text import Text
 from matplotlib.transforms import Affine2DBase, ScaledTranslation, Transform
 
-from . import _backend, _table
+from . import _backend, _cellprops, _table
 from ._backend import TABLE_ZORDER
 from ._spec import Region, TableSpec
 from .headers import BreakRule, HeaderLayout, HeaderStyle, expand
@@ -214,33 +214,13 @@ def _draw_header(
     artists: list[Artist] = []
     if n_levels == 0:
         return artists
-    for row in range(n_levels):
-        for col in range(n_cols):
-            cell = t.backend.cell(row, col)
-            cell.visible_edges = ""
-            text = cell.get_text()
-            # align_of is a plain str, which matplotlib checks; the stub wants a Literal
-            text.set_horizontalalignment(style.align_of(row))  # ty: ignore[invalid-argument-type]
-            if row in style.bold_levels:
-                text.set_fontweight("bold")
-            if style.pad is not None:
-                cell.PAD = style.pad
     ref = t.backend.cell(n_levels - 1, n_cols - 1)
 
     for span in layout.spans:
         first, last = spec.drawn_col(span.start_col), spec.drawn_col(span.end_col)
         sel = t.cells[span.level, first : last + 1]
         if style.span == "spancell" and span.width > 1:
-            artists.append(
-                _span_text(
-                    t,
-                    span.label,
-                    sel,
-                    style.align_of(span.level),
-                    bold=span.level in style.bold_levels,
-                    pad=style.pad,
-                )
-            )
+            artists.append(_span_text(t, span.label, sel))
         if style.box_spans:
             box = Rectangle(
                 (0, 0), 1, 1, transform=sel.transform, fill=False,
@@ -273,6 +253,16 @@ def _draw_header(
             gid="mtl-header-vline",
         )  # fmt: skip
         artists.append(ax.add_line(line))
+
+    # cell settings after the span texts exist, so that they reach them too
+    t.cells[0:n_levels, :].set(visible_edges="")
+    if style.pad is not None:
+        t.cells[0:n_levels, :].set(pad=style.pad)
+    for row in range(n_levels):
+        level = t.cells[row, :]
+        level.set(ha=style.align_of(row))
+        if row in style.bold_levels:
+            level.set(fontweight="bold")
     return artists
 
 
@@ -317,58 +307,22 @@ def _span_rule(
     return rule
 
 
-def _span_text(
-    t: _table.Table,
-    label: str,
-    sel,
-    align: str,
-    *,
-    bold: bool = False,
-    pad: float | None = None,
-    props: dict[str, Any] | None = None,
-    gid: str = "mtl-span-text",
-) -> Text:
-    """Draw a text over the cells of a selection, padded as a cell text.
+def _span_text(t: _table.Table, label: str, sel, gid: str = "mtl-span-text") -> Text:
+    """Draw a text over the cells of a selection, as the text of each of them.
 
-    Left and right texts keep the padding of the first and last cell; the font
-    size follows the table's cell texts.
+    It starts centred with the look of the first cell's text; `Selection.set` on
+    any covered cell changes it (`_cellprops.SpanText`).
     """
-    rows, cols = sel.rows, sel.cols
-    first = t.backend.cell(rows[0], cols[0])
-    last = t.backend.cell(rows[0], cols[-1])
-    if align == "left":
-        pad_ = first.PAD if pad is None else pad
-        anchor, x = t.cells[rows[0] : rows[-1] + 1, cols[0]], pad_
-    elif align == "right":
-        pad_ = last.PAD if pad is None else pad
-        anchor, x = t.cells[rows[0] : rows[-1] + 1, cols[-1]], 1 - pad_
-    else:
-        anchor, x = sel, 0.5
+    first = t.backend.cell(sel.rows[0], sel.cols[0])
     cell_text = first.get_text()
     text = Text(
-        x, 0.5, label, transform=anchor.transform,
-        # align is a plain str, which matplotlib checks; the stub wants a Literal
-        horizontalalignment=align,  # ty: ignore[invalid-argument-type]
-        verticalalignment="center",
+        0.5, 0.5, label, horizontalalignment="center", verticalalignment="center",
         fontproperties=cell_text.get_fontproperties(), color=cell_text.get_color(),
         clip_on=False, gid=gid,
     )  # fmt: skip
-    if bold:
-        text.set_fontweight("bold")
-    if props:
-        text.update(props)
     _backend.get_axes(t.artist).add_artist(text)
-    _follow_fontsize(t, text, first)
+    _cellprops.SpanText(t, text, sel)
     return text
-
-
-def _follow_fontsize(t: _table.Table, text: Text, cell) -> None:
-    def sync() -> None:
-        size = cell.get_fontsize()
-        if text.get_fontsize() != size:
-            text.set_fontsize(size)
-
-    t.backend.on_layout(sync)
 
 
 # --------------------------------------------------------------------------------------
@@ -399,37 +353,33 @@ def _draw_rows(t: _table.Table, parts: Parts) -> list[Artist]:
     spec, style, layout = parts.spec, parts.row_style, parts.rows
     assert style is not None
     artists: list[Artist] = []
-    text_props, cell_props = _split_props(style.title_props)
+    _, text_props, _ = _cellprops.split(style.title_props)
     for r in range(len(parts.body)):
         row = spec.drawn_row(r)
-        for k in range(spec.n_label_cols):
-            text = t.backend.cell(row, k).get_text()
-            text.set_horizontalalignment("left")
+        if spec.n_label_cols:
+            t.cells[row, 0 : spec.n_label_cols].set(ha="left")
         if style.mode == "columns":
             continue
-        text = t.backend.cell(row, 0).get_text()
+        label = t.cells[row, 0]
         level = _level(parts, r)
         if level and style.indent:
+            text = t.backend.cell(row, 0).get_text()
             text.set_transform(EmOffset(text, level * style.indent))
         if style.parent_bold and layout.parents[r]:
-            text.set_fontweight("bold")
+            label.set(fontweight="bold")
         if style.mode == "titles" and len(parts.paths[r]) == 1 and layout.parents[r]:
-            text.update(text_props)
+            # a first-level row of its own gets the title look of its text only
+            label.set(**text_props)
 
     titles = [text for _, text in sorted(layout.title_rows, key=lambda t: t[0])]
     for row, label in zip(spec.title_rows(), titles, strict=True):
         sel = t.cells[row, :]
-        for col in sel.cols:
-            t.backend.cell(row, col).update(cell_props)
-        artists.append(
-            _span_text(t, label, sel, "left", props=text_props, gid="mtl-title-text")
-        )
+        artists.append(_span_text(t, label, sel, gid="mtl-title-text"))
+        sel.set(ha="left", **style.title_props)
 
     if style.empty_row_height != 1.0:
         for row in spec.empty_rows():
-            for col in range(spec.shape[1]):
-                cell = t.backend.cell(row, col)
-                cell.set_height(cell.get_height() * style.empty_row_height)
+            t.cells[row, :].set(height=style.empty_row_height)
 
     if style.label_space:
         _widen_labels(t, style.label_space)
@@ -458,13 +408,6 @@ def _widen_labels(t: _table.Table, em: float) -> None:
         cell = t.backend.cell(row, col)
         extra = em * cell.get_fontsize() / 72 / width_in
         cell.set_width(cell.get_width() + extra)
-
-
-def _split_props(props: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Split properties into those of a text and those of a cell."""
-    text = {k: v for k, v in props.items() if hasattr(Text, f"set_{k}")}
-    cell = {k: v for k, v in props.items() if k not in text}
-    return text, cell
 
 
 __all__: Sequence[str] = []

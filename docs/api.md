@@ -23,6 +23,12 @@ Every public name is importable from `mpltablelayers`.
 .. autoclass:: Selection
 ```
 
+`Selection.set` sets the properties of the selected cells, their texts and their rows: cell edges and fills, text look and alignment, row heights. Header styles, row styles and a pandas Styler apply their settings through it.
+
+```{eval-rst}
+.. automethod:: Selection.set
+```
+
 `t.rows[key]` selects whole drawn rows, row-label columns included, by keys as `.loc` takes for the rows.
 
 ```{eval-rst}
