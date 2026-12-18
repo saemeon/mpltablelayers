@@ -44,7 +44,6 @@ t = mtl.table(
     bbox=(0, 0, 1, 1),
     fontsize=11,
 )
-t.artist.auto_set_font_size(False)
 _ = plt.tight_layout()
 
 # %%
@@ -59,10 +58,10 @@ presets = {
     "title_rows": mtl.title_rows,
     "label_columns": mtl.label_columns,
 }
-fig, axs = plt.subplots(1, 3, figsize=(13, 4.2))
+fig, axs = plt.subplots(1, 3, figsize=(10.5, 4.2))
 for ax, (name, style) in zip(axs, presets.items(), strict=True):
     ax.axis("off")
-    ax.set_title(name, loc="left", fontsize=12)
+    ax.set_title(name, loc="left", fontsize=11, family="monospace")
     t = mtl.table(
         league,
         ax=ax,
@@ -71,6 +70,5 @@ for ax, (name, style) in zip(axs, presets.items(), strict=True):
         bbox=(0, 0, 1, 0.94),
         fontsize=10,
     )
-    t.artist.auto_set_font_size(False)
 
 _ = plt.tight_layout()

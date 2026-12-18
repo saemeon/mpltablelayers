@@ -45,7 +45,7 @@ t = mtl.Table.wrap(tab)
 
 # A shade over the leader's row, a rounded box around the best attack, a rule
 # above the relegation place and an arrow at the most goals conceded.
-t.cells[1, :].shade(facecolor="#fde8d8")
+t.cells[1, :].shade(facecolor="#e3eef8")
 t.loc["Lions", "Scored"].add_patch("round", pad=1, edgecolor="C2", linewidth=1.5)
 t.cells[5, :].rule("above", color="C3", linewidth=1.2)
 t.loc["Herons", "Conceded"].annotate(

@@ -106,16 +106,16 @@ for drawn, track in enumerate(t.spec.drawn_cols):
 
 flat = sales.dropna().droplevel(0)
 
-fig, (left, right) = plt.subplots(1, 2, figsize=(9, 3.6))
+fig, (left, right) = plt.subplots(1, 2, figsize=(8, 4))
 for ax, data, title in [
     (left, flat, "data as given"),
     (right, sales, "title rows and an empty row"),
 ]:
     ax.axis("off")
-    t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), fontsize=10)
+    t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
     mark(ax, t.loc[t.data.index[2], "Q2"], "C0")
     mark(ax, t.iloc[0, :], "C1")
     mark(ax, t.cells[3, 1], "C2")
-    ax.set_title(title, loc="left", fontsize=10)
+    ax.set_title(title, loc="left", fontsize=11)
 
 _ = plt.tight_layout()

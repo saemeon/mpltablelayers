@@ -136,3 +136,6 @@ Merged two worker branches. Fixes: `fontsize=` turns auto size off; `span` draws
 
 ## [2026-12-18] done | Clean lint and trusted publishing
 `uv run prek run --all-files` passes with no changes (ruff pin v0.9.0 → v0.15.6, as in the lock; one long line in `examples/run_all.py`; CONTRIBUTING links `j178/prek`). `publish.yml` builds with `fetch-depth: 0`, `uv build` and `twine check`, then publishes by trusted publishing with no environment, as the owner's PyPI publisher has none; it passes the GitHub workflow schema (`check-jsonschema`); the first real run is the `v0.1.0` release. pytest 523 passed.
+
+## [2026-12-18] done | Gallery polish (worker part)
+Merged: 27 examples in 9 sections in tour order (a first table, selections, headers, row labels, Styler, layers, charts in cells, alignment, other back ends); `docs/_scraper.py` saves figures with `bbox_inches="tight"` for clean cards; one look (font 11, shade `#e3eef8`, accents `#4a7ab5`, `#c0504d`); section intros and `docs/status.md` links current; rules in `devdocs/architecture.md`. Checks by the coordinator: `uv run pytest -q` 522 passed; strict Sphinx build exit 0, 27 of 27 examples; `uv run prek run --all-files` passes; gallery index viewed. Open: the owner's look.

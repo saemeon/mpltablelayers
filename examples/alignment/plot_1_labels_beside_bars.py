@@ -27,14 +27,14 @@ league = pd.DataFrame(
 )
 
 fig, ax = plt.subplots(figsize=(6, 4.2))
-ax.barh(league.index, league["Points"], height=0.6, color="C2")
+ax.barh(league.index, league["Points"], height=0.6, color="#4a7ab5")
 ax.invert_yaxis()  # first team on top, as in the table
 ax.tick_params(labelleft=False, left=False)
 ax.set_xlabel("Points")
 ax.spines[["top", "right"]].set_visible(False)
 
 table_data = league[["Played", "Won", "Lost"]]
-t = mtl.table(table_data, ax=ax, fontsize=9, cellLoc="center", edges="open")
+t = mtl.table(table_data, ax=ax, fontsize=10, cellLoc="center", edges="open")
 t.header[0].rule("below")
 t.artist.auto_set_column_width(range(4))
 mtl.align_beside(t, ax, row_centers=table_data.index, pad=4)

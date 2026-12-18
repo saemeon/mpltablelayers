@@ -4,9 +4,13 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 ## In progress
 ## Todo
 - [ ] [Trusted publishing and first release](#trusted-publishing-and-first-release)
-- [ ] [Gallery polish](#gallery-polish) (owner)
 ## Review
+- [ ] [Gallery polish](#gallery-polish) (owner)
 ## Ideas
+- Rows: the label column does not grow for long row labels, so they are clipped (e.g. at font size 11); an auto width or a `label_width` in em. From the gallery worker.
+- Rows: an empty row `("_", None)` turns whole-number columns to float, so the table shows "412.0"; `mtl.table` could restore the column dtype after dropping empty rows (the gallery uses `dtype="Int64"`). From the gallery worker.
+- Headers: without `header=`, a column MultiIndex repeats the top label in every cell; a spanning default (e.g. `plain_header`) would look right out of the box. From the gallery worker.
+- Core: no public way to hide header or label texts, and in `t.artist.get_celld()` the label column is 0, not matplotlib's -1; a `t.header.set(visible=False)`-like call or a line in `devdocs/memory.md`. From the gallery worker.
 - Docs: `devdocs/design-table-object.md` still describes the old helpers (module table, `make_table` as a thin wrapper); mark it as history or update it to `mtl.table`. From the hard-cut worker.
 - Layers: `map_cells` skips cells without a value, so a missing value in a selection stays unshaded; a keyword such as `skip_missing=False` would draw on them too. Public API, so not built. From the layers worker.
 - Layers: `sel.transform` is the union box, so one patch on a selection that skips title or empty rows also covers them; a per-cell form (`map_cells`) is the answer, and the gallery should show it. From the placement worker.
@@ -21,7 +25,8 @@ Goal (owner, 2026-12-18): a first release as fast as possible; minor releases ma
 #### Gallery polish
 done when: every gallery example follows the "Data and look" rules in `devdocs/architecture.md` (neutral made-up data, thumbnail figure between 4:3 and 3:2 with a small table, finished look), checked by viewing each page and its card; the scraper crops empty space (e.g. `matplotlib_scraper` with `bbox_inches="tight"`) if that helps; the owner has looked at the gallery (owner)
 - Owner, 2026-12-18: some examples do not look good; wide tables give poor square thumbnails.
-- Run after the four drawing workers are merged, since they add examples.
+- [x] Examples, thumbnails (tight scraper), section order and intros: 27 examples in 9 sections; checked by the coordinator 2026-12-18
+- [ ] The owner looks at the gallery (owner)
 
 ### Release
 

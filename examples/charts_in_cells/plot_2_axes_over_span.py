@@ -28,7 +28,6 @@ points = league.sum(axis=1)
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 t = mtl.table(league, ax=ax, bbox=(0, 0, 1, 1), fontsize=11, empty_cols=[4])
-t.artist.auto_set_font_size(False)
 _ = t.cells[0, 5].span("Points")
 
 # ``t.cells`` selects by drawn positions: row 0 is the header, column 5 the empty

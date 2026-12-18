@@ -11,16 +11,17 @@ mpltablelayers is heading for its first release, 0.1. This page lists each featu
 
 | Feature | Functions | Example |
 |---|---|---|
-| A table object from a DataFrame or a pandas Styler | `table`, `Table` | [Layout core](auto_examples/layout_core/plot_0_selection_transform.rst) |
-| Cells selected by pandas keys (labels, tuples, slices, masks) and by drawn position, also with inserted rows and columns | `.loc`, `.iloc`, `.cells`, `Selection`, `empty_cols` | [Three selectors](auto_examples/placement/plot_0_three_selectors.rst) |
-| Each selection as a matplotlib transform: any artist, `annotate` or `ConnectionPatch` on cells | `Selection.transform` | [Layout core](auto_examples/layout_core/plot_0_selection_transform.rst) |
-| Header styles: presets and your own | `HeaderStyle`, `plain_header`, `booktabs`, `boxed`, `grouped` | [Header presets](auto_examples/header_styles/plot_0_header_presets.rst) |
-| Row styles: indent in em, title rows, one column per level | `RowStyle`, `indented_rows`, `title_rows`, `label_columns` | [Row presets](auto_examples/row_styles/plot_0_row_presets.rst) |
-| A pandas Styler drawn: fills, bold, italic, colours, alignment, formats, hidden rows | `table(styler)`, `read_styler` | [Draw a Styler](auto_examples/styler/plot_2_draw_styler.rst) |
+| A table object from a DataFrame or a pandas Styler | `table`, `Table` | [A table from a DataFrame](auto_examples/tables/plot_0_first_table.rst) |
+| Cells selected by pandas keys (labels, tuples, slices, masks) and by drawn position, also with inserted rows and columns | `.loc`, `.iloc`, `.cells`, `Selection`, `empty_cols` | [Three selectors](auto_examples/selections/plot_0_three_selectors.rst) |
+| Each selection as a matplotlib transform: any artist, `annotate` or `ConnectionPatch` on cells | `Selection.transform` | [Cells as coordinates](auto_examples/selections/plot_2_cells_as_coordinates.rst) |
+| Header styles: presets and your own | `HeaderStyle`, `plain_header`, `booktabs`, `boxed`, `grouped` | [Header presets](auto_examples/headers/plot_0_header_presets.rst) |
+| Row styles: indent in em, title rows, one column per level | `RowStyle`, `indented_rows`, `title_rows`, `label_columns` | [Row presets](auto_examples/rows/plot_0_row_presets.rst) |
+| A pandas Styler drawn: fills, bold, italic, colours, alignment, formats, hidden rows | `table(styler)`, `read_styler` | [Draw a Styler](auto_examples/styler/plot_0_draw_styler.rst) |
 | Charts in cells: an axes over a cell or a span; sparklines, bars with a shared scale | `add_axes`, `plot_column`, `cell_bar`, `cell_sparkline`, `cell_dot`, `cell_range` | [Sparklines](auto_examples/charts_in_cells/plot_0_sparklines.rst) |
 | Layers on a selection: shade, span, outlines (box, round, ellipse, circle), rules, heat colouring, notes, annotations | `shade`, `span`, `add_patch`, `rule`, `heat`, `add_note`, `annotate` | [Layers on a table](auto_examples/layers/plot_0_configurations.rst), [Heat](auto_examples/layers/plot_1_heat.rst), [Life calendar](auto_examples/layers/plot_life_calendar.rst) |
 | Base layers and own layers, one per cell with `map_cells` | `PatchLayer`, `PathLayer`, `TextLayer`, `AxesLayer`, `LinkLayer`, `map_cells`, `selection_transform` | [Base layers](auto_examples/layers/plot_2_base_layers.rst), [Own layer](auto_examples/layers/plot_3_own_layer.rst) |
-| Mathtext in cells (`$...$`) | matplotlib text | [Mathtext in cells](auto_examples/layers/plot_5_mathtext.rst) |
+| Display text per column, whole rows, the artists a table added | `formats=`, `Table.rows`, `Table.artists` | [Formats and artists](auto_examples/tables/plot_1_formats_and_artists.rst) |
+| Mathtext in cells (`$...$`) | matplotlib text | [Mathtext in cells](auto_examples/tables/plot_2_mathtext.rst) |
 | Colours per header group: a span with its own fill over each top-level group | `Table.header`, `span` | [Coloured header groups](auto_examples/headers/plot_3_coloured_groups.rst) |
 | blume tables, with styles and every layer | `table(..., backend="blume")` | [blume](auto_examples/integrations/plot_1_blume_layers.rst) |
 | plottable tables: selections and every layer but `span` | `Table.wrap` | [plottable](auto_examples/integrations/plot_2_plottable_layers.rst) |

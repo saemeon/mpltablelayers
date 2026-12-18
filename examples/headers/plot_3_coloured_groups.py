@@ -34,11 +34,10 @@ styled = report.style.format("{:,.0f}").set_properties(
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 t = mtl.table(styled, ax=ax, bbox=(0, 0.08, 1, 0.84), edges="open", fontsize=11)
-t.artist.auto_set_font_size(False)
 ax.set_title("Half-year results by region", loc="left", fontsize=12)
 
 # One span per group on the top header level, a light shade on the level below.
-colours = {"Revenue": "#1f5f99", "Costs": "#8b2e2a", "Margin": "#1e6b44"}
+colours = {"Revenue": "#4a7ab5", "Costs": "#c0504d", "Margin": "#5b9a68"}
 for group, colour in colours.items():
     t.header[0, group].span(
         facecolor=colour,
@@ -47,18 +46,18 @@ for group, colour in colours.items():
         color="white",
         fontweight="bold",
     )
-t.header[1].shade("#e5e8eb")
+t.header[1].shade("#eef0f2")
 
 # Stripes on every second region, a rule above the total, a circle around the
 # weakest margin and a source note.
 for region in regions[1::2]:
-    t.loc[region, :].shade("#f4f6f8")
-t.loc["Total", :].rule("above", linewidth=1.5, color="#0b2a4a")
+    t.loc[region, :].shade("#f6f7f9")
+t.loc["Total", :].rule("above", linewidth=1.5, color="0.2")
 
 margin = report.loc[regions, "Margin"]
 worst = margin.stack().idxmin()
 t.loc[worst[0], ("Margin", worst[1])].add_patch(
-    "ellipse", pad=2, edgecolor="#8b2e2a", linewidth=1.5
+    "ellipse", pad=2, edgecolor="#c0504d", linewidth=1.5
 )
 t.add_note("Source: made-up ledger figures, in thousands.", pad=6, fontsize=9)
 

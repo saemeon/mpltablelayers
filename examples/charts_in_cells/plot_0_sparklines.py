@@ -31,7 +31,6 @@ weather = pd.DataFrame(
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 t = mtl.table(weather, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
-t.artist.auto_set_font_size(False)
 _ = t.plot("Year", mtl.cell_sparkline, pad=(-6, -4), color="#c0504d")
 
 _ = plt.tight_layout()
@@ -45,7 +44,6 @@ _ = plt.tight_layout()
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 u = mtl.table(weather, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
-u.artist.auto_set_font_size(False)
 _ = u.plot("Year", mtl.cell_sparkline, sharey=False, pad=(-6, -4), color="#c0504d")
 
 _ = plt.tight_layout()

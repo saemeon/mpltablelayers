@@ -38,7 +38,7 @@ matches = pd.DataFrame(
 )
 
 
-def mark(ax, sel):
+def mark(ax, sel, color):
     """Shade and outline each selected cell, with rectangles on the cell's transform."""
     for row, col in sel.positions:
         cell = sel.table.cells[row, col]
@@ -50,8 +50,8 @@ def mark(ax, sel):
                     1,
                     transform=cell.transform,
                     fill=fill,
-                    facecolor="C0",
-                    edgecolor="C0",
+                    facecolor=color,
+                    edgecolor=color,
                     alpha=0.25 if fill else 1,
                     lw=0 if fill else 2,
                 )
@@ -66,9 +66,9 @@ def mark(ax, sel):
 fig = plt.figure(figsize=(6, 4.2))
 ax = fig.add_axes((0.02, 0.02, 0.96, 0.86))
 ax.axis("off")
-t = mtl.table(matches, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
+t = mtl.table(matches, ax=ax, header=mtl.boxed, bbox=(0, 0, 1, 1), fontsize=11)
 sel = t.loc[("Away", "Lynx"), ("Goals", "for")]
-mark(ax, sel)
+mark(ax, sel, "C0")
 ax.set_title(
     't.loc[("Away", "Lynx"), ("Goals", "for")]', family="monospace", fontsize=10
 )
@@ -85,19 +85,27 @@ except ValueError as err:
 # A full tuple, a first-level label with a column label, and a boolean mask built on
 # ``t.data``. ``t.data`` is the data as drawn; a mask has one value per data row.
 
+fig, ax = plt.subplots(figsize=(6, 4.2))
+ax.axis("off")
+t = mtl.table(matches, ax=ax, header=mtl.boxed, bbox=(0, 0, 1, 1), fontsize=11)
 keys = {
-    't.loc[("Home", "Hawks")]': ("Home", "Hawks"),
-    't.loc["Away", "Shots"]': ("Away", "Shots"),
-    't.loc[t.data[("Goals", "for")] >= 3]': "mask",
+    't.loc[("Home", "Hawks")]': (("Home", "Hawks"), "C0"),
+    't.loc["Away", "Shots"]': (("Away", "Shots"), "C1"),
+    't.loc[t.data[("Goals", "for")] >= 3]': (t.data[("Goals", "for")] >= 3, "C2"),
 }
+for key, color in keys.values():
+    mark(ax, t.loc[key], color)
 
-fig, axs = plt.subplots(1, 3, figsize=(12, 3.4))
-for ax, (title, key) in zip(axs, keys.items(), strict=True):
-    ax.axis("off")
-    t = mtl.table(matches, ax=ax, bbox=(0, 0, 1, 1), fontsize=10)
-    if key == "mask":
-        key = t.data[("Goals", "for")] >= 3
-    mark(ax, t.loc[key])
-    ax.set_title(title, loc="left", family="monospace", fontsize=9)
+ax.legend(
+    handles=[
+        Rectangle((0, 0), 1, 1, color=color, alpha=0.5, label=label)
+        for label, (_key, color) in keys.items()
+    ],
+    loc="upper center",
+    bbox_to_anchor=(0.5, -0.02),
+    ncols=1,
+    frameon=False,
+    fontsize=9,
+)
 
 _ = plt.tight_layout()

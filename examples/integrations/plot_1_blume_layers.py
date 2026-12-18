@@ -4,7 +4,7 @@ Layers on a blume table
 
 ``mtl.table(..., backend="blume")`` draws the table with blume's ``Table``, a
 fork of matplotlib's. Selections, styles and every layer work as on a matplotlib
-table; blume keeps its own auto font size and text padding.
+table; blume keeps its own text padding.
 """
 
 # %%
@@ -26,7 +26,12 @@ weather = pd.DataFrame(
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 t = mtl.table(
-    weather, ax=ax, bbox=(0, 0.12, 1, 0.82), header=mtl.booktabs, backend="blume"
+    weather,
+    ax=ax,
+    bbox=(0, 0.12, 1, 0.82),
+    header=mtl.booktabs,
+    backend="blume",
+    fontsize=11,
 )
 
 # Heat colours under the texts, an ellipse around the warmest value, a rule

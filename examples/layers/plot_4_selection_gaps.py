@@ -29,7 +29,7 @@ loans = pd.DataFrame(
     index=index,
 )
 
-fig, (left, right) = plt.subplots(1, 2, figsize=(7.5, 5))
+fig, (left, right) = plt.subplots(1, 2, figsize=(7, 4.8))
 for ax, title in (
     (left, "column.shade()"),
     (right, "mtl.map_cells(mtl.shade, column)"),
@@ -37,11 +37,10 @@ for ax, title in (
     ax.axis("off")
     ax.set_title(title, fontsize=10, family="monospace")
     t = mtl.table(loans, ax=ax, bbox=(0, 0, 1, 1), fontsize=10)
-    t.artist.auto_set_font_size(False)
     column = t.iloc[:, 1]  # April: body rows only, the title rows lie between
     if ax is left:
-        column.shade(facecolor="#dde8f5")
+        column.shade(facecolor="#e3eef8")
     else:
-        mtl.map_cells(mtl.shade, column, facecolor="#dde8f5")
+        mtl.map_cells(mtl.shade, column, facecolor="#e3eef8")
 
 _ = plt.tight_layout()

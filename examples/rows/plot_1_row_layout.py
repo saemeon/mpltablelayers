@@ -38,6 +38,7 @@ data = pd.DataFrame(
         "2025": [398, 287, 171, 116, 58, 37, None, 39, 14],
     },
     index=index,
+    dtype="Int64",  # whole numbers stay whole next to the missing values
 )
 
 # %%
@@ -63,7 +64,7 @@ def draw(data, height):
     """Draw a frame with indented row labels."""
     fig, ax = plt.subplots(figsize=(6, height))
     ax.axis("off")
-    t = mtl.table(
+    _ = mtl.table(
         data,
         ax=ax,
         header=mtl.booktabs,
@@ -71,7 +72,6 @@ def draw(data, height):
         bbox=(0, 0, 1, 1),
         fontsize=11,
     )
-    t.artist.auto_set_font_size(False)
 
 
 draw(data, 4.2)
@@ -92,7 +92,11 @@ index = pd.MultiIndex.from_tuples(
         ("_south", "Media"),
     ]
 )
-data = pd.DataFrame({"2025": [154, 31, None, 133, 27]}, index=index)
-draw(data, 2.6)
+data = pd.DataFrame(
+    {"2024": [161, 29, None, 140, 25], "2025": [154, 31, None, 133, 27]},
+    index=index,
+    dtype="Int64",
+)
+draw(data, 3)
 
 _ = plt.tight_layout()

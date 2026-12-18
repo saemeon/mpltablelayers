@@ -15,18 +15,18 @@ import mpltablelayers as mtl
 
 league = pd.DataFrame(
     {"Won": [9, 7, 6, 4], "Lost": [2, 4, 5, 7], "Points": [27, 21, 18, 12], "Form": ""},
-    index=["Lions", "Falcons", "Otters", "Badgers"],
+    index=["Lions", "Hawks", "Otters", "Bears"],
 )
 form = {
     "Lions": [3, 3, 1, 3, 3],
-    "Falcons": [0, 3, 3, 1, 3],
+    "Hawks": [0, 3, 3, 1, 3],
     "Otters": [3, 0, 1, 3, 0],
-    "Badgers": [0, 0, 3, 0, 1],
+    "Bears": [0, 0, 3, 0, 1],
 }
 
-fig, (ax, chart) = plt.subplots(1, 2, figsize=(7.5, 5), width_ratios=(3, 2))
+fig, (ax, chart) = plt.subplots(1, 2, figsize=(6, 4.2), width_ratios=(3, 2))
 ax.axis("off")
-t = mtl.table(league, ax=ax, bbox=(0, 0.1, 1, 0.8), fontsize=11)
+t = mtl.table(league, ax=ax, bbox=(0, 0.05, 1, 0.9), fontsize=10)
 
 # A small mark in the corner of a cell, as a footnote mark.
 mtl.TextLayer(
@@ -48,9 +48,10 @@ for team, points in form.items():
     layer.ax.axis("off")
 
 # The chart, and a connector from a cell to its bar.
-chart.barh(league.index, league["Points"], color="0.7")
+chart.barh(league.index, league["Points"], color="0.75")
 chart.invert_yaxis()
-chart.set_title("Points")
+chart.spines[["top", "right"]].set_visible(False)
+chart.set_title("Points", fontsize=11)
 _ = mtl.LinkLayer(
     t.loc["Lions", "Points"],
     (1, 0.5),

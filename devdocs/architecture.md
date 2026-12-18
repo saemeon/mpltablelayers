@@ -6,27 +6,30 @@ Sphinx with sphinx-gallery and the pydata-sphinx-theme. `docs/conf.py` holds the
 
 ## Gallery
 
-sphinx-gallery (`docs/conf.py` → `sphinx_gallery_conf`) runs every `plot_*.py` under `examples/` recursively and writes the pages to `docs/auto_examples/` (generated, gitignored). One subfolder is one section; sections sort by folder name, examples within a section by file name (`FileNameSortKey`).
+sphinx-gallery (`docs/conf.py` → `sphinx_gallery_conf`) runs every `plot_*.py` under `examples/` recursively and writes the pages to `docs/auto_examples/` (generated, gitignored). One subfolder is one section. Sections follow `subsection_order` in `docs/conf.py`, a tour from a first table to other back ends; a new folder must be added there. Examples within a section sort by file name (`FileNameSortKey`). The scraper `docs/_scraper.py` saves each figure with `bbox_inches="tight"`, so the cards show little empty space.
 
 ### Where files go
 
 | Example | Directory |
 |---|---|
-| Layers on a table (shading, spans, shapes, arrows, text) | `examples/layers/` |
-| Layout core (selections, transforms) | `examples/layout_core/` |
-| Placement (`loc`, `iloc`, `cells`, inserted rows) | `examples/placement/` |
-| Headers | `examples/headers/` |
-| Row labels | `examples/rows/` |
+| A first table: `mtl.table`, `formats`, `t.artists`, cell texts | `examples/tables/` |
+| Selections (`loc`, `iloc`, `cells`, `rows`, inserted rows, `transform`) | `examples/selections/` |
+| Header styles and layouts | `examples/headers/` |
+| Row labels and row styles | `examples/rows/` |
 | pandas Styler | `examples/styler/` |
+| Layers on a table (shading, spans, shapes, arrows, text, own layers) | `examples/layers/` |
+| Charts in cells | `examples/charts_in_cells/` |
+| Table aligned to an axes | `examples/alignment/` |
 | Integration with a table back end (blume, plottable) | `examples/integrations/` |
-| Known limitation or caveat | `examples/known_limitations/` |
+| Known limitation or caveat | `examples/known_limitations/` (add it to `subsection_order`) |
 
-A new section from design note section 14 (Placement, Charts in cells, Alignment, One-call tables) gets its own folder. Every folder under `examples/` needs a `GALLERY_HEADER.rst`: sphinx-gallery leaves a folder without one out of the gallery. Its text is the section intro: a title underlined with `-` (the root `examples/GALLERY_HEADER.rst` with `=`), then one paragraph.
+Every folder under `examples/` needs a `GALLERY_HEADER.rst`: sphinx-gallery leaves a folder without one out of the gallery. Its text is the section intro: a title underlined with `-` (the root `examples/GALLERY_HEADER.rst` with `=`), then one paragraph.
 
 ### Data and look (owner, 2026-12-18)
 - Use made-up, neutral data with varied themes (shop sales, city weather, a sports league, lab readings, random numbers from a seeded `rng`).
 - Thumbnails are cards of 400 x 280 px (aspect about 1.4). The thumbnail figure (the first, or the one named by `# sphinx_gallery_thumbnail_number = N`) has an aspect between 4:3 and 3:2, e.g. `figsize=(6, 4.2)`, and a small table (at most about 6 columns and 8 rows) that fills it. Show wide tables in a later figure.
 - An example is self-contained: copied alone, it runs. It imports only installed packages and top-level `mpltablelayers` names (`import mpltablelayers as mtl`), no helper module from `examples/` and no `mpltablelayers.<module>`. `tests/test_examples_self_contained.py` checks this.
+- One look across sections: `fontsize=11` for a table that fills its figure (10 in multi-panel figures); a light shade `#e3eef8`, accent blue `#4a7ab5` and accent red `#c0504d`; grey `0.75` for plain bars; titles of code keys in monospace.
 - An example should look finished: readable font size, no clipped text, little empty space around the table.
 
 ### File names
@@ -72,5 +75,4 @@ _ = plt.tight_layout()
 ### Docstring prose
 - First line after the title: one declarative sentence that states the feature.
 - Parameter and function names in double backticks, e.g. ``` ``zorder`` ```.
-- An example of a pure module says what today's code draws and what waits for the `Table` object.
 - Known-limitation files may use reST sub-headings (`Workarounds` underlined with `-`).

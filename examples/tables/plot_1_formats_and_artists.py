@@ -10,6 +10,7 @@ lists what the styles and the layers added to the table.
 # %%
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.patches import Patch
 
 import mpltablelayers as mtl
 
@@ -46,7 +47,6 @@ def draw(ax):
         bbox=(0, 0, 1, 1),
         fontsize=11,
     )
-    t.artist.auto_set_font_size(False)
     # the leader of each division: the whole row, its label included; one shade
     # per row, since a selection's box would also cover the rows between them
     for leader in [("North", "Harbour FC"), ("South", "Coast Rovers")]:
@@ -65,13 +65,17 @@ _ = plt.tight_layout()
 # The added artists
 # -----------------
 # ``t.artists`` lists the rules and title texts of the styles and the artists of
-# the layers, in drawing order. Here they are hidden: what stays are the cells
-# that the back end drew.
+# the layers, in drawing order. Each is a plain matplotlib artist: here texts and
+# lines turn red and patches pink. What stays black, the back end drew.
 
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 t = draw(ax)
 for artist in t.artists:
-    artist.set_visible(False)
+    if isinstance(artist, Patch):
+        artist.set_facecolor("#f6d3d3")
+    else:
+        artist.set_color("C3")
+print(len(t.artists), "artists:", sorted({type(a).__name__ for a in t.artists}))
 
 _ = plt.tight_layout()

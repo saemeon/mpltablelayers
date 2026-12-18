@@ -24,8 +24,8 @@ def draw(layout, data, title):
     """Draw the data with a header layout and the grouped preset."""
     fig, ax = plt.subplots(figsize=(6, 4.2))
     ax.axis("off")
-    ax.set_title(title, loc="left", fontsize=11)
-    t = mtl.table(
+    ax.set_title(title, loc="left", fontsize=10, family="monospace")
+    _ = mtl.table(
         data.round(1),
         ax=ax,
         header=mtl.grouped,
@@ -33,7 +33,6 @@ def draw(layout, data, title):
         bbox=(0, 0, 1, 0.95),
         fontsize=11,
     )
-    t.artist.auto_set_font_size(False)
 
 
 # %%

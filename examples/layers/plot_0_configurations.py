@@ -29,7 +29,7 @@ ax.axis("off")
 t = mtl.table(sales, ax=ax, bbox=(0, 0.12, 0.86, 0.86), edges="open", fontsize=11)
 
 # A shade on one row, label included: above the cell fills, below the texts.
-t.cells[2, :].shade(facecolor="#fde8d8")
+t.cells[2, :].shade(facecolor="#e3eef8")
 
 # One cell over the header of two columns.
 t.header[0, "Q1":"Q2"].span("First half", fontweight="bold")

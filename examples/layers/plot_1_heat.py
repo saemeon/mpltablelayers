@@ -29,7 +29,6 @@ norm = TwoSlopeNorm(0, vmin=-10, vmax=30)
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 t = mtl.table(weather, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
-t.artist.auto_set_font_size(False)  # keep 11 pt; matplotlib shrinks long labels
 heat = t.loc[:, :].heat(cmap="RdBu_r", norm=norm)
 fig.colorbar(heat.mappable, ax=ax, label="Mean temperature (°C)", shrink=0.9)
 
@@ -45,7 +44,6 @@ cmap = plt.get_cmap("RdBu_r")
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 u = mtl.table(weather, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
-u.artist.auto_set_font_size(False)
 _ = mtl.map_cells(mtl.PatchLayer, u.loc[:, :], facecolor=lambda v: cmap(norm(v)))
 
 _ = plt.tight_layout()

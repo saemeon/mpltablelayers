@@ -20,25 +20,24 @@ import mpltablelayers as mtl
 
 df = pd.DataFrame(
     {"2024": [2.1, 3.4, 1.2, 4.0], "2025": [2.6, 3.1, 1.8, 4.4]},
-    index=["Goods", "Services", "Energy", "Rents"],
+    index=["Tea", "Coffee", "Cocoa", "Juice"],
 )
 
-fig, (ax, chart) = plt.subplots(1, 2, figsize=(10, 6), width_ratios=(3, 2))
+fig, (ax, chart) = plt.subplots(1, 2, figsize=(6, 4.2), width_ratios=(3, 2))
 ax.axis("off")
-t = mtl.table(df, ax=ax, loc="center", fontsize=11)
-t.artist.scale(1, 2)
+t = mtl.table(df, ax=ax, bbox=(0, 0.1, 1, 0.75), fontsize=11)
 
 # A shade on one row: a patch without a zorder sits above the cell fills
 # and below the cell texts.
-row = t.loc["Services", :]
-ax.add_patch(Rectangle((0, 0), 1, 1, transform=row.transform, color="#fde8d8"))
+row = t.loc["Coffee", :]
+ax.add_patch(Rectangle((0, 0), 1, 1, transform=row.transform, color="#e3eef8"))
 
 # A rule under the header, along the bottom edge of the header cells.
 header = t.header[0, :]
 ax.add_line(Line2D([0, 1], [0, 0], transform=header.transform, color="k", lw=2))
 
 # An ellipse a little larger than its cell.
-cell = t.loc["Rents", "2025"]
+cell = t.loc["Juice", "2025"]
 ax.add_patch(
     Ellipse((0.5, 0.5), 1.2, 1.4, transform=cell.transform, fill=False, color="C3")
 )
@@ -56,14 +55,15 @@ ax.annotate(
 )
 
 # The bar chart, and a connector from the cell to its bar.
-chart.barh(df.index, df["2025"], color="0.7")
+chart.barh(df.index, df["2025"], color="0.75")
 chart.invert_yaxis()
-chart.set_title("2025")
+chart.spines[["top", "right"]].set_visible(False)
+chart.set_title("2025", fontsize=11)
 fig.add_artist(
     ConnectionPatch(
         xyA=(1, 0.5),
         coordsA=cell.transform,
-        xyB=(df.loc["Rents", "2025"], df.index.get_loc("Rents")),
+        xyB=(df.loc["Juice", "2025"], df.index.get_loc("Juice")),
         coordsB=chart.transData,
         color="C3",
         arrowstyle="->",

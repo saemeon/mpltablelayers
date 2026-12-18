@@ -33,7 +33,6 @@ sales = pd.DataFrame(
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 t = mtl.table(sales, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
-t.artist.auto_set_font_size(False)
 _ = t.plot("Share", mtl.cell_bar, pad=(-4, 0), color="#4a7ab5")
 _ = t.plot("Daily (k)", mtl.cell_range, pad=(-8, 0), color="#6a6a6a")
 

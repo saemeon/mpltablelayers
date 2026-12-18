@@ -51,6 +51,5 @@ t = mtl.table(
     bbox=(0, 0, 1, 1),
     fontsize=11,
 )
-t.artist.auto_set_font_size(False)
 
 _ = plt.tight_layout()

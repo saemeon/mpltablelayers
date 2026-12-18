@@ -3,8 +3,7 @@ Mathtext in cells
 =================
 
 Cell texts in ``$...$`` are drawn by matplotlib's mathtext, so formulas need no
-LaTeX installation. Here ``shade`` marks every second row and a ``rule`` closes
-the table.
+LaTeX installation. Here ``shade`` marks every second row.
 """
 
 # %%
@@ -28,15 +27,17 @@ formulas = pd.DataFrame(
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
 t = mtl.table(
-    formulas, ax=ax, bbox=(0, 0, 1, 1), header=mtl.booktabs,
-    rows=mtl.indented_rows, cellLoc="center",
-)  # fmt: skip
-t.artist.auto_set_font_size(False)
-t.artist.set_fontsize(11)
+    formulas,
+    ax=ax,
+    header=mtl.booktabs,
+    rows=mtl.indented_rows,
+    bbox=(0, 0, 1, 1),
+    fontsize=11,
+    cellLoc="center",
+)
 
 # drawn rows 2 and 4: the header is drawn row 0; .cells includes the label column
 for row in (2, 4):
-    t.cells[row, :].shade(facecolor="#eaf2ff")
-t.loc["R squared", :].rule("below", linewidth=1)
+    t.cells[row, :].shade(facecolor="#e3eef8")
 
 _ = plt.tight_layout()

@@ -36,13 +36,13 @@ months = pd.DataFrame(
 def chart(figsize):
     """Draw the temperature with the table below it; return the axes."""
     fig, ax = plt.subplots(figsize=figsize)
-    ax.plot(days, temperature, color="C0", lw=1)
+    ax.plot(days, temperature, color="#4a7ab5", lw=1)
     ax.set_xlim(edges[0], edges[-1])
     ax.set_xticks(edges)
     ax.tick_params(labelbottom=False)
     ax.grid(axis="x", color="0.85")
     ax.set_ylabel("Temperature (°C)")
-    t = mtl.table(months, ax=ax, fontsize=9, cellLoc="center", edges="open")
+    t = mtl.table(months, ax=ax, fontsize=10, cellLoc="center", edges="open")
     t.header[0].rule("below")
     t.artist.auto_set_column_width([0])
     mtl.align_below(t, ax, col_edges=edges, pad=2)
