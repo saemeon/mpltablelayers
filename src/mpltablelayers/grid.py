@@ -200,6 +200,24 @@ class Selection:
 
         return layers.heat(self, *args, **kwargs)
 
+    def data_bars(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw a bar in each cell by its value; see `mpltablelayers.data_bars`."""
+        from . import cellmarks
+
+        return cellmarks.data_bars(self, *args, **kwargs)
+
+    def add_icons(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw an icon in each cell by its value; see `mpltablelayers.add_icons`."""
+        from . import cellmarks
+
+        return cellmarks.add_icons(self, *args, **kwargs)
+
+    def delta_arrows(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw an arrow in each cell by its sign; see `mpltablelayers.delta_arrows`."""
+        from . import cellmarks
+
+        return cellmarks.delta_arrows(self, *args, **kwargs)
+
     def add_axes(self, *args: Any, **kwargs: Any) -> Any:
         """Add an axes over the selection; see `mpltablelayers.add_axes`."""
         from . import cellaxes

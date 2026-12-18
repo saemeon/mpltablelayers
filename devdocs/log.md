@@ -181,3 +181,6 @@ Coordinator, on the worker's proposal: `add_bracket(selection, side="right", tex
 
 ## [2026-12-18] decision | Every function on a selection or table is also a method
 Owner: a public function whose first parameter is a selection or a table has a method of the same name (one-line delegate). Rule in `devdocs/architecture.md`; `tests/test_public_api.py::test_function_has_a_method` checks it (failed on `align_below`, `align_beside`, `plot_column` before the fix). Added `Table.align_below`, `Table.align_beside`, `Table.plot_column`; `Table.plot` stays as the short form. Exceptions: `selection_transform`, `map_cells`.
+
+## [2026-12-18] done | Data bars and icons
+Merged `cellmarks.py` (`data_bars`, `add_icons`, `delta_arrows`, with `Selection` methods), 27 tests in `tests/test_cellmarks.py` on matplotlib and blume, example `layers/plot_5_data_bars_icons.py`; a scratch `tests/_tmp_t.py` of the worker went to `tmp/`. Checks by the coordinator: pytest 582 passed; ty passes; prek passes; strict Sphinx build 28 of 28; the example page viewed.

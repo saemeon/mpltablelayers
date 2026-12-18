@@ -102,6 +102,9 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 .. autofunction:: add_patch
 .. autofunction:: rule
 .. autofunction:: heat
+.. autofunction:: data_bars
+.. autofunction:: add_icons
+.. autofunction:: delta_arrows
 .. autofunction:: add_note
 .. autofunction:: annotate
 .. autofunction:: selection_transform

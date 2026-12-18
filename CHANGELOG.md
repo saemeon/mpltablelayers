@@ -12,6 +12,11 @@ Before 1.0, a minor release can break the API.
 
 - `Table.align_below`, `Table.align_beside` and `Table.plot_column`, so every
   public function on a selection or a table is also a method of the same name.
+- `mtl.data_bars` (and `Selection.data_bars`) draws a bar inside each cell, its
+  length by the cell's value, on one scale for the whole selection; negative
+  values draw left of a zero line, and cells without a number get no bar.
+- `mtl.add_icons` (and `Selection.add_icons`) draws an icon in each cell, chosen
+  by thresholds; `mtl.delta_arrows` draws ▲ or ▼ by the sign of the value.
 
 ## [0.1.1] - 2026-12-18
 

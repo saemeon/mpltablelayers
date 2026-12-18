@@ -13,6 +13,7 @@ from .cellaxes import (
     cell_sparkline,
     plot_column,
 )
+from .cellmarks import add_icons, data_bars, delta_arrows
 from .grid import Selection
 from .headers import (
     HeaderLayout,
@@ -80,6 +81,7 @@ __all__ = [
     "TextLayer",
     "Track",
     "add_axes",
+    "add_icons",
     "add_note",
     "add_patch",
     "align_below",
@@ -90,6 +92,8 @@ __all__ = [
     "cell_dot",
     "cell_range",
     "cell_sparkline",
+    "data_bars",
+    "delta_arrows",
     "boxed",
     "breaks_empty_labels",
     "breaks_frequency",

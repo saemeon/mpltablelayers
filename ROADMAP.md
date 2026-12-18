@@ -2,7 +2,6 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Data bars and icons](#data-bars-and-icons)
 - [ ] [Footnote marks](#footnote-marks)
 - [ ] [Brackets and badges](#brackets-and-badges)
 - [ ] [Table-to-chart links](#table-to-chart-links)
@@ -21,9 +20,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ### Release 0.2
 Goal (owner, 2026-12-18): new features before the house-package port, which another session does. Each feature is a configuration of the base layers, in its own module, with a gallery example. The coordinator decides new public names (matplotlib/pandas vocabulary) and logs them; the owner reviews them in the gallery before 0.2.
-
-#### Data bars and icons
-done when: a bar inside each cell of a selection, length by value (shared scale, negative values, NaN skipped); icon sets by thresholds and ▲/▼ delta arrows by sign; tests by drawn bounds; gallery example(s)
 
 #### Footnote marks
 done when: a mark (number or symbol) after a cell's text, and the notes listed below the table in mark order; marks stay attached when the table moves or resizes; tests; gallery example
