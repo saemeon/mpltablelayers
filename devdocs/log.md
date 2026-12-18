@@ -115,3 +115,9 @@ Coordinator, on the alignment worker's proposal (owner may rename before 0.1): f
 
 ## [2026-12-18] done | Layers on blume and plottable, charts in cells, alignment, packaging basics
 Merged four worker branches on main: `table(..., backend="blume")` and `Table.wrap` for plottable (every layer but `span`); `cellaxes.py` (`add_axes`, `plot_column`, `cell_bar`, `cell_sparkline`, `cell_dot`, `cell_range`); `align.py` (`align_below`, `align_beside`); `py.typed`, `CHANGELOG.md`, `tests/test_public_api.py`, README, `__version__`, the tagline as package description. The two layers gallery sections are one. Checks by the coordinator: `uv run pytest -q` 562 passed; strict Sphinx build exit 0, 29 of 29 examples, no warnings; prek on the changed files passes; sparklines, alignment and plottable pages viewed.
+
+## [2026-12-18] done | Styler, placement, header and row label modules
+Closed after review by the coordinator (tests and strict build at each merge, see the entries above); the owner looks at their gallery sections at the end of Gallery polish.
+
+## [2026-12-18] decision | Scope and autonomy for 0.1
+Owner: the coordinator merges and commits checked worker results without asking; it stops for undecided public API and for anything outward (push, release, PyPI). Hard cut: all old helpers go (`make_table`, `add_hierarchical_header`, `apply_table_*`, `add_table_*`, `add_plottable_*`, `SpanCell`, `CellEllipse`); no downstream user imports them. Into 0.1: the small fixes, `t.rows[key]`, `table(..., formats=)` and `t.artists` (names as proposed). Gallery polish with a free hand; the owner looks at the end. `publish.yml` moves to trusted publishing; the pre-commit ruff pin follows the lock.
