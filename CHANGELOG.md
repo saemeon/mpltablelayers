@@ -10,6 +10,18 @@ Before 1.0, a minor release can break the API.
 
 ### Added
 
+- `t.loc`, `t.rows` and `t.labels` take what the row position of pandas'
+  `.loc` takes: a boolean mask, a function of `t.data` and a `pd.col`
+  expression (pandas 3), e.g. `t.loc[pd.col("Q4") > 10, "Q4"]`. In the column
+  position, `t.loc` and `t.header` take a function of `t.data`, e.g.
+  `t.loc[:, lambda d: d.columns.str.startswith("Q")]`. `t.iloc` calls a
+  function with `t.data`, as pandas does.
+- `Selection.where(cond)` keeps the selected cells that meet a condition, as
+  pandas' `where`: a `pd.col` expression or boolean Series keeps whole rows, a
+  boolean DataFrame keeps single cells, a function returns either. Unlike
+  pandas, a `pd.col` of a top level of MultiIndex columns raises an error
+  instead of selecting nothing.
+- Gallery example "Selections by condition".
 - `map_cells(..., na_action=)`, as pandas' `DataFrame.map`: `"ignore"` (the
   default) skips the cells without a value, `None` makes a layer on them too.
 - A test runs each gallery example cell by cell, as sphinx-gallery does, and
@@ -72,6 +84,24 @@ Before 1.0, a minor release can break the API.
 
 ### Changed
 
+- `shade`, `outline` and `rule` take `per=`: `"block"` (the default) draws one
+  shape per rectangular block of adjacent selected cells, `"cell"` one per
+  cell, `"box"` one over the box of the selection, gaps included (the old
+  behaviour). `outline(per="region")` draws one outline along the outer border
+  of the cells, with steps. A rectangular selection is one block, so it looks
+  as before; a selection with gaps, e.g. `t.loc[["a", "c"]]`, now gets a shape
+  per block instead of one box over the rows between. With several shapes, the
+  result is a `LayerGroup`. Title and empty rows do not split a block. `span`
+  raises on a selection of several blocks.
+- The docs lead with selections (`loc`, `pd.col`, `where`, layers, `set`). The
+  pandas Styler moved to a short page, "Import a pandas Styler" (what a table
+  reads and leaves out), and its gallery section to the end; the coloured
+  header groups example formats with `formats=` and `set`, not a Styler.
+- The gallery example on selections with gaps uses `shade(per="cell")`.
+- The highlight family (`highlight_max`, `highlight_min`, `highlight_between`,
+  `highlight_null`) is `Selection.where` with a condition and one patch per
+  cell; the cells it shades are unchanged.
+
 - A row-label cell pads its text by 0.5 em on each side, in the text placement
   and in the fitted width of a label column; `Selection.set(pad=...)` still
   overrides it.
@@ -124,6 +154,11 @@ Before 1.0, a minor release can break the API.
   `breaks=[]` turns them off.
 
 ### Fixed
+
+- A function key in `t.loc`, `t.iloc`, `t.rows`, `t.header` or `t.labels` was
+  called with a frame of cell positions, not the data, so it selected the wrong
+  cells or none, silently. A `pd.col` expression in the column position, and one on a
+  top level of MultiIndex columns, now raises an error.
 
 - With a pad in em (`set(pad=...)`), the auto font size no longer shrinks a
   table to 1 pt: the required width of such a cell was in pixels, not in table

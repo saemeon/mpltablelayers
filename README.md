@@ -10,8 +10,8 @@ Tables for matplotlib, built from layers.
 
 mpltablelayers draws a pandas DataFrame as a matplotlib table. It reads
 multi-level headers and indented row labels from the DataFrame's index. You select
-cells by label or position, as in pandas, and put layers on them: shades, outlines,
-data bars, footnotes, brackets, notes, even small charts. Each layer is a plain
+cells by label, position or condition, as in pandas, and put layers on them: shades,
+outlines, data bars, footnotes, brackets, notes, even small charts. Each layer is a plain
 matplotlib artist that follows its cells when the figure changes size.
 
 ![A table with two header levels, title rows, data bars, an outline, a footnote and a bracket](https://raw.githubusercontent.com/saemeon/mpltablelayers/main/docs/assets/showcase.png)
@@ -22,12 +22,6 @@ matplotlib artist that follows its cells when the figure changes size.
 
 ```bash
 pip install mpltablelayers
-```
-
-To draw a pandas Styler (`df.style`), install the `styler` extra; pandas needs jinja2 for `.style`:
-
-```bash
-pip install "mpltablelayers[styler]"
 ```
 
 ## Quick start
@@ -47,8 +41,14 @@ fig, ax = plt.subplots(figsize=(4, 2))
 ax.axis("off")
 t = mtl.table(sales, ax=ax)
 
-# Shade the data cells of one row.
+# Select by label, as DataFrame.loc, and shade the cells.
 t.loc["Cheese", :].shade(facecolor="#fde8d8")
+
+# Select by condition: a pd.col expression (pandas 3) or a function of t.data.
+t.loc[pd.col("Q3") > 100, "Q3"].outline(edgecolor="C3", pad=-2)
+
+# Keep the selected cells that meet a condition.
+t.loc[:, :].where(lambda d: d < 70).set(color="C3")
 
 plt.show()
 ```
@@ -93,12 +93,14 @@ plt.show()
 
 ## What it provides
 
-- **A table from a DataFrame or a pandas Styler:** `mtl.table(df, ax=ax)`. Header
-  styles (`booktabs`, `boxed`, `grouped`) and row styles (`indented_rows`,
+- **Selections, as in pandas:** `t.loc` (labels, masks, functions, `pd.col`
+  expressions), `t.iloc` (positions), `t.cells` (drawn cells), `t.rows`,
+  `t.header` and `t.labels`. `sel.where(cond)` keeps the cells that meet a
+  condition; `sel.set(...)` sets the look of the cells, their texts and rows.
+- **A table from a DataFrame:** `mtl.table(df, ax=ax)`. Header styles
+  (`booktabs`, `boxed`, `grouped`) and row styles (`indented_rows`,
   `title_rows`) are presets; expanders such as `expand_periods` turn flat period
   or date columns into header levels.
-- **Selections:** `t.loc` (labels), `t.iloc` (positions), `t.cells` (drawn
-  cells) and `t.rows` (whole rows).
 - **Layers on a selection.** The names form families:
   - a plain verb draws on the box of the cells: `shade`, `outline`, `rule`,
     `span`, `annotate`, `heat`;
@@ -111,6 +113,10 @@ plt.show()
   `align_beside` line a table up with a chart.
 - **Back ends:** matplotlib's own table, [blume](https://github.com/swfiua/blume)
   and [plottable](https://github.com/znstrider/plottable).
+- **Import from a pandas Styler:** `mtl.table(df.style...)` draws the fills, font
+  weights, colours, alignment, formats and hidden rows of an existing Styler.
+  Install the `styler` extra (`pip install "mpltablelayers[styler]"`); pandas
+  needs jinja2 for `.style`.
 
 Every function also exists as a method: `mtl.shade(sel)` is `sel.shade()`.
 

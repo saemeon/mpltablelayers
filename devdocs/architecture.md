@@ -5,11 +5,15 @@
 - Every public name is importable from `mpltablelayers`; modules are internal.
 - A public function whose first parameter is a selection or a table also exists as a method of the same name: `mtl.shade(sel)` is `sel.shade()`, `mtl.align_below(t, ax)` is `t.align_below(ax)`. The method is a one-line delegate that imports the module inside it. `tests/test_public_api.py` checks this. Exceptions: `selection_transform` (the property `Selection.transform`), `map_cells` (its first parameter is the layer) and the short `Table.plot` for `plot_column`. (owner, 2026-12-18)
 
+The pandas Styler stays apart (owner, 2026-12-18): `styler.py` reads a Styler, `_styled.py` applies what it read through `Selection.set`. Selections (`where`), the layers and the highlight family do not import or know about the Styler.
+
+Layers that draw on the box of a selection (`shade`, `outline`, `rule`) take `per=`: `"block"` (default; one shape per rectangular block of adjacent cells, taken in reading order), `"cell"`, `"box"` (the bounding box, gaps included), and for `outline` also `"region"` (the stepped outer border). Title and empty rows do not split a block. Ask the owner before adding a value. (owner, 2026-12-18)
+
 Names form families by their first word, so they sort together in autocompletion and on the API page (owner, 2026-12-18):
 - `add_*` adds a new, separate object to the table: an axes, a note, a footnote, a bracket, a badge, a colour key, a connection (as `Figure.add_axes`).
 - A plain verb draws on the box of the selected cells: `shade`, `outline`, `rule`, `span`, `annotate`, `heat`.
 - A plural noun draws one mark in each cell by its value: `data_bars`, `icons`, `delta_arrows` (as `Axes.bar`, `Axes.errorbar`).
-- `highlight_*` shades each cell whose value meets a condition, with the names and `axis` of pandas' `Styler`: `highlight_max`, `highlight_min`, `highlight_between`, `highlight_null`.
+- `highlight_*` shades each cell whose value meets a condition, with the names and `axis` of pandas' `Styler`: `highlight_max`, `highlight_min`, `highlight_between`, `highlight_null`. Each is `Selection.where` with a condition, then one patch per cell.
 - Other families: `align_*`, `cell_*` (chart functions for `plot_column`), `expand_*` and `breaks_*` (header expanders). A new name joins a family where it fits.
 
 ## Selection engine and verbs (load-bearing, owner 2026-12-18)
@@ -28,7 +32,7 @@ For agents, the build also writes `llms.txt` (an index, llmstxt.org), `llms-full
 
 ## Gallery
 
-sphinx-gallery (`docs/conf.py` → `sphinx_gallery_conf`) runs every `plot_*.py` under `examples/` recursively and writes the pages to `docs/auto_examples/` (generated, gitignored). One subfolder is one section. Sections follow `subsection_order` in `docs/conf.py`, a tour from a first table to other back ends; a new folder must be added there. Examples within a section sort by file name (`FileNameSortKey`). The scraper `docs/_scraper.py` saves each figure with `bbox_inches="tight"`, so the cards show little empty space.
+sphinx-gallery (`docs/conf.py` → `sphinx_gallery_conf`) runs every `plot_*.py` under `examples/` recursively and writes the pages to `docs/auto_examples/` (generated, gitignored). One subfolder is one section. Sections follow `subsection_order` in `docs/conf.py`, a tour from a first table to other back ends, then the import from a pandas Styler (owner, 2026-12-18: the docs lead with selections; the Styler is an import route, not a main way in); a new folder must be added there. Examples within a section sort by file name (`FileNameSortKey`). The scraper `docs/_scraper.py` saves each figure with `bbox_inches="tight"`, so the cards show little empty space.
 
 ### Where files go
 

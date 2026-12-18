@@ -14,6 +14,8 @@ Every public name is importable from `mpltablelayers`.
    :members: loc, iloc, cells, header, labels, add_note, plot_column, plot, align_below, align_beside, wrap
 ```
 
+Selections take conditions as pandas' `.loc` does: a boolean mask, a function of `t.data`, or in the row position a `pd.col` expression (pandas 3), e.g. `t.loc[pd.col("Q4") > 10, "Q4"]` or `t.loc[:, lambda d: d.columns.str.startswith("Q")]`. A key a selection cannot use raises an error.
+
 ## Placement
 
 ```{eval-rst}
@@ -27,6 +29,12 @@ Every public name is importable from `mpltablelayers`.
 
 ```{eval-rst}
 .. automethod:: Selection.set
+```
+
+`Selection.where` keeps the selected cells that meet a condition, as pandas' `where`. The result may have gaps; layers then draw one shape per cell.
+
+```{eval-rst}
+.. automethod:: Selection.where
 ```
 
 `t.rows[key]` selects whole drawn rows, row-label columns included, by keys as `.loc` takes for the rows.
@@ -81,14 +89,6 @@ The presets `plain_header`, `booktabs`, `boxed` and `grouped` are `HeaderStyle` 
 ```
 
 The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` values.
-
-## pandas Styler
-
-```{eval-rst}
-.. autofunction:: read_styler
-.. autoclass:: StyledTable
-.. autoclass:: CellStyle
-```
 
 ## Alignment
 
@@ -153,4 +153,14 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 .. autofunction:: add_column_axes
 .. autofunction:: add_color_key
 .. autofunction:: add_connection
+```
+
+## pandas Styler
+
+An import route for existing pandas styles; see [Import a pandas Styler](styler.md) for what it reads and leaves out.
+
+```{eval-rst}
+.. autofunction:: read_styler
+.. autoclass:: StyledTable
+.. autoclass:: CellStyle
 ```

@@ -43,12 +43,12 @@ sphinx_gallery_conf = {
         "../examples/selections",
         "../examples/headers",
         "../examples/rows",
-        "../examples/styler",
         "../examples/layers",
         "../examples/charts_in_cells",
         "../examples/alignment",
         "../examples/chart_links",
         "../examples/integrations",
+        "../examples/styler",
     ],
     "within_subsection_order": "FileNameSortKey",
     # figures saved with a tight box, so the cards show little empty space
@@ -75,12 +75,16 @@ llms_txt_description = "Tables for matplotlib, built from layers"
 llms_txt_details = (
     "Install with `pip install mpltablelayers` and import it as "
     "`import mpltablelayers as mtl`. `mtl.table(df, ax=ax)` draws a pandas "
-    "DataFrame (or a Styler) and returns a `Table`. `t.loc`, `t.iloc`, `t.cells` "
-    "and `t.rows` select cells as a `Selection`; every element on the table is a "
-    "plain matplotlib artist on `Selection.transform`. Every public function "
-    "whose first argument is a selection or a table is also a method of the "
-    "same name: `mtl.shade(sel)` is `sel.shade()`. The API page lists every "
-    "public name; the gallery shows each feature as runnable code."
+    "DataFrame and returns a `Table`. `t.loc`, `t.iloc`, `t.cells`, `t.rows`, "
+    "`t.header` and `t.labels` select cells as a `Selection`, with pandas keys: "
+    "labels, positions, masks, functions of `t.data` and `pd.col` expressions. "
+    "`sel.where(cond)` keeps the cells that meet a condition, and `sel.set(...)` "
+    "sets their look. Every element on the table is a plain matplotlib artist on "
+    "`Selection.transform`; `shade`, `outline` and `rule` take `per=` (block, "
+    "cell, box). Every public function whose first argument is a selection or a "
+    "table is also a method of the same name: `mtl.shade(sel)` is `sel.shade()`. "
+    "`mtl.table(styler)` imports an existing pandas Styler. The API page lists "
+    "every public name; the gallery shows each feature as runnable code."
 )
 
 

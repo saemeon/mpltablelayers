@@ -132,7 +132,7 @@ def add_bracket(
     Parameters
     ----------
     selection : Selection
-        Cells to bracket.
+        Cells to bracket; with gaps, the bracket spans the gaps too.
     side : {"right", "left", "above", "below"}
         Side of the box.
     text : str or None
@@ -220,7 +220,8 @@ def add_badge(
     Parameters
     ----------
     selection : Selection
-        Cells to mark; the badge sits at the middle of one side of their box.
+        Cells to mark; the badge sits at the middle of one side of their box,
+        which covers any gaps.
     text : str
         Text of the badge.
     side : {"right", "left", "above", "below"}

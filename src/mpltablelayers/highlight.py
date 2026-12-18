@@ -1,6 +1,7 @@
 """Highlights: shade each cell whose value meets a condition, as pandas' ``Styler``.
 
-Each highlight is one `PatchLayer` per cell, on the cell's ``Selection.transform``.
+Each highlight is ``Selection.where`` with a condition, then one `PatchLayer` per
+cell, on the cell's ``Selection.transform``.
 """
 
 from __future__ import annotations
@@ -28,20 +29,19 @@ _INCLUSIVE = ("both", "neither", "left", "right")
 Cell = tuple[int, int]
 
 
-def _body_cells(selection: Selection) -> list[tuple[Cell, Any]]:
-    """Return the body cells of the selection with their values, in selection order."""
+def _has_body(selection: Selection) -> bool:
     spec = selection.spec
-    cells = []
-    for position, value in zip(selection.positions, selection.values, strict=True):
+    for position in selection.positions:
         row_track, col_track = spec.region(*position)
         if row_track.region is Region.BODY and col_track.region is Region.BODY:
-            cells.append((position, value))
-    return cells
+            return True
+    return False
 
 
-def _number(value: Any) -> float:
-    number = pd.to_numeric(pd.Series([value], dtype=object), errors="coerce").iloc[0]
-    return float(number)
+def _numeric(frame: pd.DataFrame) -> pd.DataFrame:
+    """Return the values as floats; a value that is no number becomes NaN."""
+    numbers = frame.apply(pd.to_numeric, errors="coerce").astype(float)
+    return numbers
 
 
 def _axis(axis: Any) -> int | None:
@@ -50,27 +50,18 @@ def _axis(axis: Any) -> int | None:
     return _AXES[axis]
 
 
-def _groups(
-    selection: Selection, axis: int | None
-) -> dict[int, list[tuple[Cell, float]]]:
-    """Group the numeric body cells: by column (axis 0), by row (1) or all (None)."""
-    groups: dict[int, list[tuple[Cell, float]]] = {}
-    for position, value in _body_cells(selection):
-        key = 0 if axis is None else position[1 - axis]
-        groups.setdefault(key, []).append((position, _number(value)))
-    return groups
-
-
 def _shade(
     selection: Selection,
-    cells: Sequence[Cell],
+    cond: Callable[[pd.DataFrame], Any],
     facecolor: Any,
     pad: Pad,
     props: dict[str, Any],
 ) -> LayerGroup:
+    """Shade each cell of ``selection.where(cond)``, one `PatchLayer` per cell."""
     if "edgecolor" not in props:
         props = {"edgecolor": "none", "linewidth": 0, **props}
-    order = set(cells)
+    # header and label cells have no value: nothing to highlight
+    positions = selection.where(cond).positions if _has_body(selection) else ()
     layers = [
         PatchLayer(
             replace(selection, positions=(position,)),
@@ -78,8 +69,7 @@ def _shade(
             facecolor=facecolor,
             **props,
         )
-        for position in selection.positions
-        if position in order
+        for position in positions
     ]
     group = LayerGroup(selection, layers)
     return group
@@ -88,19 +78,21 @@ def _shade(
 def _extreme(
     selection: Selection,
     axis: Any,
-    pick: Callable[[list[float]], float],
+    pick: str,
     facecolor: Any,
     pad: Pad,
     props: dict[str, Any],
 ) -> LayerGroup:
-    cells = []
-    for members in _groups(selection, _axis(axis)).values():
-        finite = [v for _, v in members if not math.isnan(v)]
-        if not finite:
-            continue
-        target = pick(finite)
-        cells += [position for position, v in members if v == target]
-    group = _shade(selection, cells, facecolor, pad, props)
+    direction = _axis(axis)
+
+    def cond(frame: pd.DataFrame) -> pd.DataFrame:
+        numbers = _numeric(frame)
+        if direction is None:
+            return numbers == getattr(numbers, pick)(axis=None)
+        target = getattr(numbers, pick)(axis=direction)
+        return numbers.eq(target, axis=1 - direction)
+
+    group = _shade(selection, cond, facecolor, pad, props)
     return group
 
 
@@ -139,7 +131,7 @@ def highlight_max(
     LayerGroup
         One `PatchLayer` per highlighted cell.
     """
-    group = _extreme(selection, axis, max, facecolor, pad, props)
+    group = _extreme(selection, axis, "max", facecolor, pad, props)
     return group
 
 
@@ -178,7 +170,7 @@ def highlight_min(
     LayerGroup
         One `PatchLayer` per highlighted cell.
     """
-    group = _extreme(selection, axis, min, facecolor, pad, props)
+    group = _extreme(selection, axis, "min", facecolor, pad, props)
     return group
 
 
@@ -242,27 +234,25 @@ def highlight_between(
     if inclusive not in _INCLUSIVE:
         raise ValueError(f"inclusive {inclusive!r}: use one of {_INCLUSIVE}")
     direction = _axis(axis)
-    groups = _groups(selection, direction)
-    keys = sorted(groups)
-    lows = _ends(left, len(keys), direction, "left")
-    highs = _ends(right, len(keys), direction, "right")
     closed_low = inclusive in ("both", "left")
     closed_high = inclusive in ("both", "right")
 
-    def inside(value: float, low: float, high: float) -> bool:
-        if math.isnan(value):
-            return False
-        above = math.isnan(low) or (value >= low if closed_low else value > low)
-        below = math.isnan(high) or (value <= high if closed_high else value < high)
-        return above and below
+    def cond(frame: pd.DataFrame) -> np.ndarray:
+        values = _numeric(frame).to_numpy()
+        n_groups = 1 if direction is None else values.shape[1 - direction]
+        lows = np.array(_ends(left, n_groups, direction, "left"))
+        highs = np.array(_ends(right, n_groups, direction, "right"))
+        if direction == 1:
+            lows, highs = lows[:, None], highs[:, None]
+        with np.errstate(invalid="ignore"):
+            above = np.isnan(lows) | (values >= lows if closed_low else values > lows)
+            below = np.isnan(highs) | (
+                values <= highs if closed_high else values < highs
+            )
+        inside = ~np.isnan(values) & above & below
+        return inside
 
-    cells = [
-        position
-        for key, low, high in zip(keys, lows, highs, strict=True)
-        for position, value in groups[key]
-        if inside(value, low, high)
-    ]
-    group = _shade(selection, cells, facecolor, pad, props)
+    group = _shade(selection, cond, facecolor, pad, props)
     return group
 
 
@@ -296,6 +286,5 @@ def highlight_null(
     LayerGroup
         One `PatchLayer` per highlighted cell.
     """
-    cells = [p for p, v in _body_cells(selection) if np.ndim(v) == 0 and pd.isna(v)]
-    group = _shade(selection, cells, facecolor, pad, props)
+    group = _shade(selection, lambda frame: frame.isna(), facecolor, pad, props)
     return group

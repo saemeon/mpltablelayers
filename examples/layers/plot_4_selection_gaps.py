@@ -1,11 +1,12 @@
 """
-One layer per cell when a selection has gaps
-============================================
+One shape per cell across title rows
+====================================
 
 A selection's ``transform`` is the box around all its cells. A column picked with
-``iloc`` skips the title rows, but one ``shade`` over it also covers them (left).
-``map_cells`` makes one layer per drawn cell, so the title rows stay clear
-(right).
+``iloc`` skips the title rows, but title and empty rows do not split a block of
+cells, so one ``shade`` over it also covers them (left). ``per="cell"`` draws one
+shape per drawn cell, so the title rows stay clear (right); ``map_cells`` does the
+same for any layer.
 """
 
 # %%
@@ -32,7 +33,7 @@ loans = pd.DataFrame(
 fig, (left, right) = plt.subplots(1, 2, figsize=(7, 4.8))
 for ax, title in (
     (left, "column.shade()"),
-    (right, "mtl.map_cells(mtl.shade, column)"),
+    (right, 'column.shade(per="cell")'),
 ):
     ax.axis("off")
     ax.set_title(title, fontsize=10, family="monospace")
@@ -41,6 +42,6 @@ for ax, title in (
     if ax is left:
         column.shade(facecolor="#e3eef8")
     else:
-        mtl.map_cells(mtl.shade, column, facecolor="#e3eef8")
+        column.shade(facecolor="#e3eef8", per="cell")
 
 _ = plt.tight_layout()

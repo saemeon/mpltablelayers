@@ -11,12 +11,13 @@ mpltablelayers is heading for its first release, 0.1. This page lists each featu
 
 | Feature | Functions | Example |
 |---|---|---|
-| A table object from a DataFrame or a pandas Styler | `table`, `Table` | [A table from a DataFrame](auto_examples/tables/plot_0_first_table.rst) |
+| A table object from a DataFrame | `table`, `Table` | [A table from a DataFrame](auto_examples/tables/plot_0_first_table.rst) |
 | Cells selected by pandas keys (labels, tuples, slices, masks) and by drawn position, also with inserted rows and columns | `.loc`, `.iloc`, `.cells`, `Selection`, `empty_cols` | [Three selectors](auto_examples/selections/plot_0_three_selectors.rst) |
+| Cells selected by condition, as pandas: functions of the data, `pd.col` expressions, `where`; layers draw one shape per block, cell, box or region | `.loc`, `.rows`, `.header`, `Selection.where`, `per=` | [Selections by condition](auto_examples/selections/plot_4_conditions.rst) |
 | Each selection as a matplotlib transform: any artist, `annotate` or `ConnectionPatch` on cells | `Selection.transform` | [Cells as coordinates](auto_examples/selections/plot_2_cells_as_coordinates.rst) |
 | Header styles: presets and your own | `HeaderStyle`, `plain_header`, `booktabs`, `boxed`, `grouped` | [Header presets](auto_examples/headers/plot_0_header_presets.rst) |
 | Row styles: indent in em, title rows, one column per level | `RowStyle`, `indented_rows`, `title_rows`, `label_columns` | [Row presets](auto_examples/rows/plot_0_row_presets.rst) |
-| A pandas Styler drawn: fills, bold, italic, colours, alignment, formats, hidden rows | `table(styler)`, `read_styler` | [Draw a Styler](auto_examples/styler/plot_0_draw_styler.rst) |
+| Import from a pandas Styler: fills, bold, italic, colours, alignment, formats, hidden rows ([what it reads](styler.md)) | `table(styler)`, `read_styler` | [Draw a Styler](auto_examples/styler/plot_0_draw_styler.rst) |
 | Charts in cells: an axes over a cell or a span; sparklines, bars with a shared scale | `add_axes`, `plot_column`, `cell_bar`, `cell_sparkline`, `cell_dot`, `cell_range` | [Sparklines](auto_examples/charts_in_cells/plot_0_sparklines.rst) |
 | Layers on a selection: shade, span, outlines (box, round, ellipse, circle), rules, heat colouring, notes, annotations | `shade`, `span`, `outline`, `rule`, `heat`, `add_note`, `annotate` | [Layers on a table](auto_examples/layers/plot_0_configurations.rst), [Heat](auto_examples/layers/plot_1_heat.rst), [Life calendar](auto_examples/layers/plot_life_calendar.rst) |
 | Base layers and own layers, one per cell with `map_cells` | `PatchLayer`, `PathLayer`, `TextLayer`, `AxesLayer`, `LinkLayer`, `map_cells`, `selection_transform` | [Base layers](auto_examples/layers/plot_2_base_layers.rst), [Own layer](auto_examples/layers/plot_3_own_layer.rst) |

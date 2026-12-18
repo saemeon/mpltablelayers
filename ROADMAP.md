@@ -2,7 +2,6 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Selections by condition](#selections-by-condition)
 ## Todo
 - [ ] [Selection coverage](#selection-coverage)
 ## Review
@@ -25,17 +24,8 @@ Scope (owner, 2026-12-18): 0.2 also holds the layout control from a house-style 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.
 
-#### Selections by condition
-done when: `t.loc`, `t.rows` and `t.header` accept what pandas' `.loc` accepts (boolean masks, functions, `pd.col` expressions) and raise an error for keys they cannot use; `Selection.where(cond)` narrows a selection as pandas' `where` does; every layer draws one shape per cell on a selection with gaps; gallery example
-- [ ] Phase 1 (for 0.2): `t.loc`/`t.rows` evaluate functions and `pd.col` expressions in the row position, functions on the labels in the column position (and `t.header`), as pandas; today a function or expression gives an empty selection, silently.
-- [ ] Phase 2: `Selection.where(cond)`: an expression or boolean Series is a row condition on the selected cells; a boolean DataFrame is a per-cell mask; a function returns either. Raise where pandas fails silently (a MultiIndex top-level `pd.col` in `where`).
-- [ ] Phase 3: layers (`shade`, `outline`, `rule`, `heat`, ...) draw one shape per cell when a selection has gaps; the highlight family becomes shortcuts over `where`.
-- [ ] Phase 3 shape options: `per="cell" | "block" | "box"` (default "block": a rectangular selection keeps one shape), and for `outline` also "region" (one blocky outline along the selected cells).
-- [ ] Phase 4: the docs lead with selections; the Styler gets one short page as an import route for existing pandas styles. `styler.py` reads and `_styled.py` applies through `Selection.set`; nothing else knows the Styler.
-- [ ] Owner (2026-12-18): mirror pandas only; no Polars expression API. Findings in `devdocs/memory.md` ("pd.col").
-
 #### Selection coverage
-done when: the extensions below work in the engine only (no verb changes), with tests worked out by hand and a gallery example; starts after "Selections by condition" is merged
+done when: the extensions below work in the engine only (no verb changes), with tests worked out by hand and a gallery example; builds on "Selections by condition" (merged 2026-12-18)
 - [ ] Level expressions on the row side: in `t.loc`, `t.rows`, `t.labels` and `where`, a `pd.col` name refers to a data column or a row-index level name (as `DataFrame.query`); a name that is both raises. Evaluated on `index.to_frame()`; unnamed levels are `0`, `1`, ...
 - [ ] Level expressions on the header side: in `t.header` and the column position of `t.loc`, `pd.col` refers to the column level names, evaluated on `columns.to_frame()` (e.g. `t.header[:, pd.col("year") == "2026"]`). Functions keep pandas' meaning (they get `t.data`).
 - [ ] Set operations on selections: `|`, `&`, `-`, as on `pandas.Index`; the result may have gaps (`per=` decides the shapes).

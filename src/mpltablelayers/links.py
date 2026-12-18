@@ -381,7 +381,7 @@ def add_connection(
     Parameters
     ----------
     selection : Selection
-        Cells the line starts from.
+        Cells the line starts from; with gaps, their box covers the gaps too.
     to : (float, float)
         End point, in data coordinates of `axes`.
     axes : matplotlib.axes.Axes

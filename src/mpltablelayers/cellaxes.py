@@ -46,7 +46,8 @@ def add_axes(
     Parameters
     ----------
     selection : Selection
-        Cells to cover: one cell or a span of cells.
+        Cells to cover: one cell or a span of cells; with gaps, their box
+        covers the gaps too.
     pad : float or (float, float)
         Space added on each side of the cells, in points; a pair gives the
         horizontal and the vertical pad. Negative values shrink.

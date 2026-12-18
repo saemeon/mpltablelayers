@@ -24,8 +24,10 @@ from matplotlib.patches import (
     Ellipse,
     FancyBboxPatch,
     Patch,
+    PathPatch,
     Rectangle,
 )
+from matplotlib.path import Path
 from matplotlib.text import Text
 from matplotlib.transforms import (
     Bbox,
@@ -459,9 +461,36 @@ def _is_missing(value: Any) -> bool:
 # Configurations of the base layers
 
 
+_PER = ("block", "cell", "box")
+
+
+def _split(
+    selection: Selection, per: str, allowed: Sequence[str] = _PER
+) -> list[Selection] | None:
+    """Return the parts that get one shape each, or None for one shape."""
+    if per not in allowed:
+        msg = f"per {per!r}: use one of {', '.join(map(repr, allowed))}"
+        raise ValueError(msg)
+    if per in ("box", "region") or not selection.positions:
+        return None
+    if per == "cell":
+        groups = [(p,) for p in selection.positions]
+    else:
+        groups = selection._blocks()
+    if len(groups) == 1:
+        return None
+    parts = [replace(selection, positions=g) for g in groups]
+    return parts
+
+
 def shade(
-    selection: Selection, facecolor: Any = "0.9", *, pad: Pad = 0, **props: Any
-) -> PatchLayer:
+    selection: Selection,
+    facecolor: Any = "0.9",
+    *,
+    per: str = "block",
+    pad: Pad = 0,
+    **props: Any,
+) -> PatchLayer | LayerGroup:
     """Fill the box of a selection, above the cell fills and below the texts.
 
     Parameters
@@ -470,6 +499,14 @@ def shade(
         Cells to shade.
     facecolor : color
         Fill colour.
+    per : {"block", "cell", "box"}
+        Shapes to draw: one per rectangular block of adjacent selected cells, one
+        per cell, or one over the box of the selection, gaps included. Title and
+        empty rows and columns do not separate blocks. Blocks are taken in
+        reading order: each starts at the first selected cell left over (from the
+        top, then from the left), grows to the right along its row, then down
+        while each next row covers the same columns. A rectangular selection is
+        one block.
     pad : float or (float, float)
         Space added on each side of the cells, in points.
     **props
@@ -477,8 +514,14 @@ def shade(
 
     Returns
     -------
-    PatchLayer
+    PatchLayer or LayerGroup
+        The layer of the one shape, or a `LayerGroup` of one `PatchLayer` per
+        shape.
     """
+    parts = _split(selection, per)
+    if parts is not None:
+        layers = [shade(p, facecolor, per="box", pad=pad, **props) for p in parts]
+        return LayerGroup(selection, layers)
     props.setdefault("edgecolor", "none")
     props.setdefault("linewidth", 0)
     layer = PatchLayer(selection, pad=pad, facecolor=facecolor, **props)
@@ -498,7 +541,7 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
     Parameters
     ----------
     selection : Selection
-        Cells to span.
+        Cells to span, without gaps.
     text : str or None
         Text of the span. If None, the text of the top-left cell.
     **props
@@ -511,6 +554,13 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
     LayerGroup
         The rectangle layer and the text layer.
 
+    Raises
+    ------
+    ValueError
+        If the selection has gaps.
+    TypeError
+        On a plottable table.
+
     Notes
     -----
     A span covers the cell texts, it does not remove them. In vector output
@@ -518,6 +568,9 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
     copied. To withhold a value, leave it out of the data, e.g. with
     ``formats={col: lambda v: ""}`` in `table`.
     """
+    if len(selection._blocks()) > 1:
+        msg = "span needs a box of cells without gaps; select the cells to join"
+        raise ValueError(msg)
     table = _table(selection)
     corner = table.backend.cell(min(selection.rows), min(selection.cols))
     if not hasattr(corner, "visible_edges"):
@@ -555,10 +608,11 @@ def outline(
     selection: Selection,
     kind: str = "box",
     *,
+    per: str = "block",
     pad: Pad = 0,
     rounding: float = 4,
     **props: Any,
-) -> PatchLayer:
+) -> PatchLayer | LayerGroup:
     """Draw an outline around the box of a selection.
 
     Parameters
@@ -568,6 +622,12 @@ def outline(
     kind : {"box", "round", "ellipse", "circle"}
         Shape: a rectangle, a rectangle with rounded corners, the ellipse in the
         box, or the circle around the box (diameter: its longer side).
+    per : {"block", "cell", "box", "region"}
+        Shapes to draw: one per rectangular block of adjacent selected cells, one
+        per cell, or one over the box of the selection, gaps included, as in
+        `shade`. ``"region"`` draws one outline along the outer border of the
+        selected cells, with steps where the border steps, and one around each
+        hole; only with ``kind="box"``.
     pad : float or (float, float)
         Space added on each side of the cells, in points.
     rounding : float
@@ -578,13 +638,26 @@ def outline(
 
     Returns
     -------
-    PatchLayer
+    PatchLayer or LayerGroup
+        The layer of the one shape, or a `LayerGroup` of one `PatchLayer` per
+        shape.
     """
     if kind not in _SHAPES:
         msg = f"kind {kind!r}: use one of {', '.join(map(repr, _SHAPES))}"
         raise ValueError(msg)
+    if per == "region" and kind != "box":
+        raise ValueError(f'per="region" draws a box outline, not kind {kind!r}')
+    parts = _split(selection, per, (*_PER, "region"))
+    if parts is not None:
+        layers = [
+            outline(p, kind, per="box", pad=pad, rounding=rounding, **props)
+            for p in parts
+        ]
+        return LayerGroup(selection, layers)
     if "facecolor" not in props and "color" not in props:
         props.setdefault("fill", False)
+    if per == "region" and len(selection._blocks()) > 1:
+        return _region_outline(selection, pad, props)
     if kind == "round":
         return _round_box(selection, pad, rounding, props)
     patch = Rectangle((0, 0), 1, 1) if kind == "box" else Ellipse((0.5, 0.5), 1, 1)
@@ -614,6 +687,125 @@ def _round_box(
     return layer
 
 
+# an edge of the region border: start and end on the grid of cells (x right,
+# y up), "x" or "y" for a vertical or horizontal edge, and the cell and its side
+# that give the edge's place on screen
+_Edge = tuple[tuple[int, int], tuple[int, int], str, tuple[int, int], str]
+
+
+def _region_loops(selection: Selection) -> list[list[tuple[_Edge, _Edge]]]:
+    """Return the border of the selected cells as loops of corners.
+
+    Each loop runs counter-clockwise with the cells on its left; a hole runs the
+    other way. A corner is the pair of edges that meet there: the vertical edge
+    gives its x, the horizontal edge its y. Where two cells touch only at a
+    corner, the border turns to stay with the same cell, so they get two loops.
+    """
+    rows, cols = selection._grid()
+    chosen = set(selection.positions)
+
+    def inside(i: int, j: int) -> bool:
+        return (
+            0 <= i < len(rows) and 0 <= j < len(cols) and (rows[i], cols[j]) in chosen
+        )
+
+    edges: list[_Edge] = []
+    for i in range(len(rows)):
+        for j in range(len(cols)):
+            if not inside(i, j):
+                continue
+            cell = (rows[i], cols[j])
+            if not inside(i + 1, j):
+                edges.append(((j, -i - 1), (j + 1, -i - 1), "y", cell, "bottom"))
+            if not inside(i, j + 1):
+                edges.append(((j + 1, -i - 1), (j + 1, -i), "x", cell, "right"))
+            if not inside(i - 1, j):
+                edges.append(((j + 1, -i), (j, -i), "y", cell, "top"))
+            if not inside(i, j - 1):
+                edges.append(((j, -i), (j, -i - 1), "x", cell, "left"))
+    starting: dict[tuple[int, int], list[_Edge]] = {}
+    for edge in edges:
+        starting.setdefault(edge[0], []).append(edge)
+
+    def turn(edge: _Edge, nxt: _Edge) -> int:
+        # 0 left, 1 straight on, 2 right: keep the cells on the left
+        (ax, ay), (bx, by) = edge[0], edge[1]
+        (cx, cy), (dx, dy) = nxt[0], nxt[1]
+        cross = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx)
+        return 0 if cross > 0 else 1 if cross == 0 else 2
+
+    used: set[_Edge] = set()
+    loops = []
+    for first in edges:
+        if first in used:
+            continue
+        loop = [first]
+        used.add(first)
+        while True:
+            edge = loop[-1]
+            nxt = min(starting[edge[1]], key=lambda e: turn(edge, e))
+            if nxt is first:
+                break
+            loop.append(nxt)
+            used.add(nxt)
+        n = len(loop)
+        corners = [
+            (loop[k], loop[(k + 1) % n])
+            for k in range(n)
+            if loop[k][2] != loop[(k + 1) % n][2]
+        ]
+        loops.append(corners)
+    return loops
+
+
+def _region_outline(selection: Selection, pad: Pad, props: dict) -> PatchLayer:
+    # The border has steps, so the patch lives in display coordinates and the
+    # layout hook refits it each time the table is placed.
+    table = _table(selection)
+    figure = _figure(selection)
+    loops = _region_loops(selection)
+    pad_x, pad_y = np.broadcast_to(np.asarray(pad, dtype=float), (2,))
+    patch = PathPatch(Path(np.zeros((1, 2))))
+
+    def refit() -> None:
+        to_display = table.backend.get_transform()
+        boxes: dict[tuple[int, int], Bbox] = {}
+
+        def box(cell: tuple[int, int]) -> Bbox:
+            if cell not in boxes:
+                boxes[cell] = to_display.transform_bbox(table.backend.bounds(*cell))
+            return boxes[cell]
+
+        scale = figure.dpi / 72
+        vertices: list[tuple[float, float]] = []
+        codes: list[Any] = []
+        for corners in loops:
+            for k, pair in enumerate(corners):
+                vertical, horizontal = pair if pair[0][2] == "x" else pair[::-1]
+                bx, by = box(vertical[3]), box(horizontal[3])
+                x = (
+                    bx.x0 - pad_x * scale
+                    if vertical[4] == "left"
+                    else bx.x1 + pad_x * scale
+                )
+                y = (
+                    by.y0 - pad_y * scale
+                    if horizontal[4] == "bottom"
+                    else by.y1 + pad_y * scale
+                )
+                vertices.append((x, y))
+                codes.append(Path.MOVETO if k == 0 else Path.LINETO)
+            vertices.append(vertices[-len(corners)])
+            codes.append(Path.CLOSEPOLY)
+        patch.set_path(Path(vertices, codes))
+
+    refit()
+    table.backend.on_layout(refit)
+    layer = PatchLayer(selection, patch, **props)
+    patch.set_transform(IdentityTransform())
+    return layer
+
+
 _EDGES = {
     "below": ([(0, 0), (1, 0)], 0),
     "above": ([(0, 1), (1, 1)], 0),
@@ -623,8 +815,13 @@ _EDGES = {
 
 
 def rule(
-    selection: Selection, where: str = "below", *, trim: float = 0, **props: Any
-) -> PathLayer:
+    selection: Selection,
+    where: str = "below",
+    *,
+    per: str = "block",
+    trim: float = 0,
+    **props: Any,
+) -> PathLayer | LayerGroup:
     """Draw a line along one edge of the box of a selection.
 
     Parameters
@@ -633,6 +830,10 @@ def rule(
         Cells to rule.
     where : {"below", "above", "left", "right"}
         Edge of the box.
+    per : {"block", "cell", "box"}
+        Lines to draw: one per rectangular block of adjacent selected cells, one
+        per cell, or one along the box of the selection, gaps included, as in
+        `shade`.
     trim : float
         Length cut from each end of the line, in points (booktabs' ``cmidrule``).
     **props
@@ -640,11 +841,16 @@ def rule(
 
     Returns
     -------
-    PathLayer
+    PathLayer or LayerGroup
+        The layer of the one line, or a `LayerGroup` of one `PathLayer` per line.
     """
     if where not in _EDGES:
         msg = f"where {where!r}: use one of {', '.join(map(repr, _EDGES))}"
         raise ValueError(msg)
+    parts = _split(selection, per)
+    if parts is not None:
+        layers = [rule(p, where, per="box", trim=trim, **props) for p in parts]
+        return LayerGroup(selection, layers)
     xy, axis = _EDGES[where]
     pad = (-trim, 0) if axis == 0 else (0, -trim)
     props.setdefault("color", "black")
@@ -803,7 +1009,7 @@ def annotate(
     Parameters
     ----------
     selection : Selection
-        Cells to point at.
+        Cells to point at; with gaps, their box covers the gaps too.
     text : str
         Text of the annotation.
     xy : (float, float)

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import matplotlib
 import matplotlib.pyplot as plt
+import pandas as pd
 import pytest
 
 matplotlib.use("Agg")
@@ -54,6 +55,8 @@ def problems(script: Path) -> list[str]:
 
 @pytest.mark.parametrize("script", EXAMPLES, ids=lambda p: p.name)
 def test_each_figure_is_complete_when_saved(script):
+    if "pd.col(" in script.read_text() and not hasattr(pd, "col"):
+        pytest.skip(f"{script.name} uses pd.col, which needs pandas 3")
     assert problems(script) == []
 
 

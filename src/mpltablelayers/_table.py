@@ -28,12 +28,17 @@ DEFAULT_BREAKS: tuple[BreakRule, ...] = (_rules.frequency, _rules.empty_labels)
 
 
 class _Indexer:
-    def __init__(self, table: Table, select) -> None:
+    def __init__(self, table: Table, select, *, with_data: bool = False) -> None:
         self._table = table
         self._select = select
+        # loc, iloc, rows, header and labels evaluate functions on the data
+        self._with_data = with_data
 
     def __getitem__(self, key: Any) -> grid.Selection:
-        selection = self._select(self._table.spec, key)
+        if self._with_data:
+            selection = self._select(self._table.spec, key, data=self._table.data)
+        else:
+            selection = self._select(self._table.spec, key)
         return replace(selection, table=self._table)
 
 
@@ -111,13 +116,23 @@ class Table:
 
     @property
     def loc(self) -> _Indexer:
-        """Select body cells by data labels, as ``DataFrame.loc``."""
-        return _Indexer(self, grid.loc)
+        """Select body cells by data labels, as ``DataFrame.loc``.
+
+        Keys as ``DataFrame.loc`` takes, for the rows or as ``(rows, columns)``:
+        labels, tuples or partial keys of a MultiIndex, slices, lists, boolean
+        masks and functions of `data`; in the row position also ``pd.col``
+        expressions (pandas 3), e.g. ``t.loc[pd.col("Q4") > 10, "Q4"]``.
+        """
+        return _Indexer(self, grid.loc, with_data=True)
 
     @property
     def iloc(self) -> _Indexer:
-        """Select body cells by data positions, as ``DataFrame.iloc``."""
-        return _Indexer(self, grid.iloc)
+        """Select body cells by data positions, as ``DataFrame.iloc``.
+
+        Keys as ``DataFrame.iloc`` takes: ints, slices, lists, boolean masks and
+        functions of `data` that return one.
+        """
+        return _Indexer(self, grid.iloc, with_data=True)
 
     @property
     def cells(self) -> _Indexer:
@@ -129,9 +144,10 @@ class Table:
         """Select whole drawn rows by data labels, row-label columns included.
 
         Keys as ``.loc`` takes for the rows: labels, tuples or partial keys of a
-        MultiIndex, slices, lists and boolean masks.
+        MultiIndex, slices, lists, boolean masks, functions of `data` and
+        ``pd.col`` expressions (pandas 3).
         """
-        return _Indexer(self, grid.rows)
+        return _Indexer(self, grid.rows, with_data=True)
 
     @property
     def titles(self) -> grid.Selection:
@@ -169,13 +185,17 @@ class Table:
 
     @property
     def header(self) -> _Indexer:
-        """Select header cells by level and data column labels."""
-        return _Indexer(self, grid.header)
+        """Select header cells by level and data column labels.
+
+        Keys as ``(levels, columns)``; the columns as the column position of
+        ``.loc`` takes them, a function of `data` included.
+        """
+        return _Indexer(self, grid.header, with_data=True)
 
     @property
     def labels(self) -> _Indexer:
         """Select the row-label cells of rows given by data labels."""
-        return _Indexer(self, grid.labels)
+        return _Indexer(self, grid.labels, with_data=True)
 
     def _anchor(self, positions: Sequence[tuple[int, int]]) -> Bbox:
         # one live bbox per set of cells, shared while any transform holds it

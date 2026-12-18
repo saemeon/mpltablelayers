@@ -5,9 +5,9 @@ Coloured header groups in a report
 One colour per top-level header group, drawn with ``span`` on a header selection.
 
 ``t.header[0, "Revenue"]`` selects the top header cell above all "Revenue" columns;
-``span`` draws one cell over it with its own fill and font. A Styler formats the
-numbers and sets the bold total row; layers add the stripes, the total rule, a callout
-and a source note.
+``span`` draws one cell over it with its own fill and font. ``formats`` gives the
+number format, ``set`` the bold total row; layers add the stripes, the total rule, a
+callout and a source note.
 """
 
 # %%
@@ -27,13 +27,17 @@ report = pd.DataFrame(
 )
 report.loc["Total"] = report.sum()
 
-styled = report.style.format("{:,.0f}").set_properties(
-    subset=pd.IndexSlice["Total", :], **{"font-weight": "bold"}
-)
-
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
-t = mtl.table(styled, ax=ax, bbox=(0, 0.08, 1, 0.84), edges="open", fontsize=11)
+t = mtl.table(
+    report,
+    ax=ax,
+    bbox=(0, 0.08, 1, 0.84),
+    edges="open",
+    fontsize=11,
+    formats=dict.fromkeys(report.columns, "{:,.0f}"),
+)
+t.loc["Total", :].set(fontweight="bold")
 ax.set_title("Half-year results by region", loc="left", fontsize=12)
 
 # One span per group on the top header level, a light shade on the level below.
