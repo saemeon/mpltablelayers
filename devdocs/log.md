@@ -157,3 +157,6 @@ Coordinator, on the first-look worker's proposals: label columns grow to fit the
 
 ## [2026-12-18] done | First-look fixes for 0.1.1
 Merged: label columns grow to fit with a fixed font size; whole-number columns stay int64 after empty rows are dropped (also in `t.data`); a column MultiIndex without `header=` draws `boxed` spans with closed edges. 12 regression tests in `tests/test_first_look.py`, each seen failing by the worker; existing grid tests updated to "1" instead of "1.0" and span texts. Checks by the coordinator: pytest 537 passed; ty passes; `prek run --all-files` exit 0; strict Sphinx build 27 of 27; the row-labels page shows "412" without `Int64`.
+
+## [2026-12-18] done | Type check passes in CI
+CI "Checks" passed on 91a70da. The repo has no `PYPI_API_TOKEN` secret (no Actions secrets at all), so nothing was left to delete on GitHub.

@@ -3,7 +3,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ## In progress
 ## Todo
-- [ ] [Type check passes in CI](#type-check-passes-in-ci) (owner)
 ## Review
 ## Ideas
 - Rows: a `label_width=` keyword on `mtl.table` (in em) that fixes the label-column width and turns the fit off; today the fit only grows the column, so it cannot be made narrower. Not in 0.1.1 (coordinator, 2026-12-18). From the first-look worker.
@@ -20,8 +19,3 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 Goal (owner, 2026-12-18): a first release as fast as possible; minor releases may still break the API. The general-purpose table pieces live here. Decided: a table object built in steps, with `make_table` as a thin wrapper; keep the matplotlib, blume and plottable back ends; 0.1 holds all modules below. The gallery gets one section per module, each showing several configurations and use cases. Interface (owner, 2026-12-18): flat, everything public at the top level with clean names (e.g. `mtl.booktabs`, `mtl.expand_periods`), for discoverability; modules stay internal; the end goal, refactoring towards it is allowed. Design: `devdocs/design-table-object.md` (approved 2026-12-18); layers: `devdocs/brainstorm-layers.md` (accepted 2026-12-18). Name kept: mpltablelayers, tagline "Tables for matplotlib, built from layers".
 
 ### Release
-
-#### Type check passes in CI
-done when: the `typecheck` job of `.github/workflows/lint.yml` (`uv run ty check`) passes on main
-- [x] `uv run ty check` passes locally (was 69 errors; no real bug; 6 `ty: ignore` where the matplotlib stubs are wrong); checked by the coordinator 2026-12-18. CI "Checks" passed on 91a70da.
-- [ ] Delete the `PYPI_API_TOKEN` secret, no longer used since trusted publishing (owner).
