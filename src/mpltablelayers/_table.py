@@ -12,11 +12,12 @@ import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.transforms import Bbox, BboxTransformTo, Transform, TransformedBbox
 
-from . import grid
+from . import _styled, grid
 from ._backend import Backend, MatplotlibBackend
 from ._spec import Region, TableSpec
 from .headers import HeaderLayout
 from .rows import RowLayout
+from .styler import is_styler
 
 __all__ = ["Table", "table"]
 
@@ -112,16 +113,18 @@ class Table:
             bbox.set_points(union.get_points())
 
 
-def table(data: pd.DataFrame, ax: Axes | None = None, **kwargs) -> Table:
-    """Draw a DataFrame as a table.
+def table(data: pd.DataFrame | Any, ax: Axes | None = None, **kwargs) -> Table:
+    """Draw a DataFrame or a pandas Styler as a table.
 
     The column labels give the header rows (one per level) and the row labels give
-    one label column, as plain text.
+    one label column, as plain text. A Styler gives the cell styles and texts that
+    `read_styler` reads: fills, font weight and style, text colour, alignment,
+    formatted texts and hidden rows and columns.
 
     Parameters
     ----------
-    data : pandas.DataFrame
-        Data to draw.
+    data : pandas.DataFrame or pandas.io.formats.style.Styler
+        Data to draw, or a Styler of it, e.g. ``df.style.format("{:.1f}")``.
     ax : matplotlib.axes.Axes, optional
         Axes to draw in. If None, the current axes.
     **kwargs
@@ -132,7 +135,15 @@ def table(data: pd.DataFrame, ax: Axes | None = None, **kwargs) -> Table:
     -------
     Table
         The drawn table.
+
+    Warns
+    -----
+    UserWarning
+        If a Styler sets CSS that the table does not draw, once per property.
     """
+    styled = _styled.read(data) if is_styler(data) else None
+    if styled is not None:
+        data = styled.data
     if ax is None:
         ax = plt.gca()
     header = HeaderLayout.from_columns(data.columns)
@@ -143,6 +154,8 @@ def table(data: pd.DataFrame, ax: Axes | None = None, **kwargs) -> Table:
     backend = MatplotlibBackend()
     backend.build(spec, texts, ax, **kwargs)
     drawn = Table(body, spec, backend)
+    if styled is not None:
+        _styled.apply(drawn, styled)
     return drawn
 
 

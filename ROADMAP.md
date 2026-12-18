@@ -6,11 +6,16 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - [ ] [Row label module](#row-label-module)
 - [ ] [Layers module](#layers-module)
 - [ ] [Placement module](#placement-module)
-- [ ] [Styler module](#styler-module)
 ## Todo
 - [ ] [Gallery polish](#gallery-polish)
 ## Review
+- [ ] [Styler module](#styler-module)
 ## Ideas
+- Core: a `Table.artists` list (or a dict per style) for the artists that styles and layers add, so users can restyle or remove them; today the header/row styles tag them with gids. From the header/row worker.
+- Core: `table(..., fontsize=)` should turn matplotlib's auto font size off, as `ax.table` users expect; today auto size shrinks every cell to fit the longest label of a narrow label column. From the header/row worker.
+- Rows: `RowLayout.from_frame` does not take `pd.NA` as a filler, so an `Int64` frame with an empty row `("_", None)` raises instead of drawing an empty row. From the placement worker.
+- Layers: `sel.transform` is the union box, so one patch on a selection that skips title or empty rows also covers them; a per-cell form (`map_cells`) is the answer, and the gallery should show it. From the placement worker.
+- Core: `_styled.apply` sets Styler styles on matplotlib cells directly; once `Selection.set` exists (design note section 7), route it through `.set`, so Styler styles and user `.set` calls work together and are recorded. From the Styler worker.
 - Core: column widths in em or points that stay fixed when the figure is resized (today widths are axes fractions, so a row-label column set in em is converted once at build). From the header/row worker.
 - First PyPI release and a deployed docs site: the README says `pip install mpltablelayers` and links saemeon.github.io/mpltablelayers, but the package is not on PyPI and the docs URL returns 404.
 
@@ -54,7 +59,7 @@ done when: a table can sit below an x axis with column edges in data units (date
 #### Styler module
 done when: a pandas Styler gives colours, bold, italic, text colour, alignment, formats and hidden rows/columns; unknown CSS warns; gallery section "pandas Styler"
 - [x] Pure part (no matplotlib): `styler.py` (`read_styler`, `StyledTable`, `CellStyle`, helpers), 79 tests (checked by the coordinator 2026-12-18); take only `styler.py` and `tests/test_styler.py`.
-- [ ] Drawing part and gallery section, after the matplotlib back end
+- [x] Drawing part and gallery section: `table()` accepts a Styler; private `_styled.py` applies fills, font weight and style, text colour, alignment, display text and hidden rows/columns; example `examples/styler/plot_2_draw_styler.py`; 293 tests and strict Sphinx build checked by the coordinator 2026-12-18
 - Source: The house package `tablestyle.read_styler` and helpers (pandas and stdlib only); a test guards the pandas Styler internals
 
 #### Gallery polish

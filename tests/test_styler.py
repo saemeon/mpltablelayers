@@ -117,8 +117,10 @@ def test_css_the_reader_does_not_read_is_listed_and_warned(df):
     styler = df.style.bar().set_properties(
         **{"font-size": "8pt", "border": "1px solid", "text-align": "justify"}
     )
-    with pytest.warns(UserWarning, match=r"does not draw: background \(gradient"):
+    with pytest.warns(UserWarning) as caught:
         styled = mpltablelayers.styler.read_styler(styler)
+    # one warning per property, each naming it
+    assert [str(w.message).split(": ", 1)[1] for w in caught] == list(styled.left_out)
     assert styled.left_out == (
         "background (gradient, e.g. Styler.bar)",
         "border",

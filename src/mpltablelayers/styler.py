@@ -318,7 +318,7 @@ def read_styler(styler: Any) -> StyledTable:
     Warns
     -----
     UserWarning
-        If the Styler sets CSS that a table does not read (listed in
+        Once per CSS property that a table does not read (listed in
         `StyledTable.left_out`), e.g. ``font-size`` or the gradient of ``Styler.bar``.
     """
     df: pd.DataFrame = styler.data
@@ -409,9 +409,8 @@ def read_styler(styler: Any) -> StyledTable:
     styled = StyledTable(
         data=data, cells=cells, texts=texts, left_out=tuple(sorted(left_out))
     )
-    if styled.left_out:
-        names = ", ".join(styled.left_out)
-        msg = f"the Styler sets CSS that a table does not draw: {names}"
+    for name in styled.left_out:
+        msg = f"the Styler sets CSS that a table does not draw: {name}"
         warnings.warn(msg, UserWarning, stacklevel=2)
     return styled
 

@@ -94,3 +94,6 @@ Owner: gallery examples use made-up, neutral, varied data; wide tables make poor
 
 ## [2026-12-18] decision | Self-contained examples
 Owner: every gallery example runs when copied alone: no helper modules from `examples/`, only installed packages and top-level `mpltablelayers` names. Rule in `devdocs/architecture.md`; `tests/test_examples_self_contained.py` checks it (19 passed on main; a copy with `from mpltablelayers.grid import Selection` is caught). All current examples already follow it.
+
+## [2026-12-18] done | Styler drawn
+`mtl.table(styler)` draws what `read_styler` reads: background colours as the back end's cell fills, bold, italic, text colour, alignment, the Styler's display text, hidden rows and columns. Logic in private `_styled.py`; core change in `_table.py` only (imports, the `data` type, docstring, read before and apply after `Table(...)`). Behaviour change: `read_styler` warns once per unknown CSS property instead of one joined warning. Checked by the coordinator on main: `uv run pytest -q` 293 passed; strict Sphinx build exit 0, 0 warnings; lint passes on the changed files; the example's figures viewed in the built gallery.

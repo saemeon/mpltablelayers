@@ -6,9 +6,8 @@ Cell styles from a pandas Styler
 bold and italic, alignment, number formats and hidden rows and columns.
 
 It returns a ``StyledTable``: the data without hidden rows, the style of each styled
-cell and the formatted texts. The styles are read by today's code and drawn here with
-``make_table``. The coming ``Table`` object will take a Styler directly and apply its
-styles through selections, so that a Styler and explicit calls compose.
+cell and the formatted texts. Here the styles are drawn with ``make_table``;
+``mtl.table`` takes a Styler directly and draws them (see "Draw a pandas Styler").
 """
 
 # %%
