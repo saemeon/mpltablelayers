@@ -40,19 +40,29 @@ class TestSpanCell:
         assert isinstance(span, SpanCell)
 
     def test_update_bounds_on_anchor_move(self, table_and_fig):
-        table, _ = table_and_fig
-        span = add_table_multispan_cell(table, (2, 0), 2, 1)
-        cell = table.get_celld()[(2, 0)]
-        cell.set_x(0.5)
-        assert span.get_x() == 0.5
+        # Widening column 0 moves column 1; the span follows at the next layout.
+        table, fig = table_and_fig
+        span = add_table_multispan_cell(table, (2, 1), 1, 1)
+        fig.canvas.draw()
+        x_before = span.get_x()
+        for row in range(3):
+            cell = table.get_celld()[(row, 0)]
+            cell.set_width(cell.get_width() + 0.1)
+        fig.canvas.draw()
+        anchor = table.get_celld()[(2, 1)]
+        assert span.get_x() == pytest.approx(anchor.get_x(), abs=1e-12)
+        assert span.get_x() != pytest.approx(x_before, abs=1e-6)
 
     def test_update_bounds_on_anchor_resize(self, table_and_fig):
-        table, _ = table_and_fig
+        table, fig = table_and_fig
         span = add_table_multispan_cell(table, (2, 0), 2, 1)
-        cell = table.get_celld()[(2, 1)]
-        original_width = span.get_width()
-        cell.set_width(cell.get_width() * 2)
-        assert span.get_width() != original_width
+        fig.canvas.draw()
+        for row in range(3):
+            cell = table.get_celld()[(row, 1)]
+            cell.set_width(cell.get_width() * 2)
+        fig.canvas.draw()
+        # columns 0 and 1 are 1/3 and 2/3 wide before the table is centred
+        assert span.get_width() == pytest.approx(1.0, abs=1e-12)
 
     def test_facecolor(self, table_and_fig):
         table, _ = table_and_fig
@@ -95,14 +105,18 @@ def test_span_cell_facecolor(simple_table):
 
 
 def test_span_cell_tracks_anchor_position(simple_table):
+    # Widening column 0 by 0.1 widens the span over columns 0 and 1 by 0.1.
     span = mpltablelayers.add_table_multispan_cell(
         simple_table, y0x0=(1, 0), width=2, height=1
     )
-    x_before = span.get_x()
-    # Move the anchor cell; the span should follow.
+    width_before = span.get_width()
+    for row in range(3):
+        cell = simple_table.get_celld()[(row, 0)]
+        cell.set_width(cell.get_width() + 0.1)
+    simple_table.get_figure().canvas.draw()
+    assert span.get_width() == pytest.approx(width_before + 0.1, abs=1e-12)
     anchor = simple_table.get_celld()[(1, 0)]
-    anchor.set_x(anchor.get_x() + 0.1)
-    assert span.get_x() == pytest.approx(x_before + 0.1, abs=1e-6)
+    assert span.get_x() == pytest.approx(anchor.get_x(), abs=1e-12)
 
 
 def test_span_cell_width_covers_two_columns(simple_table):

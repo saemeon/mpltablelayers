@@ -7,7 +7,10 @@ import pytest
 from mpltablelayers import headers, periods
 from mpltablelayers.headers import HeaderLayout, breaks, expand
 
-SNBPLT = {"expand": expand.auto, "breaks": [breaks.empty_labels, breaks.frequency]}
+PERIOD_RULES = {
+    "expand": expand.auto,
+    "breaks": [breaks.empty_labels, breaks.frequency],
+}
 
 
 def spans_of(layout, level):
@@ -135,58 +138,58 @@ def test_a_break_rule_alone_and_in_a_list_give_the_same():
 
 
 # --------------------------------------------------------------------------------------
-# snbplt's cases
+# cases of period tables
 
 
 QUARTERS = pd.period_range("2026Q1", periods=3, freq="Q")
 
 
-def test_snbplt_year_above_quarters():
-    layout = HeaderLayout.from_columns(QUARTERS, **SNBPLT)
+def test_periods_year_above_quarters():
+    layout = HeaderLayout.from_columns(QUARTERS, **PERIOD_RULES)
     assert layout.texts == [["2026", "2026", "2026"], ["Q1", "Q2", "Q3"]]
     assert spans_of(layout, 0) == [("2026", 0, 2)]
 
 
-def test_snbplt_a_year_column_next_to_quarters_starts_its_own_cell():
+def test_periods_a_year_column_next_to_quarters_starts_its_own_cell():
     columns = pd.Index(
         [*QUARTERS[1:], pd.Period("2026", freq="Y"), pd.Period("2027-01", freq="M")]
     )
-    layout = HeaderLayout.from_columns(columns, **SNBPLT)
+    layout = HeaderLayout.from_columns(columns, **PERIOD_RULES)
     assert layout.texts == [["2026", "2026", "2026", "2027"], ["Q2", "Q3", "", "Jan"]]
     assert layout.blanked() == [["2026", "", "2026", "2027"], ["Q2", "Q3", "", "Jan"]]
 
 
-def test_snbplt_one_year_above_quarters_then_months_is_two_cells():
+def test_periods_one_year_above_quarters_then_months_is_two_cells():
     columns = pd.MultiIndex.from_tuples(
         [("2025", "Q2"), ("2025", "Q3"), ("2025", "Jan"), ("2025", "Feb")]
     )
     assert breaks.frequency(columns) == [2]
-    layout = HeaderLayout.from_columns(columns, **SNBPLT)
+    layout = HeaderLayout.from_columns(columns, **PERIOD_RULES)
     assert spans_of(layout, 0) == [("2025", 0, 1), ("2025", 2, 3)]
     without = HeaderLayout.from_columns(columns)
     assert spans_of(without, 0) == [("2025", 0, 3)]
 
 
-def test_snbplt_weights_next_to_periods_stands_on_the_year_line():
+def test_periods_weights_next_to_periods_stands_on_the_year_line():
     columns = pd.Index(["Weights", *QUARTERS[:2]])
-    layout = HeaderLayout.from_columns(columns, **SNBPLT)
+    layout = HeaderLayout.from_columns(columns, **PERIOD_RULES)
     assert layout.texts == [["Weights", "2026", "2026"], ["", "Q1", "Q2"]]
     assert layout.blanked() == [["Weights", "2026", ""], ["", "Q1", "Q2"]]
     assert list(layout.columns) == [("Weights", ""), ("2026", "Q1"), ("2026", "Q2")]
 
 
-def test_snbplt_empty_labels_break_the_levels_below():
+def test_periods_empty_labels_break_the_levels_below():
     columns = pd.MultiIndex.from_tuples(
         [("", "A", "x"), ("", "A", "y"), ("B", "C", "z")]
     )
     assert breaks.empty_labels(columns) == [1]
     assert spans_of(HeaderLayout.from_columns(columns), 1)[0] == ("A", 0, 1)
-    layout = HeaderLayout.from_columns(columns, **SNBPLT)
+    layout = HeaderLayout.from_columns(columns, **PERIOD_RULES)
     assert spans_of(layout, 1) == [("A", 0, 0), ("A", 1, 1), ("C", 2, 2)]
 
 
-def test_snbplt_text_columns_stay_flat():
-    layout = HeaderLayout.from_columns(QUARTERS.astype(str), **SNBPLT)
+def test_periods_text_columns_stay_flat():
+    layout = HeaderLayout.from_columns(QUARTERS.astype(str), **PERIOD_RULES)
     assert layout.texts == [["2026Q1", "2026Q2", "2026Q3"]]
 
 

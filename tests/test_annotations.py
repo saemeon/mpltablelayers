@@ -64,11 +64,14 @@ def test_cell_ellipse_bounds_set_on_construction(simple_table):
 
 
 def test_cell_ellipse_tracks_anchor(simple_table):
-    # The region is one cell, so moving it by 0.1 moves both edges by 0.1:
-    # centre x goes from 0.25 to 0.35.
+    # Widening column 0 by 0.1 (0.5 to 0.6) and centring the table again puts
+    # cell (1, 0) at x in [-0.05, 0.55]: centre x 0.25, width 0.6 + 2 * 0.1.
     table, ax, fig = simple_table
     ann = mpltablelayers.add_table_cell_annotation(table, y0x0=(1, 0))
-    anchor = table.get_celld()[(1, 0)]
-    anchor.set_x(anchor.get_x() + 0.1)
+    for row in range(3):
+        cell = table.get_celld()[(row, 0)]
+        cell.set_width(cell.get_width() + 0.1)
+    fig.canvas.draw()
     cx_after, _ = ann.get_center()
-    assert cx_after == pytest.approx(0.35, abs=1e-9)
+    assert cx_after == pytest.approx(0.25, abs=1e-9)
+    assert ann.get_width() == pytest.approx(0.8, abs=1e-9)

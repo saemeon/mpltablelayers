@@ -18,8 +18,9 @@ For text labels, use a standard matplotlib call after receiving the patch::
 
 from __future__ import annotations
 
-from interceptor_registry import add_interceptor
 from matplotlib.patches import Ellipse
+
+from . import _hooks
 
 __all__ = [
     "CellEllipse",
@@ -33,9 +34,9 @@ class CellEllipse(Ellipse):
     """An :class:`~matplotlib.patches.Ellipse` drawn around one or more
     matplotlib / blume table cells.
 
-    Like :class:`~mpltablelayers.SpanCell`, ``CellEllipse`` registers
-    interceptors on the anchor cells so the ellipse follows the table layout
-    automatically whenever the table is redrawn or resized.
+    Like :class:`~mpltablelayers.SpanCell`, ``CellEllipse`` follows the anchor
+    cells each time the table places its cells, so it moves with the table when
+    the figure is redrawn or resized.
 
     Parameters
     ----------
@@ -74,28 +75,9 @@ class CellEllipse(Ellipse):
         self.set_transform(table.get_transform())
         table.get_figure().add_artist(self)
 
-        add_interceptor(cell_x0y0, "set_x", self.update_bounds)
-        add_interceptor(cell_x0y0, "set_y", self.update_bounds)
-        add_interceptor(cell_x1y1, "set_x", self.update_bounds)
-        add_interceptor(cell_x1y1, "set_width", self.update_bounds)
-        add_interceptor(cell_x1y1, "set_y", self.update_bounds)
-        add_interceptor(cell_x1y1, "set_height", self.update_bounds)
-        add_interceptor(
-            cell_x0y0,
-            "set_figure",
-            self.set_figure,
-            pass_args=True,
-            pass_kwargs=True,
-        )
-        add_interceptor(
-            cell_x0y0,
-            "set_transform",
-            self.set_transform,
-            pass_args=True,
-            pass_kwargs=True,
-        )
-        # A table that was already drawn does not move its cells again until
-        # the next draw, so the interceptors alone leave the placeholder bounds.
+        _hooks.on_layout(table, self.update_bounds)
+        # A table that was already drawn does not place its cells again until
+        # the next draw, so take the current bounds now.
         self.update_bounds()
 
     def update_bounds(self) -> None:
@@ -200,7 +182,7 @@ def add_plottable_cell_annotation(
     plottable table.
 
     plottable cells are positioned at construction time, so the ellipse is
-    computed immediately (no interceptors needed).
+    computed immediately (no layout hook needed).
 
     Parameters
     ----------

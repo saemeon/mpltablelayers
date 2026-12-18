@@ -3,7 +3,7 @@
 .. _plottable: https://github.com/znstrider/plottable
 
 plottable cells are positioned once at construction time and expose no
-``set_x`` / ``set_y`` methods, so the interceptor-based :class:`SpanCell`
+``set_x`` / ``set_y`` methods, so the layout-hook based :class:`SpanCell`
 pattern used for matplotlib and blume tables does not apply.  The helpers in
 this module read cell positions directly from plottable's cell objects and add
 plain :class:`matplotlib.patches.Rectangle` overlays to the axes instead.

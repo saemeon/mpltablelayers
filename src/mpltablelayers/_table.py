@@ -1,0 +1,183 @@
+"""The table object: a spec, a back end and its artist, with bound selections."""
+
+from __future__ import annotations
+
+import weakref
+from collections.abc import Sequence
+from dataclasses import replace
+from typing import Any
+
+import matplotlib.pyplot as plt
+import pandas as pd
+from matplotlib.axes import Axes
+from matplotlib.transforms import Bbox, BboxTransformTo, Transform, TransformedBbox
+
+from . import grid
+from ._backend import Backend, MatplotlibBackend
+from ._spec import Region, TableSpec
+from .headers import HeaderLayout
+from .rows import RowLayout
+
+__all__ = ["Table", "table"]
+
+
+class _Indexer:
+    def __init__(self, table: Table, select) -> None:
+        self._table = table
+        self._select = select
+
+    def __getitem__(self, key: Any) -> grid.Selection:
+        selection = self._select(self._table.spec, key)
+        return replace(selection, table=self._table)
+
+
+class Table:
+    """A drawn table, with selections bound to it.
+
+    Make it with `table`. Selections (`loc`, `iloc`, `cells`, `header`, `labels`)
+    return a `Selection` whose ``transform`` follows the drawn cells.
+
+    Attributes
+    ----------
+    data : pandas.DataFrame
+        Data drawn in the body.
+    spec : TableSpec
+        Structure of the drawn table.
+    backend : Backend
+        Back end that drew the table.
+    artist : matplotlib.artist.Artist
+        The table artist.
+    """
+
+    def __init__(self, data: pd.DataFrame, spec: TableSpec, backend: Backend) -> None:
+        self.data = data
+        self.spec = spec
+        self.backend = backend
+        self.artist = backend.artist
+        self._anchors: weakref.WeakValueDictionary[tuple, Bbox] = (
+            weakref.WeakValueDictionary()
+        )
+        backend.on_layout(self._update_anchors)
+
+    @property
+    def loc(self) -> _Indexer:
+        """Select body cells by data labels, as ``DataFrame.loc``."""
+        return _Indexer(self, grid.loc)
+
+    @property
+    def iloc(self) -> _Indexer:
+        """Select body cells by data positions, as ``DataFrame.iloc``."""
+        return _Indexer(self, grid.iloc)
+
+    @property
+    def cells(self) -> _Indexer:
+        """Select cells by drawn positions, header and inserted rows included."""
+        return _Indexer(self, grid.cells)
+
+    @property
+    def header(self) -> _Indexer:
+        """Select header cells by level and data column labels."""
+        return _Indexer(self, grid.header)
+
+    @property
+    def labels(self) -> _Indexer:
+        """Select the row-label cells of rows given by data labels."""
+        return _Indexer(self, grid.labels)
+
+    def _anchor(self, positions: Sequence[tuple[int, int]]) -> Bbox:
+        # one live bbox per set of cells, shared while any transform holds it
+        key = tuple(sorted(positions))
+        bbox = self._anchors.get(key)
+        if bbox is None:
+            bbox = Bbox.unit()
+            self._anchors[key] = bbox
+            self._place(key, bbox)
+        return bbox
+
+    def _transform(self, positions: Sequence[tuple[int, int]]) -> Transform:
+        bbox = self._anchor(positions)
+        display = TransformedBbox(bbox, self.backend.get_transform())
+        return BboxTransformTo(display)
+
+    def _layout(self, renderer) -> None:
+        self.backend.layout(renderer)
+
+    def _update_anchors(self) -> None:
+        for key, bbox in list(self._anchors.items()):
+            self._place(key, bbox)
+
+    def _place(self, key: tuple, bbox: Bbox) -> None:
+        union = Bbox.union([self.backend.bounds(row, col) for row, col in key])
+        if (union.get_points() != bbox.get_points()).any():
+            bbox.set_points(union.get_points())
+
+
+def table(data: pd.DataFrame, ax: Axes | None = None, **kwargs) -> Table:
+    """Draw a DataFrame as a table.
+
+    The column labels give the header rows (one per level) and the row labels give
+    one label column, as plain text.
+
+    Parameters
+    ----------
+    data : pandas.DataFrame
+        Data to draw.
+    ax : matplotlib.axes.Axes, optional
+        Axes to draw in. If None, the current axes.
+    **kwargs
+        Forwarded to the back end: ``loc``, ``bbox``, ``edges``, ``cellLoc``,
+        ``fontsize`` and any keyword of `matplotlib.table.Table`.
+
+    Returns
+    -------
+    Table
+        The drawn table.
+    """
+    if ax is None:
+        ax = plt.gca()
+    header = HeaderLayout.from_columns(data.columns)
+    rows = RowLayout.from_frame(data)
+    body = rows.data
+    spec = TableSpec.from_frame(body, header=header, rows=rows)
+    texts = _texts(spec, body, header, rows)
+    backend = MatplotlibBackend()
+    backend.build(spec, texts, ax, **kwargs)
+    drawn = Table(body, spec, backend)
+    return drawn
+
+
+def _texts(
+    spec: TableSpec, body: pd.DataFrame, header: HeaderLayout, rows: RowLayout
+) -> list[list[str]]:
+    titles = iter(text for _, text in sorted(rows.title_rows, key=lambda t: t[0]))
+    texts = []
+    for row_track in spec.drawn_rows:
+        line = []
+        title = next(titles) if row_track.region is Region.TITLE else ""
+        for col_track in spec.drawn_cols:
+            line.append(_text(row_track, col_track, body, header, rows, title))
+        texts.append(line)
+    return texts
+
+
+def _text(row_track, col_track, body, header, rows, title: str) -> str:
+    row, col = row_track.region, col_track.region
+    if col is Region.EMPTY:
+        return ""
+    if row is Region.HEADER:
+        return header.texts[row_track.pos][col_track.pos] if col is Region.BODY else ""
+    if row is Region.TITLE:
+        return title if col is Region.LABEL and col_track.pos == 0 else ""
+    if row is Region.BODY:
+        if col is Region.LABEL:
+            return rows.labels[row_track.pos] if col_track.pos == 0 else ""
+        value = body.iat[row_track.pos, col_track.pos]
+        return "" if _is_missing(value) else str(value)
+    return ""
+
+
+def _is_missing(value: Any) -> bool:
+    try:
+        return bool(pd.isna(value))
+    except (TypeError, ValueError):
+        return False

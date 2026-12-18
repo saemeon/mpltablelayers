@@ -2,6 +2,8 @@
 # Distributed under the terms of the MIT License.
 
 from ._spec import Region, TableSpec, Track
+from ._table import Table
+from ._table import table as _table_function
 from .annotations import (
     CellEllipse,
     add_plottable_cell_annotation,
@@ -32,6 +34,9 @@ from .table import (
     resolve_header_spans,
 )
 
+# After the imports: the function shadows the module `table` of the same name.
+table = _table_function
+
 # Flat names for the namespaced helpers (owner, 2026-12-18: flat interface).
 expand_periods = expand.periods
 expand_datetimes = expand.datetimes
@@ -50,6 +55,7 @@ __all__ = [
     "RowStyle",
     "Selection",
     "StyledTable",
+    "Table",
     "TableSpec",
     "Track",
     "booktabs",
@@ -67,6 +73,7 @@ __all__ = [
     "parse_period",
     "plain_header",
     "read_styler",
+    "table",
     "title_rows",
     "CellEllipse",
     "HeaderSpan",

@@ -13,7 +13,7 @@ Sketches: `devdocs/brainstorm-layers/*.png`, made by `devdocs/brainstorm-layers/
 | `devdocs/design-table-object.md` | whole note | read |
 | `src/mpltablelayers/annotations.py`, `table.py` (`SpanCell`) | whole / lines 90–305 | read |
 | plottable `cell.py` (`SubplotCell`), `plots.py` | `SubplotCell`, signatures of `image`, `bar`, `percentile_bars`, `percentile_stars`, `progress_donut` | read |
-| snbplt `table.py` `add_table_cell_axes` (:358), `_attach_below_chart` (:1611) | both functions | read |
+| The house package `table.py` `add_table_cell_axes` (:358), `_attach_below_chart` (:1611) | both functions | read |
 | great_tables reference index (posit-dev.github.io/great-tables/reference/) | index blurbs, via a fetch agent | read (index only) |
 | R gt reference index (gt.rstudio.com/reference/) | index blurbs, via a fetch agent | read (index only) |
 | flextable reference index (davidgohel.github.io/flextable/reference/) | index blurbs, via a fetch agent | read (index only) |
@@ -151,7 +151,7 @@ All of these are configurations of Shade, Box and Rule; no own layer class.
    - `get_window_extent(renderer) -> Bbox` and `__call__(renderer) -> Bbox`: the callable form is accepted by `annotate` as `xycoords=sel`.
    Checked on matplotlib 3.11.2 (scratch script, 2026-12-18): `Bbox.set_points` moves every point transformed by a `BboxTransformTo` on it; `annotate` accepts a `Transform` or a callable returning a `Bbox` as `xycoords`, but not an object that only has `get_window_extent`; `ConnectionPatch` accepts a `Transform` but not a callable. So `transform` is the form that works everywhere.
    These two are the biggest lever in this brainstorm: one S item that makes every matplotlib annotation tool work on table cells.
-3. **Re-placement.** Today each `SpanCell` and `CellEllipse` puts six interceptors on two anchor cells. Proposal: one hook per table (`Backend.on_layout`, after the positions) updates all live bboxes, then all layers. Fewer hooks, one order, and layers that span many cells cost the same as one-cell layers. Axes layers use an axes locator (snbplt's `add_table_cell_axes`), which calls the same update.
+3. **Re-placement.** Today each `SpanCell` and `CellEllipse` puts six interceptors on two anchor cells. Proposal: one hook per table (`Backend.on_layout`, after the positions) updates all live bboxes, then all layers. Fewer hooks, one order, and layers that span many cells cost the same as one-cell layers. Axes layers use an axes locator (the house package's `add_table_cell_axes`), which calls the same update.
 4. **Z-order.** matplotlib draws the table as one artist: each cell's fill and text together, in `Table.draw`. A layer is either below the whole table or above it; it cannot go between a cell's fill and its text. Below only shows where the cells are transparent (today's gotcha in `devdocs/memory.md`: `edges="open"` removes the fill). Two options:
    - A: named bands: `"back"` (below the table, cells made transparent where a back layer sits) and `"front"` (above). Simple; a back layer forces transparent cells.
    - B: the back end draws cell fills itself as back-band layers and turns the cells' own fill off. Then fills, heat, data bars and shades compose in one order, and text is always on top. More work in the back end (M), but one model.
@@ -160,7 +160,7 @@ All of these are configurations of Shade, Box and Rule; no own layer class.
 6. **Units.** Offsets and paddings in points, sizes inside a cell as fractions of the cell. Matches matplotlib (`offset points`, `transAxes`). The row indent uses em (design 6); a layer `pad` could also accept em. Decide one unit for `pad` across layers.
 7. **Values.** Value layers (heat, data bar, icons, markers, per-cell plots) need the data behind the cells: `Selection.values` (the DataFrame values, not the texts).
 8. **Removal.** Each layer has `remove()`: removes its artists and its entry in the table's layer list.
-9. **Export record.** `Table.history` (design 9) records each layer as kind, data keys, region and parameters. A layer that takes a callable (value → colour) records its result per cell (colour, icon), not the callable. Axes layers record the rectangle and kind `"axes"`; their content is not exportable. snbplt's export then reads highlights from shade, heat and highlight layers.
+9. **Export record.** `Table.history` (design 9) records each layer as kind, data keys, region and parameters. A layer that takes a callable (value → colour) records its result per cell (colour, icon), not the callable. Axes layers record the rectangle and kind `"axes"`; their content is not exportable. The house package's export then reads highlights from shade, heat and highlight layers.
 10. **Legend.** Value layers can return legend handles (icon set classes, heat colourbar).
 
 ### 2.2 Base layers
@@ -195,8 +195,8 @@ Not in mpltablelayers:
 - **Icon fonts, emoji and flag assets.** Reason: font and asset dependencies, licences. We take glyphs, markers or image arrays from the user.
 - **A rule language for conditional formatting** (Excel-like "top 10 %", "above average"). Reason: Python callables and the pandas Styler (design 7) already do it. We take a callable or a Styler.
 - **Interactivity** (hover, tooltips, sorting). Reason: matplotlib output is static; mplcursors works on our artists if a user wants it.
-- **Other output formats** (HTML, LaTeX, Word). Reason: great_tables, gt and flextable do that well. Only the `TableSpec` and `history` record leave the package, for snbplt's export.
-- **House styles.** Reason: presets show the parts; a house style (snbplt) is a configuration in its own package.
+- **Other output formats** (HTML, LaTeX, Word). Reason: great_tables, gt and flextable do that well. Only the `TableSpec` and `history` record leave the package, for the house package's export.
+- **House styles.** Reason: presets show the parts; a house style (the house package) is a configuration in its own package.
 
 ## 4. The name
 
@@ -224,7 +224,7 @@ Options:
   - Pro: short; keeps "layers".
   - Con: loses the matplotlib signal; could be any table tool (data frames, databases).
 
-**Proposal: A.** The design makes the layer idea literal (everything after the spec is a layer on a selection), so the name describes the package better now than before. Use the tagline "Tables for matplotlib, built from layers" in the README and PyPI summary to say that it is the table engine. If the owner wants a rename, do it before the first PyPI upload: nothing is released, so it costs only the repo, the docs URL and snbplt's imports now, and much more later.
+**Proposal: A.** The design makes the layer idea literal (everything after the spec is a layer on a selection), so the name describes the package better now than before. Use the tagline "Tables for matplotlib, built from layers" in the README and PyPI summary to say that it is the table engine. If the owner wants a rename, do it before the first PyPI upload: nothing is released, so it costs only the repo, the docs URL and the house package's imports now, and much more later.
 
 ## 5. First release and later
 
@@ -236,7 +236,7 @@ Fast first release (0.1): the layers that the design already lists, plus the ite
 | One layout hook per table (2.1 item 3) | the base for all layers; replaces per-cell interceptors |
 | Shade, span (exist), ellipse / circle / box via `add_patch` | port of today's code to selections |
 | Rule | the header presets (`booktabs`) need it |
-| Span axes (`add_axes` over a rectangle) and `t.plot` per cell | the owner's wish; S on top of snbplt's locator |
+| Span axes (`add_axes` over a rectangle) and `t.plot` per cell | the owner's wish; S on top of the house package's locator |
 | Heat colouring | S; high gallery value |
 | Note below the table | S; every published table has a source |
 

@@ -21,7 +21,7 @@ maintainers = [
     { name = "Simon Niederberger", email = "s.niederberger@hotmail.com" },
 ]
 requires-python = ">=3.10"
-dependencies = ["matplotlib", "numpy", "pandas", "interceptor-registry>=0.0.2"]
+dependencies = ["matplotlib", "numpy", "pandas"]
 
 [project.urls]
 Homepage = "https://saemeon.github.io/mpltablelayers/"

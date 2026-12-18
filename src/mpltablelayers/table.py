@@ -15,10 +15,10 @@ from typing import Any, TypeAlias
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from interceptor_registry import add_interceptor
 from matplotlib.axes import Axes
 from matplotlib.table import Cell, Table
 
+from . import _hooks
 from .utils import get_text_bbox, requires_usetex, separate_kwargs
 
 __all__ = [
@@ -94,9 +94,8 @@ class SpanCell(Cell):
     - `cell_x0y0` defines the top-left corner of the spanned region.
     - `cell_x1y1` defines the bottom-right corner of the spanned region.
 
-    The span cell dynamically tracks changes of the anchor cells. Whenever
-    either anchor cell changes its position or size, the span cell updates
-    its own bounds accordingly via registered method interceptors.
+    The span cell follows the anchor cells: each time the table places its
+    cells, the span cell updates its own bounds from them.
 
     `SpanCell` instances can be modified exactly like normal `Cell`
     instances. For example, to control whether the span cell is rendered
@@ -134,28 +133,8 @@ class SpanCell(Cell):
         self.set_transform(table.get_transform())
         table.axes.add_artist(self)
 
-        # Register interceptors on all relevant anchor-cell-methods
-        # required to track the moving of the anchor cells
-        add_interceptor(self._cell_x0y0, "set_x", self.update_bounds)
-        add_interceptor(self._cell_x0y0, "set_y", self.update_bounds)
-        add_interceptor(self._cell_x1y1, "set_x", self.update_bounds)
-        add_interceptor(self._cell_x1y1, "set_width", self.update_bounds)
-        add_interceptor(self._cell_x1y1, "set_y", self.update_bounds)
-        add_interceptor(self._cell_x1y1, "set_height", self.update_bounds)
-        add_interceptor(
-            self._cell_x0y0,
-            "set_figure",
-            self.set_figure,
-            pass_args=True,
-            pass_kwargs=True,
-        )
-        add_interceptor(
-            self._cell_x0y0,
-            "set_transform",
-            self.set_transform,
-            pass_args=True,
-            pass_kwargs=True,
-        )
+        _hooks.on_layout(table, self.update_bounds)
+        self.update_bounds()
 
     def update_bounds(self) -> None:
         """Recompute the span cell bounds from its anchor cells."""

@@ -9,6 +9,7 @@ The gallery plugin (`mkdocs.yml` → `plugins.gallery`) picks up every `.py` fil
 | Example | Directory |
 |---|---|
 | Core feature | `examples/` |
+| Gallery section (one per module, design note 14) | `examples/<section>/`, e.g. `examples/layout_core/` |
 | Integration with a table backend | `examples/integrations/` |
 | Known limitation or caveat | `examples/known_limitations/` |
 

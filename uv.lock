@@ -560,15 +560,6 @@ wheels = [
 ]
 
 [[package]]
-name = "interceptor-registry"
-version = "0.0.2"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/05/b7/0df8123366fd8856e187b775f870b645448dcdcd10be4a2935fe15655e61/interceptor_registry-0.0.2.tar.gz", hash = "sha256:f43cea09cdab58f95149001163197a0cd8150ad186ac93347f41b4e1f005dac5", size = 121537, upload-time = "2026-04-21T05:46:51.19Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/86/45/0235e049672ffbd6bf70157731d47658547c424934caad6a52f2d31c98ff/interceptor_registry-0.0.2-py3-none-any.whl", hash = "sha256:c74554bf00039161cf584653793b86052e81794e224c523bcc9133edbffbf0eb", size = 13006, upload-time = "2026-04-21T05:46:49.576Z" },
-]
-
-[[package]]
 name = "jinja2"
 version = "3.1.6"
 source = { registry = "https://pypi.org/simple" }
@@ -1038,7 +1029,6 @@ wheels = [
 name = "mpltablelayers"
 source = { editable = "." }
 dependencies = [
-    { name = "interceptor-registry" },
     { name = "matplotlib" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -1077,7 +1067,6 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "interceptor-registry", specifier = ">=0.0.2" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "pandas" },

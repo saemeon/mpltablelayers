@@ -7,13 +7,19 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
-from typing import Any
+from dataclasses import dataclass, field
+from functools import cached_property
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
 
-from ._spec import TableSpec
+from ._spec import Region, TableSpec
+
+if TYPE_CHECKING:
+    from matplotlib.transforms import Bbox, Transform
+
+    from ._table import Table
 
 __all__ = [
     "Indexer",
@@ -43,12 +49,15 @@ class Selection:
         Drawn row and column of each selected cell, in selection order, each once.
     row_key, col_key : object
         Keys the selection was made with, for error messages.
+    table : Table or None
+        Drawn table the selection is bound to; None for a selection on a spec only.
     """
 
     spec: TableSpec
     positions: tuple[Cell, ...]
     row_key: Any = None
     col_key: Any = None
+    table: Table | None = field(default=None, repr=False)
 
     def __len__(self) -> int:
         return len(self.positions)
@@ -65,6 +74,59 @@ class Selection:
     def cols(self) -> list[int]:
         """Drawn columns of the selection, from the left, each once."""
         return sorted({col for _, col in self.positions})
+
+    @cached_property
+    def transform(self) -> Transform:
+        """Transform from selection coordinates to display coordinates.
+
+        (0, 0) is the bottom left and (1, 1) the top right of the bounding box of
+        the selected cells, as ``ax.transAxes`` is for an axes. It follows the
+        cells when the table is laid out again or the figure is resized, so any
+        artist placed with it rides on the cells.
+        """
+        return self._bound()._transform(self._nonempty())
+
+    def get_window_extent(self, renderer: Any = None) -> Bbox:
+        """Return the bounding box of the selected cells, in display coordinates.
+
+        Lays the table out first, with `renderer` if given.
+        """
+        from matplotlib.transforms import Bbox
+
+        self._bound()._layout(renderer)
+        extent = Bbox(self.transform.transform([[0.0, 0.0], [1.0, 1.0]]))
+        return extent
+
+    def __call__(self, renderer: Any = None) -> Bbox:
+        """Return `get_window_extent`, so a selection is a valid ``xycoords``."""
+        return self.get_window_extent(renderer)
+
+    @property
+    def values(self) -> list[Any]:
+        """Data value of each selected cell, in the order of `positions`.
+
+        None for a cell outside the body (header, label, title or empty cell).
+        """
+        data = self._bound().data
+        values = []
+        for row, col in self.positions:
+            row_track, col_track = self.spec.region(row, col)
+            if row_track.region is Region.BODY and col_track.region is Region.BODY:
+                values.append(data.iat[row_track.pos, col_track.pos])
+            else:
+                values.append(None)
+        return values
+
+    def _bound(self) -> Table:
+        if self.table is None:
+            msg = "the selection is not bound to a drawn table; select from a Table"
+            raise ValueError(msg)
+        return self.table
+
+    def _nonempty(self) -> tuple[Cell, ...]:
+        if not self.positions:
+            raise ValueError("the selection holds no cell")
+        return self.positions
 
     def keys(self) -> list[tuple[Any, Any] | None]:
         """Return the data keys of each cell; None for a cell outside the body."""

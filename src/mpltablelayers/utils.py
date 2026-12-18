@@ -342,7 +342,7 @@ def _patch_method(set_obj, get_obj, set_name: str, get_name: str | None = None) 
     set_obj : object
         Object to patch (e.g. ``fig`` or ``ax``).
     get_obj : type
-        Class to retrieve the method from (e.g. ``SNBFigure`` or ``SNBAxes``).
+        Class to retrieve the method from (e.g. ``Figure`` or ``Axes``).
     set_name : str
         Attribute name to set on ``set_obj`` (e.g. ``'set_title'``).
     get_name : str, optional
