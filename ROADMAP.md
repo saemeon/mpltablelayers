@@ -5,7 +5,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 ## Todo
 - [ ] [Trusted publishing and first release](#trusted-publishing-and-first-release)
 ## Review
-- [ ] [Gallery polish](#gallery-polish) (owner)
 ## Ideas
 - Rows: the label column does not grow for long row labels, so they are clipped (e.g. at font size 11); an auto width or a `label_width` in em. From the gallery worker.
 - Rows: an empty row `("_", None)` turns whole-number columns to float, so the table shows "412.0"; `mtl.table` could restore the column dtype after dropping empty rows (the gallery uses `dtype="Int64"`). From the gallery worker.
@@ -21,12 +20,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ### First release (0.1)
 Goal (owner, 2026-12-18): a first release as fast as possible; minor releases may still break the API. The general-purpose table pieces live here. Decided: a table object built in steps, with `make_table` as a thin wrapper; keep the matplotlib, blume and plottable back ends; 0.1 holds all modules below. The gallery gets one section per module, each showing several configurations and use cases. Interface (owner, 2026-12-18): flat, everything public at the top level with clean names (e.g. `mtl.booktabs`, `mtl.expand_periods`), for discoverability; modules stay internal; the end goal, refactoring towards it is allowed. Design: `devdocs/design-table-object.md` (approved 2026-12-18); layers: `devdocs/brainstorm-layers.md` (accepted 2026-12-18). Name kept: mpltablelayers, tagline "Tables for matplotlib, built from layers".
-
-#### Gallery polish
-done when: every gallery example follows the "Data and look" rules in `devdocs/architecture.md` (neutral made-up data, thumbnail figure between 4:3 and 3:2 with a small table, finished look), checked by viewing each page and its card; the scraper crops empty space (e.g. `matplotlib_scraper` with `bbox_inches="tight"`) if that helps; the owner has looked at the gallery (owner)
-- Owner, 2026-12-18: some examples do not look good; wide tables give poor square thumbnails.
-- [x] Examples, thumbnails (tight scraper), section order and intros: 27 examples in 9 sections; checked by the coordinator 2026-12-18
-- [ ] The owner looks at the gallery (owner)
 
 ### Release
 
