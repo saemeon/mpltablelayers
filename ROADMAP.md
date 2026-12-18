@@ -3,7 +3,7 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ## In progress
 ## Todo
-- [ ] [Trusted publishing and first release](#trusted-publishing-and-first-release)
+- [ ] [Type check passes in CI](#type-check-passes-in-ci)
 ## Review
 ## Ideas
 - Rows: the label column does not grow for long row labels, so they are clipped (e.g. at font size 11); an auto width or a `label_width` in em. From the gallery worker.
@@ -23,9 +23,7 @@ Goal (owner, 2026-12-18): a first release as fast as possible; minor releases ma
 
 ### Release
 
-#### Trusted publishing and first release
-done when: `publish.yml` builds with `fetch-depth: 0`, `uv build` and `twine check`, then publishes with `id-token: write` and no environment (the owner's PyPI pending publisher has none, 2026-12-18) (YAML in the release worker's hand-over); `docs.yml` deploys the docs; the owner has made the PyPI pending publisher and set the Pages source "GitHub Actions" (owner); a `v0.1.0` GitHub release is published (owner) and `pip install mpltablelayers` works
-- [x] `publish.yml` on trusted publishing (checked with the GitHub workflow schema; first real run at the release)
-- [x] PyPI pending publisher (owner, 2026-12-18)
-- [x] Pages source "GitHub Actions" (owner, 2026-12-18)
-- [ ] `v0.1.0` release and `PYPI_API_TOKEN` deleted (owner)
+#### Type check passes in CI
+done when: the `typecheck` job of `.github/workflows/lint.yml` (`uv run ty check`) passes on main
+- It has failed on most pushes since before 0.1 (69 diagnostics on 31a7bf3, e.g. `index-out-of-bounds` in `periods.py:69` and matplotlib stub mismatches); the prek job passes. Fix real errors, configure `ty` rules or excludes for stub noise.
+- Delete the `PYPI_API_TOKEN` secret, no longer used since trusted publishing (owner).

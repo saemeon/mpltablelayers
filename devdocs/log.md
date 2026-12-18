@@ -142,3 +142,6 @@ Merged: 27 examples in 9 sections in tour order (a first table, selections, head
 
 ## [2026-12-18] done | Gallery polish
 The owner looked at the gallery: ready for 0.1.
+
+## [2026-12-18] done | First release 0.1.0
+`main` pushed by the owner; the coordinator published the GitHub release `v0.1.0` with `gh release create` (notes from the CHANGELOG). The "Publish Package" workflow passed by trusted publishing (42 s); `uv pip install mpltablelayers` in a fresh Python 3.12 environment gives version 0.1.0 with 53 public names; saemeon.github.io/mpltablelayers answers 200. Open: the CI `typecheck` job fails (69 `ty` diagnostics, failing before 0.1 too).
