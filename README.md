@@ -14,7 +14,7 @@ cells by label or position, as in pandas, and put layers on them: shades, outlin
 data bars, footnotes, brackets, notes, even small charts. Each layer is a plain
 matplotlib artist that follows its cells when the figure changes size.
 
-![A table with two header levels, indented rows, shaded rows, data bars, an outline, a footnote and a bracket](https://raw.githubusercontent.com/saemeon/mpltablelayers/main/docs/assets/showcase.png)
+![A table with two header levels, title rows, data bars, an outline, a footnote and a bracket](https://raw.githubusercontent.com/saemeon/mpltablelayers/main/docs/assets/showcase.png)
 
 **Full documentation at [saemeon.github.io/mpltablelayers](https://saemeon.github.io/mpltablelayers/)**
 
@@ -49,8 +49,9 @@ plt.show()
 
 ## Example
 
-The table at the top. A column MultiIndex gives the two header levels; a row
-MultiIndex gives the indented rows. Each further line is one layer.
+The table at the top, in a few lines. The column MultiIndex gives the two header
+levels, the row MultiIndex the title rows. Each line after `mtl.table` adds one
+layer.
 
 ```python
 import matplotlib.pyplot as plt
@@ -59,35 +60,27 @@ import pandas as pd
 import mpltablelayers as mtl
 
 # Sales of a made-up shop chain, in thousands
-rows = pd.MultiIndex.from_tuples(
-    [("North", None), ("North", "Bakery"), ("North", "Café"),
-     ("South", None), ("South", "Bakery"), ("South", "Café")]
-)
-cols = pd.MultiIndex.from_tuples(
-    [("2025", "H1"), ("2025", "H2"), ("2026", "H1"), ("2026", "H2"), ("Growth", "%")]
-)
 sales = pd.DataFrame(
-    [[310, 342, 355, 389, 13.7],
-     [180, 191, 196, 207, 8.4],
-     [130, 151, 159, 182, 20.5],
-     [205, 214, 201, 196, -8.4],
-     [140, 146, 139, 131, -10.3],
-     [65, 68, 62, 65, -4.4]],
-    index=rows, columns=cols,
+    {
+        ("2025", "H1"): [180, 130, 140, 65],
+        ("2025", "H2"): [191, 151, 146, 68],
+        ("2026", "H1"): [196, 159, 139, 62],
+        ("2026", "H2"): [207, 182, 131, 65],
+        ("Growth", "%"): [8.4, 20.5, -10.3, -4.4],
+    },
+    index=pd.MultiIndex.from_product([["North", "South"], ["Bakery", "Café"]]),
 )
 
-fig, ax = plt.subplots(figsize=(6.4, 3.6))
+fig, ax = plt.subplots(figsize=(6, 3.2))
 ax.axis("off")
-t = mtl.table(sales, ax=ax, header=mtl.booktabs, rows=mtl.indented_rows,
+t = mtl.table(sales, ax=ax, header=mtl.booktabs, rows=mtl.title_rows,
               bbox=(0, 0, 1, 1), fontsize=11)
 
-t.rows[("North", None)].shade(facecolor="#e3eef8")
-t.rows[("South", None)].shade(facecolor="#e3eef8")
-t.loc[:, ("Growth", "%")].data_bars(color="#a9c3e3")
-t.loc[("North", "Café"), ("2026", "H2")].outline("ellipse", pad=2, edgecolor="#c0504d")
+t.loc[:, ("Growth", "%")].data_bars()
+t.loc[("North", "Café"), ("2026", "H2")].outline("ellipse", edgecolor="C3")
 t.loc[("South", "Café"), ("2026", "H1")].add_footnote("Closed for six weeks.")
 t.loc["South", :].add_bracket("right", "shrinking", outside=True)
-t.add_note("Source: made-up data.", fontsize=9)
+t.add_note("Source: made-up data.")
 
 plt.show()
 ```

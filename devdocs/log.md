@@ -205,3 +205,6 @@ The README now has badges, a figure at the top (two header levels, indented rows
 
 ## [2026-12-18] decision | Triage of the wrapper feedback (14 points)
 A house-style wrapper on 0.1.1 sent 14 friction points. Grouped into six backlog items under the new topic "Layout control" in ROADMAP.md: sizes in points at draw (points 1, 2, 9, 14), header style options (3, 4, 5), header breaks by default (7, with a Q!), title row options (6, 11), alignment below the tick labels (8), small fixes (10, 12, 13, with a Q). The ideas `label_width=` and "column widths in em" merged into "Sizes in points at draw". Checked: `RowStyle(mode="titles")` differs from "indent" only for a first-level label with its own row; noted as a docstring task.
+
+## [2026-12-18] decision | README example: short code
+Owner: the README figure must come from simple code that shows how little a rich table needs. The example is now 5 data lines, one `mtl.table` call and five one-line layers (data bars, outline, footnote, bracket, note); the row MultiIndex is `from_product`, so the title rows come from the index, and the row shading is gone. Checks: README test passes; prek passes; figure redrawn with `tools/readme_figure.py`.
