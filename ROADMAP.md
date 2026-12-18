@@ -2,8 +2,8 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-## Todo
 - [ ] [Sizes in points at draw](#sizes-in-points-at-draw)
+## Todo
 ## Review
 ## Ideas
 - Rows: an empty row at the end of the data is dropped, so it cannot hold a chart row under the table (the natural use of `add_row_axes`); today a labelled row with blank `formats` does it. From the chart-links worker.
