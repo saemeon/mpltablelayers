@@ -14,5 +14,7 @@ Gotchas, quirks and "deliberate, not a bug". Curated: rewrite entries as things 
 
 ## Docs
 - **sphinx-gallery reads example text as reST, not Markdown.** It copies docstrings, `# %%` text cells and `GALLERY_HEADER.rst` into generated `.rst` pages; MyST applies only to `docs/*.md`.
-- A custom non-affine transform under a `Line2D` keeps the line at its first layout: nothing resets its invalid flag, and affine children send only AFFINE_ONLY, so the cached `TransformedPath` goes stale. Fix: `pass_through = True` and FULL invalidation (private matplotlib API; `brackets.py`). Tests on `get_window_extent` or `get_transform().transform()` recompute and miss this: guard such artists with rendered pixels after a resize.
-- With a function scale, matplotlib caches the view box in scaled coordinates, so stale limits can still draw right until something recomputes them. A test of a refit scale must set the limits after the resize, not only resize (`links.py`).
+
+## Transforms
+- **A custom non-affine transform under a `Line2D` keeps the line at its first layout.** Nothing resets its invalid flag, and affine children send only AFFINE_ONLY, so the cached `TransformedPath` goes stale. Fix: `pass_through = True` and FULL invalidation (private matplotlib API; `brackets.py`). Tests on `get_window_extent` or `get_transform().transform()` recompute and miss this: guard such artists with rendered pixels after a resize.
+- **With a function scale, matplotlib caches the view box in scaled coordinates.** Stale limits can still draw right until something recomputes them, so a test of a refit scale must set the limits after the resize, not only resize (`links.py`).
