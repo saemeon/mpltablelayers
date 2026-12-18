@@ -283,3 +283,6 @@ Label cells pad their text by `LABEL_PAD_EM = 0.5` (header corner cells too), in
 
 ## [2026-12-18] decision | Selections by condition mirror pandas
 Owner: support conditions in selections by mirroring pandas (masks, functions, `pd.col` expressions, `where`), not a Polars expression API; the redundancy is no worse than pandas' own. Phase 1 (loc with functions and expressions, errors instead of silent empty selections) can go into 0.2. Header cells are reached by functions on column labels, as pandas allows in the column position.
+
+## [2026-12-18] decision | Shapes on selections with gaps; Styler a minor route
+Owner: layers on a selection with gaps should offer shape options. Names decided by the coordinator: `per="cell" | "block" | "box"`, default "block" (a rectangular selection keeps its one shape), plus "region" for `outline` (one blocky outline along the cells). The docs lead with selections; the Styler becomes a minor import route, kept apart in `styler.py` (reading) and `_styled.py` (applying through `Selection.set`).

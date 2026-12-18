@@ -29,6 +29,8 @@ done when: `t.loc`, `t.rows` and `t.header` accept what pandas' `.loc` accepts (
 - [ ] Phase 1 (for 0.2): `t.loc`/`t.rows` evaluate functions and `pd.col` expressions in the row position, functions on the labels in the column position (and `t.header`), as pandas; today a function or expression gives an empty selection, silently.
 - [ ] Phase 2: `Selection.where(cond)`: an expression or boolean Series is a row condition on the selected cells; a boolean DataFrame is a per-cell mask; a function returns either. Raise where pandas fails silently (a MultiIndex top-level `pd.col` in `where`).
 - [ ] Phase 3: layers (`shade`, `outline`, `rule`, `heat`, ...) draw one shape per cell when a selection has gaps; the highlight family becomes shortcuts over `where`.
+- [ ] Phase 3 shape options: `per="cell" | "block" | "box"` (default "block": a rectangular selection keeps one shape), and for `outline` also "region" (one blocky outline along the selected cells).
+- [ ] Phase 4: the docs lead with selections; the Styler gets one short page as an import route for existing pandas styles. `styler.py` reads and `_styled.py` applies through `Selection.set`; nothing else knows the Styler.
 - [ ] Owner (2026-12-18): mirror pandas only; no Polars expression API. Findings in `devdocs/memory.md` ("pd.col").
 
 ### Other table outputs
