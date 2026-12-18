@@ -214,3 +214,6 @@ Owner answers on the wrapper feedback: header breaks on by default when `mtl.tab
 
 ## [2026-12-18] decision | Cell axes frameless by default
 Owner: an axes from `add_axes`, `add_row_axes` or `add_column_axes` has no frame, ticks or face by default, like the `cell_*` charts; `frameless=False` opts out for a normal axes. No custom Axes subclass (other code and styling libraries expect a plain axes). Replaces the opt-in `frameless=True` decided earlier today. A change to 0.1 behaviour, allowed in alpha.
+
+## [2026-12-18] decision | Cell axes option: axis_off=True
+Owner: the option is `axis_off=True` by default, `axis_off=False` for a normal axes. "frameless" was the wrong word: in matplotlib the frame (`frameon`) is the axes patch, while the option turns the axis off (`set_axis_off`). Considered: `axis=True` to opt in; the owner preferred `axis_off`.
