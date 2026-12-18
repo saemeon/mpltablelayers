@@ -9,7 +9,7 @@ Styled overlay layers (span cells, background shading, multi-level headers) on t
 
 ## Commands
 - Tests: `uv run pytest -q`
-- Lint: `uv run prek run --all-files` (fails on old files until the ROADMAP item "Clean lint" is done; workers lint their own files with `--files`)
+- Lint: `uv run prek run --all-files`
 - Docs: `uv run sphinx-build -W --keep-going -b html docs docs/_build/html` (strict; runs every example); view with `python3 -m http.server 8001 --directory docs/_build/html`
 - Example PNGs without the docs build: `uv run --with blume --with plottable python examples/run_all.py` (writes `examples/output/`, gitignored)
 
