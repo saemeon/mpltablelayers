@@ -184,3 +184,6 @@ Owner: a public function whose first parameter is a selection or a table has a m
 
 ## [2026-12-18] done | Data bars and icons
 Merged `cellmarks.py` (`data_bars`, `add_icons`, `delta_arrows`, with `Selection` methods), 27 tests in `tests/test_cellmarks.py` on matplotlib and blume, example `layers/plot_5_data_bars_icons.py`; a scratch `tests/_tmp_t.py` of the worker went to `tmp/`. Checks by the coordinator: pytest 582 passed; ty passes; prek passes; strict Sphinx build 28 of 28; the example page viewed.
+
+## [2026-12-18] done | llms.txt for agents
+The docs build writes `llms.txt`, `llms-full.txt` and a Markdown copy of each page with sphinx-llm 1.2.0 (`sphinx_llm.txt`; `sphinx-llms-txt` is deprecated in its favour). llms.txt is the llmstxt.org proposal (v2.1), served from the site root by GitHub Pages. Timing pages, genindex and search are excluded; `llms_txt_details` gives the core API in a paragraph. A logging filter in `conf.py` drops only the Markdown builder's "unknown node type" warnings, so the strict build stays strict otherwise. Checks: strict build exit 0, 28 of 28 examples; llms.txt lists 42 pages; llms-full.txt 145 kB.

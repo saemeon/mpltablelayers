@@ -1,5 +1,6 @@
 """Sphinx configuration for the mpltablelayers documentation."""
 
+import logging
 import sys
 from importlib.metadata import version as _version
 from pathlib import Path
@@ -18,6 +19,7 @@ extensions = [
     "numpydoc",
     "sphinx.ext.autodoc",
     "sphinx_gallery.gen_gallery",
+    "sphinx_llm.txt",
 ]
 
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
@@ -63,3 +65,36 @@ html_theme_options = {
     "show_toc_level": 2,
 }
 html_static_path = []
+
+# llms.txt (llmstxt.org): an index and a Markdown copy of each page for agents;
+# llms-full.txt holds all pages in one file
+llms_txt_full_build = True
+llms_txt_exclude = ["sg_execution_times", "**/sg_execution_times", "genindex", "search"]
+llms_txt_description = "Tables for matplotlib, built from layers"
+llms_txt_details = (
+    "Install with `pip install mpltablelayers` and import it as "
+    "`import mpltablelayers as mtl`. `mtl.table(df, ax=ax)` draws a pandas "
+    "DataFrame (or a Styler) and returns a `Table`. `t.loc`, `t.iloc`, `t.cells` "
+    "and `t.rows` select cells as a `Selection`; every element on the table is a "
+    "plain matplotlib artist on `Selection.transform`. Every public function "
+    "whose first argument is a selection or a table is also a method of the "
+    "same name: `mtl.shade(sel)` is `sel.shade()`. The API page lists every "
+    "public name; the gallery shows each feature as runnable code."
+)
+
+
+class _MarkdownNodeFilter(logging.Filter):
+    """Drop "unknown node type" warnings of the Markdown copy for llms.txt.
+
+    sphinx-llm builds the Markdown pages with sphinx-markdown-builder, which skips
+    nodes it cannot write (gallery images, abbreviations, numpydoc classifiers)
+    with a warning. The HTML build is unaffected, so the strict build drops only
+    these.
+    """
+
+    def filter(self, record):
+        return "unknown node type" not in record.getMessage()
+
+
+def setup(app):
+    logging.getLogger("sphinx.sphinx.util.docutils").addFilter(_MarkdownNodeFilter())

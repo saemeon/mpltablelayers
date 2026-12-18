@@ -9,6 +9,8 @@
 
 Sphinx with sphinx-gallery and the pydata-sphinx-theme. `docs/conf.py` holds the configuration. Pages in `docs/*.md` are Markdown (myst-parser); `docs/api.md` renders the docstrings with autodoc and numpydoc. Build: `uv run sphinx-build -W --keep-going -b html docs docs/_build/html` (strict: a warning fails the build). `.github/workflows/docs.yml` runs the same build and deploys `docs/_build/html` to GitHub Pages on a push to main.
 
+For agents, the build also writes `llms.txt` (an index, llmstxt.org), `llms-full.txt` (all pages in one file) and a Markdown copy of each page (`page.html.md`, `page.md`), with the extension `sphinx_llm.txt` (sphinx-llm). Its Markdown builder warns "unknown node type" for nodes it skips (gallery images, abbreviations, numpydoc classifiers); a filter in `conf.py` drops only these warnings. The description at the top of `llms.txt` is `llms_txt_details` in `conf.py`: update it when the core API changes.
+
 ## Gallery
 
 sphinx-gallery (`docs/conf.py` → `sphinx_gallery_conf`) runs every `plot_*.py` under `examples/` recursively and writes the pages to `docs/auto_examples/` (generated, gitignored). One subfolder is one section. Sections follow `subsection_order` in `docs/conf.py`, a tour from a first table to other back ends; a new folder must be added there. Examples within a section sort by file name (`FileNameSortKey`). The scraper `docs/_scraper.py` saves each figure with `bbox_inches="tight"`, so the cards show little empty space.
