@@ -2,10 +2,10 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
+- [ ] [Title row options](#title-row-options)
+- [ ] [Header style options](#header-style-options)
 ## Todo
 - [ ] [Sizes in points at draw](#sizes-in-points-at-draw)
-- [ ] [Header style options](#header-style-options)
-- [ ] [Title row options](#title-row-options)
 ## Review
 ## Ideas
 - Rows: an empty row at the end of the data is dropped, so it cannot hold a chart row under the table (the natural use of `add_row_axes`); today a labelled row with blank `formats` does it. From the chart-links worker.
