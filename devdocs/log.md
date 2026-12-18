@@ -248,3 +248,6 @@ Checks by the coordinator after merging both: pytest 766 passed; ty passes; prek
 
 ## [2026-12-18] decision | Sizes in points at draw: design approved
 Owner approved `devdocs/design-sizes-at-draw.md` (worker worktree): one size record per table, turned into cell sizes at each draw; em = the base font size (`fontsize=`, else 10 pt); rows 1.2 em. Choices: F1 keep both modes (with `bbox=` rows fill the box, without it rows keep points); G1 the larger of a set height and the text height wins; labels always fit their texts, also shrinking and under the auto font size (A1), plus a `label_width=` keyword in em on `mtl.table` (L2), sharing one implementation with `set(width=)`; P1 `pad` in em (hard cut); no `row_height=` keyword. Expected output changes: rows 12 to 13.2 pt with `fontsize`, label and data widths, multi-line rows, title pads.
+
+## [2026-12-18] decision | Other table outputs: scope
+Owner: after 0.2, design exports of a table to other tools (house-package exporter first; HTML, Excel and dashboard tables as candidates). An export covers structure and cell styling; layers may be rudimentary or left out, since going beyond other tools is the reason for a matplotlib base. The internal description of the table stores whatever an export can use. Backlog item "Table outputs design".
