@@ -208,3 +208,6 @@ A house-style wrapper on 0.1.1 sent 14 friction points. Grouped into six backlog
 
 ## [2026-12-18] decision | README example: short code
 Owner: the README figure must come from simple code that shows how little a rich table needs. The example is now 5 data lines, one `mtl.table` call and five one-line layers (data bars, outline, footnote, bracket, note); the row MultiIndex is `from_product`, so the title rows come from the index, and the row shading is gone. Checks: README test passes; prek passes; figure redrawn with `tools/readme_figure.py`.
+
+## [2026-12-18] decision | Layout control: three answers; scope stays
+Owner answers on the wrapper feedback: header breaks on by default when `mtl.table` expands columns, with a `breaks=` keyword; cell properties get one general `Selection.set` (styles apply theirs through it, Styler styles too) instead of a keyword per need; `add_axes` gets `frameless=True`. The owner first put "Layout control" into the 0.2 scope, then withdrew it as a mistake: it stays its own topic, in the backlog.
