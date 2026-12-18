@@ -2,16 +2,14 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
+- [ ] [Chart row under the table](#chart-row-under-the-table)
+- [ ] [Ideas cleanup](#ideas-cleanup)
+- [ ] [Highlight family](#highlight-family)
+- [ ] [More gallery examples](#more-gallery-examples)
 - [ ] [Sizes in points at draw](#sizes-in-points-at-draw)
 ## Todo
 ## Review
 ## Ideas
-- Rows: an empty row at the end of the data is dropped, so it cannot hold a chart row under the table (the natural use of `add_row_axes`); today a labelled row with blank `formats` does it. From the chart-links worker.
-- Gallery: a test that each example's built page has one image per figure; splitting one figure over several `# %%` cells silently loses later layers. From the chart-links worker.
-- Layers: brackets and badges are tested on matplotlib only, not on plottable. From the brackets worker.
-- Docs: `devdocs/design-table-object.md` still describes the old helpers (module table, `make_table` as a thin wrapper); mark it as history or update it to `mtl.table`. From the hard-cut worker.
-- Layers: `map_cells` skips cells without a value, so a missing value in a selection stays unshaded; a keyword such as `skip_missing=False` would draw on them too. Public API, so not built. From the layers worker.
-- Layers: `sel.transform` is the union box, so one patch on a selection that skips title or empty rows also covers them; a per-cell form (`map_cells`) is the answer, and the gallery should show it. From the placement worker.
 
 ## Topics
 
@@ -28,6 +26,35 @@ done when: row heights and column widths are kept in points or em and laid out a
 - [ ] Column widths in em or points that stay fixed on resize (was an idea).
 - [ ] `set(height=)` reads its base from a row that `set` has not touched, and `align_below` sets cell heights itself, so the base differs after `align_below`; take the row heights recorded in `Table._row_heights` over here. From the Selection.set worker.
 - [ ] The `pad` of a title text is a fraction of the first column's width; give text pads in em or points. From the title-rows worker.
+
+### Uses of the core
+Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.
+
+#### Chart row under the table
+done when: an empty row at the end of the data is kept as a drawn row, and a gallery example draws a chart in it with `add_row_axes`, aligned with the columns
+- [ ] An empty last row (e.g. `("_", None)` or a key without values) is kept, not dropped, so it can hold a chart row (was an idea, from the chart-links worker).
+- [ ] Gallery example: a trend line or bars in the last row, on the column centres; the row can be taller with `set(height=)`.
+
+#### Ideas cleanup
+done when: each point below is done, with a test where it is code
+- [ ] A test that each example's built page has one image per figure (splitting one figure over several `# %%` cells loses later layers).
+- [ ] Brackets and badges tested on plottable.
+- [ ] `devdocs/design-table-object.md` marked as history where it describes the old helpers, with a pointer to `mtl.table`.
+- [ ] `map_cells(..., na_action=)` in pandas' vocabulary (`DataFrame.map`): `"ignore"` (the default, today's behaviour) skips cells without a value, `None` draws on them too.
+- [ ] The gallery shows one shape per cell for a selection that skips title or empty rows (check `layers/plot_4_selection_gaps.py` first; extend it if needed).
+
+#### Highlight family
+done when: `highlight_max`, `highlight_min`, `highlight_between` and `highlight_null` (pandas `Styler` names) work on a selection, with `axis=` as in pandas, each a configuration of the base layers, with a gallery example
+- [ ] Each shades (or with `props` outlines) the matching cells, one layer per cell; functions and `Selection` methods.
+
+#### More gallery examples
+done when: at least five new examples, each showing a use the core makes easy, with made-up neutral data
+- [ ] Zebra stripes with `t.rows[::2]` (or the cleanest selector) and `set`.
+- [ ] A correlation matrix with circles sized by value (`map_cells` with a shape).
+- [ ] A schedule (Gantt-like) table: bars across month columns in each row with `add_row_axes`.
+- [ ] Two tables with `add_connection` lines between matching rows (a rank change).
+- [ ] Small multiples: several small tables in one figure.
+- [ ] Two new cell charts for `plot_column`: `cell_winloss` (a win/loss strip) and `cell_bullet` (a bullet chart), in the `cell_*` family.
 
 ### Other table outputs
 After 0.2 (owner, 2026-12-18). Besides the matplotlib figure, export a table to other tools; the house-package exporter comes first.

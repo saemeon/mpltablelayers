@@ -251,3 +251,6 @@ Owner approved `devdocs/design-sizes-at-draw.md` (worker worktree): one size rec
 
 ## [2026-12-18] decision | Other table outputs: scope
 Owner: after 0.2, design exports of a table to other tools (house-package exporter first; HTML, Excel and dashboard tables as candidates). An export covers structure and cell styling; layers may be rudimentary or left out, since going beyond other tools is the reason for a matplotlib base. The internal description of the table stores whatever an export can use. Backlog item "Table outputs design".
+
+## [2026-12-18] decision | Uses of the core: four items, names
+Owner: expand the gallery and build what the ideas need, during 0.2. All six ideas became items: a chart row under the table (empty last row kept), an ideas cleanup, a highlight family, more gallery examples. Names decided by the coordinator: `highlight_max`, `highlight_min`, `highlight_between`, `highlight_null` with `axis=` (pandas `Styler`); `map_cells(..., na_action=)` with `"ignore"` as default (pandas `DataFrame.map`); `cell_winloss`, `cell_bullet` (the `cell_*` family).
