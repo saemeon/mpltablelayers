@@ -199,6 +199,12 @@ class Selection:
 
         return layers.heat(self, *args, **kwargs)
 
+    def add_axes(self, *args: Any, **kwargs: Any) -> Any:
+        """Add an axes over the selection; see `mpltablelayers.add_axes`."""
+        from . import cellaxes
+
+        return cellaxes.add_axes(self, *args, **kwargs)
+
 
 class Indexer:
     """Make a selector usable with square brackets, as ``spec_loc[key]``.

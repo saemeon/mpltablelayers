@@ -11,6 +11,7 @@ Every public name is importable from `mpltablelayers`.
 ```{eval-rst}
 .. autofunction:: table
 .. autoclass:: Table
+   :members: wrap
 ```
 
 ### Table builder
@@ -83,6 +84,13 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 .. autoclass:: CellStyle
 ```
 
+## Alignment
+
+```{eval-rst}
+.. autofunction:: align_below
+.. autofunction:: align_beside
+```
+
 ## Span cells
 
 ```{eval-rst}
@@ -119,6 +127,19 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 .. autofunction:: add_note
 .. autofunction:: annotate
 .. autofunction:: selection_transform
+```
+
+## Charts in cells
+
+`sel.add_axes(pad=0, **kwargs)` is `add_axes(sel, ...)`. `t.plot(col, fn, **kwargs)` is `plot_column(t, col, fn, **kwargs)`.
+
+```{eval-rst}
+.. autofunction:: add_axes
+.. autofunction:: plot_column
+.. autofunction:: cell_bar
+.. autofunction:: cell_sparkline
+.. autofunction:: cell_dot
+.. autofunction:: cell_range
 ```
 
 ## Cell styling

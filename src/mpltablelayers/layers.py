@@ -494,6 +494,10 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
     """
     table = _table(selection)
     corner = table.backend.cell(min(selection.rows), min(selection.cols))
+    if not hasattr(corner, "visible_edges"):
+        # plottable's cells are no artists: no edges, fill or text to copy
+        msg = "span needs a table drawn by mtl.table; on plottable, use shade"
+        raise TypeError(msg)
     edges = _EDGE_NAMES.get(corner.visible_edges, corner.visible_edges)
     edgecolor = corner.get_edgecolor() if set(edges) >= set("BRTL") else "none"
     rect_props = {

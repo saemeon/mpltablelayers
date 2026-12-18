@@ -4,11 +4,21 @@
 from ._spec import Region, TableSpec, Track
 from ._table import Table
 from ._table import table as _table_function
+from ._version import __version__ as __version__
+from .align import align_below, align_beside
 from .annotations import (
     CellEllipse,
     add_plottable_cell_annotation,
     add_table_arrow_annotation,
     add_table_cell_annotation,
+)
+from .cellaxes import (
+    add_axes,
+    cell_bar,
+    cell_dot,
+    cell_range,
+    cell_sparkline,
+    plot_column,
 )
 from .grid import Selection
 from .headers import HeaderLayout, HeaderStyle, booktabs, boxed, breaks, expand, grouped
@@ -83,10 +93,17 @@ __all__ = [
     "TableSpec",
     "TextLayer",
     "Track",
+    "add_axes",
     "add_note",
     "add_patch",
+    "align_below",
+    "align_beside",
     "annotate",
     "booktabs",
+    "cell_bar",
+    "cell_dot",
+    "cell_range",
+    "cell_sparkline",
     "boxed",
     "breaks_empty_labels",
     "breaks_frequency",
@@ -102,6 +119,7 @@ __all__ = [
     "map_cells",
     "parse_period",
     "plain_header",
+    "plot_column",
     "read_styler",
     "rule",
     "selection_transform",

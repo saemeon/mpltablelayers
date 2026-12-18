@@ -20,13 +20,29 @@ W, H = 400, 300
 PT = 100 / 72
 
 
-@pytest.fixture
-def drawn():
+def _backend_param(name):
+    """A back-end parameter, skipped with a reason if its package is missing."""
+    if name == "matplotlib":
+        return pytest.param(name)
+    try:
+        __import__(name)
+    except ImportError:
+        mark = pytest.mark.skip(reason=f"{name} is not installed (uv sync --group doc)")
+        return pytest.param(name, marks=mark)
+    return pytest.param(name)
+
+
+# Every layer test runs on matplotlib's and on blume's table: one implementation.
+BACKENDS = [_backend_param("matplotlib"), _backend_param("blume")]
+
+
+@pytest.fixture(params=BACKENDS)
+def drawn(request):
     fig = plt.figure(figsize=(4, 3), dpi=100)
     ax = fig.add_axes((0, 0, 1, 1))
     ax.axis("off")
     data = pd.DataFrame({"a": [1.0, 2.0], "b": [3.0, None]}, index=["x", "y"])
-    t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+    t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), backend=request.param)
     fig.canvas.draw()
     yield t, fig, ax
     plt.close(fig)
@@ -382,8 +398,8 @@ def test_table_add_note_delegates(drawn):
 # Selections with gaps (title rows between the selected cells)
 
 
-@pytest.fixture
-def titled():
+@pytest.fixture(params=BACKENDS)
+def titled(request):
     fig = plt.figure(figsize=(4, 3), dpi=100)
     ax = fig.add_axes((0, 0, 1, 1))
     index = pd.MultiIndex.from_tuples(
@@ -391,7 +407,7 @@ def titled():
     )
     data = pd.DataFrame({"Q1": [1.0, 2.0, 3.0, 4.0], "Q2": [5.0, 6, 7, 8]}, index=index)
     # 7 drawn rows (header, title, 2 body, title, 2 body) of 300 / 7 px, 3 columns
-    t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+    t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), backend=request.param)
     fig.canvas.draw()
     yield t, fig
     plt.close(fig)

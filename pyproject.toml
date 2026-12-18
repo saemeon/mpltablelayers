@@ -1,7 +1,7 @@
 [project]
 name = "mpltablelayers"
 dynamic = ["version"]
-description = "Styled table layers for matplotlib"
+description = "Tables for matplotlib, built from layers"
 keywords = ["matplotlib", "table", "matplotlib-table"]
 classifiers = [
     "Programming Language :: Python :: 3.10",

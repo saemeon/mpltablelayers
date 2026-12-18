@@ -2,7 +2,6 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Layers module](#layers-module)
 ## Todo
 - [ ] [Gallery polish](#gallery-polish)
 ## Review
@@ -11,6 +10,7 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - [ ] [Header module](#header-module)
 - [ ] [Row label module](#row-label-module)
 ## Ideas
+- Core: a per-column display format in `table()` (e.g. `formats={"Trend": ""}`), so list-valued columns do not draw `str(list)` at build; today `t.plot` blanks the covered texts. From the charts worker.
 - Layers: `map_cells` skips cells without a value, so a missing value in a selection stays unshaded; a keyword such as `skip_missing=False` would draw on them too. Public API, so not built. From the layers worker.
 - Core: a `Table.artists` list (or a dict per style) for the artists that styles and layers add, so users can restyle or remove them; today the header/row styles tag them with gids. From the header/row worker.
 - Core: `table(..., fontsize=)` should turn matplotlib's auto font size off, as `ax.table` users expect; today auto size shrinks every cell to fit the longest label of a narrow label column. From the header/row worker.
@@ -18,7 +18,12 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - Layers: `sel.transform` is the union box, so one patch on a selection that skips title or empty rows also covers them; a per-cell form (`map_cells`) is the answer, and the gallery should show it. From the placement worker.
 - Core: `_styled.apply` sets Styler styles on matplotlib cells directly; once `Selection.set` exists (design note section 7), route it through `.set`, so Styler styles and user `.set` calls work together and are recorded. From the Styler worker.
 - Core: column widths in em or points that stay fixed when the figure is resized (today widths are axes fractions, so a row-label column set in em is converted once at build). From the header/row worker.
-- First PyPI release and a deployed docs site: the README says `pip install mpltablelayers` and links saemeon.github.io/mpltablelayers, but the package is not on PyPI and the docs URL returns 404.
+- First PyPI release and a deployed docs site: the README says `pip install mpltablelayers` and links saemeon.github.io/mpltablelayers, but the package is not on PyPI and the docs URL returns 404. `publish.yml` uses an API token and checks out without tags (setuptools-scm would build `0.0.post32`); the release worker proposes trusted publishing with `fetch-depth: 0` (YAML in its hand-over). Owner steps: a pending publisher on PyPI (project `mpltablelayers`, workflow `publish.yml`, environment `pypi`), a GitHub environment `pypi`, Pages source "GitHub Actions", then a `v0.1.0` release; delete `PYPI_API_TOKEN` after.
+- Layers: `span` on a header with `booktabs` hides the top rule, because the span draws above the table. From the layers worker.
+- Placement: a full-row selector (e.g. `t.rows["Cheese"]`) that includes the label column; today `t.loc[row, :]` is body cells only, and the full row needs `t.cells[drawn_row, :]`. From the layers worker.
+- Rows: `""` row labels are read as empty rows, so a frame with repeated `""` labels loses rows in `t.data`; give a clear error or a line in `devdocs/memory.md`. From the layers worker.
+- Docs: the API page lists only `Table.wrap`; the selectors and `add_note` need entries. From the layers worker.
+- API: the old helpers (`add_table_multispan_cell`, `add_table_cell_annotation`, `add_plottable_*`, `CellEllipse`, `SpanCell`) are still exported but no longer in the gallery; keep, deprecate or drop before 0.1. From the layers worker.
 
 ## Topics
 
@@ -41,21 +46,6 @@ done when: a row MultiIndex gives indent, parent rows, title rows and empty rows
 - [x] Pure part (no matplotlib): `rows.py` (`RowLayout.from_frame`, `RowStyle`, presets `indent`, `titles`, `columns`), 19 tests (checked by the coordinator 2026-12-18); branch `claude/row-layout-b1b25f`, take only `rows.py` and `tests/test_rows.py`
 - [x] Drawing part and gallery section: `table(..., header=, header_layout=, rows=)`, private `_styles.py`, presets drawn as artists on `Selection.transform`, gallery sections `examples/header_styles/` and `examples/row_styles/`; checked by the coordinator 2026-12-18
 
-#### Layers module
-done when: on top of the layout core, five base layers (`PatchLayer`, `PathLayer`, `TextLayer`, `AxesLayer`, `LinkLayer`) and a per-cell `map`; in 0.1 these configurations: shade, span, ellipse, circle, box and rounded box via `Selection.add_patch(...)`, rules, heat colouring, a note below the table; `Selection.annotate(text, ...)` as matplotlib's `annotate`; all on matplotlib and blume, shapes also on wrapped plottable tables; gallery section "Layers" shows each method and the same result built from a base layer
-- [x] On matplotlib tables from `mtl.table`: `layers.py` with the five base layers, `LayerGroup`, `map_cells` (named so, not `map`), the 0.1 configurations, `Selection` delegates and `Table.add_note`; gallery section `examples/layers_core/`; 412 tests and strict Sphinx build checked by the coordinator 2026-12-18
-- [ ] On blume tables, and shapes on wrapped plottable tables (not checked yet)
-- [ ] One gallery section: today "Layers" (old `examples/layers/`) and "Layers on a table" (`examples/layers_core/`) sit side by side
-- Owner decisions 2026-12-18: brainstorm plan accepted (`devdocs/brainstorm-layers.md` sections 2, 3, 5); cell fills drawn by the back end (z-order option B).
-- Later (Backlog after 0.1): data bars, icon sets and delta arrows, row lines and column bars with `x="centers"`, footnote marks with a note list, brackets and braces, swatches and connectors to a chart, badges.
-- Source: mpltablelayers `SpanCell`, `annotations.py`, `plottable_compat.py`
-
-#### Charts in cells
-done when: an axes can cover a cell or a span of cells (an `AxesLayer` on the layout core) selected by key, by content or by drawn position, and follows layout changes; gallery section "Charts in cells" (sparkline, bar, shared scale)
-
-#### Table aligned to an axes
-done when: a table can sit below an x axis with column edges in data units (dates too), and next to a y axis with rows matching bars; both follow resizing and limit changes; gallery section "Alignment"
-
 #### Styler module
 done when: a pandas Styler gives colours, bold, italic, text colour, alignment, formats and hidden rows/columns; unknown CSS warns; gallery section "pandas Styler"
 - [x] Pure part (no matplotlib): `styler.py` (`read_styler`, `StyledTable`, `CellStyle`, helpers), 79 tests (checked by the coordinator 2026-12-18); take only `styler.py` and `tests/test_styler.py`.
@@ -71,11 +61,3 @@ done when: every gallery example follows the "Data and look" rules in `devdocs/a
 #### Clean lint
 done when: `uv run prek run --all-files` passes with no changes
 - ruff: 4 check errors (E731 in `examples/plot_hierarchical_header_with_logo.py`, E501 in `examples/run_all.py`, I001 in `annotations.py` and `table.py`); 5 files to reformat. Pre-commit pins ruff v0.9.0; the lock has 0.15.6.
-
-### Library standards
-
-#### Library packaging basics
-done when: `src/mpltablelayers/py.typed` ships in the wheel, `CHANGELOG.md` exists in keep-a-changelog format, and a smoke test imports every name in `__all__`
-- [ ] `py.typed`
-- [ ] `CHANGELOG.md`
-- [ ] smoke test over `__all__`

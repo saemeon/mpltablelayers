@@ -6,8 +6,9 @@ top, as in `TableSpec`.
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable, Sequence
-from typing import Protocol
+from typing import Any, Protocol
 
 from matplotlib.artist import Artist
 from matplotlib.axes import Axes
@@ -19,7 +20,14 @@ from matplotlib.transforms import Bbox, Transform
 from . import _hooks
 from ._spec import TableSpec
 
-__all__ = ["FILL_ZORDER", "TABLE_ZORDER", "Backend", "MatplotlibBackend"]
+__all__ = [
+    "FILL_ZORDER",
+    "TABLE_ZORDER",
+    "Backend",
+    "BlumeBackend",
+    "MatplotlibBackend",
+    "PlottableBackend",
+]
 
 # A patch (zorder 1) or line (2) placed on a selection without a zorder sits
 # between the cell fills and the cell texts; a text (3) sits above both.
@@ -53,8 +61,8 @@ class Backend(Protocol):
         """Run `func` each time the cells are placed."""
 
 
-class _BackFillCell(Cell):
-    """A cell that leaves its fill to the back end."""
+class _BackFill:
+    """Mixin for a cell that leaves its fill to the back end."""
 
     def draw(self, renderer) -> None:
         # Patch.draw reads the private _facecolor; the public colour stays as set
@@ -64,6 +72,10 @@ class _BackFillCell(Cell):
             super().draw(renderer)
         finally:
             self._facecolor = face
+
+
+class _BackFillCell(_BackFill, Cell):
+    """A matplotlib cell that leaves its fill to the back end."""
 
 
 class _HookedTable(_MplTableBase):
@@ -123,6 +135,12 @@ class MatplotlibBackend:
         self.artist: _HookedTable | None = None
         self.fills: _CellFills | None = None
 
+    def _table_class(self) -> type:
+        return _HookedTable
+
+    def _add_table(self, ax: Axes, table: Artist) -> None:
+        ax.add_table(table)
+
     def build(
         self,
         spec: TableSpec,
@@ -138,7 +156,7 @@ class MatplotlibBackend:
     ) -> _HookedTable:
         """Draw the table in `ax`; other keyword arguments go to `Table`."""
         n_rows, n_cols = spec.shape
-        table = _HookedTable(ax, loc, bbox, **kwargs)
+        table = self._table_class()(ax, loc, bbox, **kwargs)
         table.edges = edges
         table.set_zorder(TABLE_ZORDER)
         height = table._approx_text_height()
@@ -155,7 +173,7 @@ class MatplotlibBackend:
                 )
         if fontsize is not None:
             table.set_fontsize(fontsize)
-        ax.add_table(table)
+        self._add_table(ax, table)
         self.artist = table
         self.fills = _CellFills(table)
         ax.add_artist(self.fills)
@@ -186,3 +204,159 @@ class MatplotlibBackend:
     def on_layout(self, func: Callable[[], None]) -> None:
         """Run `func` each time the table has placed its cells."""
         _hooks.on_layout(self.artist, func)
+
+
+@functools.cache
+def _blume_classes() -> tuple[type, type]:
+    """Return the cell and table classes of the blume back end."""
+    try:
+        from blume import table as blume_table
+    except ImportError as err:
+        msg = "backend='blume' needs the blume package: pip install blume"
+        raise ImportError(msg) from err
+
+    class _BlumeCell(_BackFill, blume_table.Cell):
+        """A blume cell with matplotlib's cell interface, which the styles use.
+
+        blume pads a text by a multiple of the font size and aligns it by ``loc``
+        at each draw; here the text's own alignment counts, as in matplotlib, and
+        ``PAD`` (a fraction of the cell width) replaces blume's pad once set.
+        """
+
+        def __init__(self, *args: Any, loc: str | None = None, **kwargs: Any):
+            super().__init__(*args, loc=loc, **kwargs)
+            self._text.set_horizontalalignment(self._loc)
+            self._mtl_pad: float | None = None
+
+        def get_text(self) -> Any:
+            """Return the cell's text artist."""
+            return self._text
+
+        @property
+        def PAD(self) -> float:  # noqa: N802 (matplotlib's name)
+            """Space between the text and the edge, as a fraction of the width."""
+            if self._mtl_pad is not None:
+                return self._mtl_pad
+            width = self.get_window_extent().width
+            return self._get_horizontal_pad() / width if width else 0.0
+
+        @PAD.setter
+        def PAD(self, value: float) -> None:  # noqa: N802
+            self._mtl_pad = value
+            self.stale = True
+
+        def _get_horizontal_pad(self) -> float:
+            if self._mtl_pad is None:
+                return super()._get_horizontal_pad()
+            return self._mtl_pad * self.get_window_extent().width
+
+        def _set_text_position(self, renderer) -> None:
+            x0, y0, width, height = self.get_window_extent(renderer).bounds
+            ha = self._text.get_horizontalalignment()
+            pad = self._get_horizontal_pad()
+            x = {"left": x0 + pad, "center": x0 + width / 2}.get(ha, x0 + width - pad)
+            self._text.set_verticalalignment("center_baseline")
+            self._text.set_position((x, y0 + height / 2))
+
+    class _BlumeTable(blume_table.Table):
+        """A blume table that runs its layout callbacks and leaves fills out."""
+
+        _mtl_runs_hooks = True
+
+        def add_cell(self, row: int, col: int, *args, **kwargs) -> _BlumeCell:
+            cell = _BlumeCell((0, 0), *args, visible_edges=self.edges, **kwargs)
+            self[row, col] = cell
+            return cell
+
+        def _update_positions(self, renderer) -> None:
+            super()._update_positions(renderer)
+            _hooks.run_hooks(self)
+
+    return _BlumeCell, _BlumeTable
+
+
+class BlumeBackend(MatplotlibBackend):
+    """Back end for blume's `Table`, a fork of matplotlib's.
+
+    It draws as `MatplotlibBackend` does; blume keeps its own auto font size and
+    text padding.
+    """
+
+    def _table_class(self) -> type:
+        return _blume_classes()[1]
+
+    def _add_table(self, ax: Axes, table: Artist) -> None:
+        # Axes.add_table accepts only matplotlib's Table
+        ax.add_artist(table)
+
+
+class _PlottableLayout(Artist):
+    """Run the layout callbacks of a plottable table when its axes draws.
+
+    plottable places its cells once, in data coordinates. Callbacks that fit an
+    element in display coordinates (a round box) still need each draw.
+    """
+
+    zorder = float("-inf")
+
+    def __init__(self, table: Any) -> None:
+        super().__init__()
+        self.table = table
+        self.callbacks: list[Callable[[], None]] = []
+        self.set_in_layout(False)
+
+    def draw(self, renderer) -> None:
+        for func in self.callbacks:
+            func()
+        self.stale = False
+
+
+class PlottableBackend:
+    """Back end that wraps a table plottable drew.
+
+    Drawn row 0 is plottable's column-label row, drawn row ``r + 1`` its data row
+    ``r``; drawn column 0 is its index column. Column groups are not part of the
+    grid.
+
+    Attributes
+    ----------
+    table : plottable.Table
+        The wrapped table.
+    artist : matplotlib.artist.Artist
+        An empty artist in the table's axes that runs the layout callbacks.
+    """
+
+    def __init__(self, table: Any) -> None:
+        self.table = table
+        # plottable inverts the y axis; TransformedBbox keeps (0, 0) of a
+        # selection at its bottom left on screen all the same
+        self.artist = _PlottableLayout(table)
+        table.ax.add_artist(self.artist)
+
+    def build(self, *args: Any, **kwargs: Any) -> Artist:
+        """Fail: a plottable table is wrapped, not built."""
+        msg = "plottable tables are wrapped, not built: use Table.wrap"
+        raise NotImplementedError(msg)
+
+    def cell(self, row: int, col: int) -> Any:
+        """Return plottable's cell at a drawn position."""
+        if row == 0:
+            return self.table.col_label_row.cells[col]
+        return self.table.cells[row - 1, col]
+
+    def bounds(self, row: int, col: int) -> Bbox:
+        """Return the bounds of a drawn cell, in data coordinates."""
+        cell = self.cell(row, col)
+        return Bbox.from_bounds(cell.x, cell.y, cell.width, cell.height)
+
+    def get_transform(self) -> Transform:
+        """Return the table's transform (the data coordinates of its axes)."""
+        return self.table.ax.transData
+
+    def layout(self, renderer) -> None:
+        """Run the layout callbacks; plottable's cells do not move."""
+        self.artist.draw(renderer)
+
+    def on_layout(self, func: Callable[[], None]) -> None:
+        """Run `func` each time the table's axes draws."""
+        self.artist.callbacks.append(func)

@@ -13,9 +13,9 @@ from matplotlib.axes import Axes
 from matplotlib.transforms import Bbox, BboxTransformTo, Transform, TransformedBbox
 
 from . import _styled, grid
-from ._backend import Backend, MatplotlibBackend
+from ._backend import Backend, BlumeBackend, MatplotlibBackend, PlottableBackend
 from ._spec import Region, TableSpec
-from .headers import HeaderLayout, HeaderStyle
+from .headers import HeaderLayout, HeaderSpan, HeaderStyle
 from .rows import RowLayout, RowStyle
 from .styler import is_styler
 
@@ -35,8 +35,9 @@ class _Indexer:
 class Table:
     """A drawn table, with selections bound to it.
 
-    Make it with `table`. Selections (`loc`, `iloc`, `cells`, `header`, `labels`)
-    return a `Selection` whose ``transform`` follows the drawn cells.
+    Make it with `table`, or wrap a plottable table with `Table.wrap`. Selections
+    (`loc`, `iloc`, `cells`, `header`, `labels`) return a `Selection` whose
+    ``transform`` follows the drawn cells.
 
     Attributes
     ----------
@@ -47,7 +48,8 @@ class Table:
     backend : Backend
         Back end that drew the table.
     artist : matplotlib.artist.Artist
-        The table artist.
+        The table artist. For a wrapped plottable table, an empty artist in its
+        axes; the plottable table is ``backend.table``.
     """
 
     def __init__(self, data: pd.DataFrame, spec: TableSpec, backend: Backend) -> None:
@@ -59,6 +61,35 @@ class Table:
             weakref.WeakValueDictionary()
         )
         backend.on_layout(self._update_anchors)
+
+    @classmethod
+    def wrap(cls, table: Any) -> Table:
+        """Wrap a table that plottable drew, for selections and layers.
+
+        Drawn row 0 is the column-label row and drawn column 0 the index column;
+        ``loc`` and ``iloc`` select by the keys of ``table.df``. Column groups are
+        not part of the grid. Header and row styles do not apply.
+
+        Parameters
+        ----------
+        table : plottable.Table
+            Table to wrap, already drawn.
+
+        Returns
+        -------
+        Table
+            The wrapped table.
+        """
+        if not hasattr(table, "col_label_row") or not hasattr(table, "df"):
+            msg = f"cannot wrap {type(table).__name__}: give a plottable.Table"
+            raise TypeError(msg)
+        data = table.df
+        titles = [str(cell.content) for cell in table.col_label_row.cells[1:]]
+        spans = [HeaderSpan(0, label, c, c) for c, label in enumerate(titles)]
+        header = HeaderLayout(data.columns, [titles], spans)
+        spec = TableSpec.from_frame(data, header=header, label_cols=1)
+        wrapped = cls(data, spec, PlottableBackend(table))
+        return wrapped
 
     @property
     def loc(self) -> _Indexer:
@@ -118,6 +149,12 @@ class Table:
 
         return layers.add_note(self, *args, **kwargs)
 
+    def plot(self, *args: Any, **kwargs: Any) -> Any:
+        """Draw a chart in each cell of a column; see `mpltablelayers.plot_column`."""
+        from . import cellaxes
+
+        return cellaxes.plot_column(self, *args, **kwargs)
+
 
 def table(
     data: pd.DataFrame | Any,
@@ -127,6 +164,7 @@ def table(
     header_layout: HeaderLayout | None = None,
     rows: RowStyle | None = None,
     empty_cols: Sequence[int] = (),
+    backend: str = "matplotlib",
     **kwargs,
 ) -> Table:
     """Draw a DataFrame or a pandas Styler as a table.
@@ -155,6 +193,9 @@ def table(
         Data column positions with an empty column to their left; ``len(columns)``
         adds one after the last column. A position given twice adds two columns.
         Empty columns do not shift ``loc`` and ``iloc``; they shift ``cells``.
+    backend : {"matplotlib", "blume"}
+        Table class that draws: matplotlib's or blume's (a fork of it with its own
+        auto font size and text padding; needs the blume package).
     **kwargs
         Forwarded to the back end: ``loc``, ``bbox``, ``edges``, ``cellLoc``,
         ``fontsize`` and any keyword of `matplotlib.table.Table`.
@@ -180,9 +221,12 @@ def table(
     parts = _styles.prepare(data, header, header_layout, rows, empty_cols=empty_cols)
     if header is not None:
         kwargs.setdefault("edges", "open")
-    backend = MatplotlibBackend()
-    backend.build(parts.spec, parts.texts, ax, **kwargs)
-    drawn = Table(parts.body, parts.spec, backend)
+    backends = {"matplotlib": MatplotlibBackend, "blume": BlumeBackend}
+    if backend not in backends:
+        raise ValueError(f"backend {backend!r}: use 'matplotlib' or 'blume'")
+    drawer = backends[backend]()
+    drawer.build(parts.spec, parts.texts, ax, **kwargs)
+    drawn = Table(parts.body, parts.spec, drawer)
     _styles.draw(drawn, parts)
     if styled is not None:
         _styled.apply(drawn, styled)

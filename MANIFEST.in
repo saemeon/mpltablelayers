@@ -1,3 +1,6 @@
 exclude CLAUDE.md ROADMAP.md
 prune devdocs
 prune .claude
+prune local
+prune tmp
+prune examples/output
