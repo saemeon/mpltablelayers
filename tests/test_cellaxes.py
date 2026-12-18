@@ -197,6 +197,58 @@ def test_cell_sparkline_end_dot_on_last_value():
     plt.close(fig)
 
 
+def test_cell_winloss_bars_by_sign_and_no_bar_for_a_draw():
+    fig, ax = plt.subplots()
+    # wins at x = 0 and 3, a loss at x = 1, a draw (no bar) at x = 2
+    mtl.cell_winloss(ax, [3, -1, 0, 1], color="blue", loss_color="red")
+    bars = ax.patches
+    assert [b.get_x() + b.get_width() / 2 for b in bars] == [0, 1, 3]
+    assert [b.get_height() for b in bars] == [1, -1, 1]
+    colors = [matplotlib.colors.to_hex(b.get_facecolor()) for b in bars]
+    assert colors == ["#0000ff", "#ff0000", "#0000ff"]
+    assert ax.get_xlim() == (-0.5, 3.5)
+    plt.close(fig)
+
+
+def test_cell_bullet_ranges_bar_and_target():
+    fig, ax = plt.subplots()
+    mtl.cell_bullet(ax, 70, target=80, ranges=(50, 75, 100))
+    *bands, bar = ax.patches
+    # bands 0-50, 50-75, 75-100, from dark to light grey
+    assert [(b.get_x(), b.get_width()) for b in bands] == [(0, 50), (50, 25), (75, 25)]
+    greys = [b.get_facecolor()[0] for b in bands]
+    assert greys == sorted(greys)
+    assert (bar.get_x(), bar.get_width()) == (0, 70)
+    (mark,) = ax.lines
+    np.testing.assert_allclose(mark.get_xdata(), (80, 80))
+    plt.close(fig)
+
+
+def test_cell_bullet_pair_gives_own_target_and_no_ranges():
+    fig, ax = plt.subplots()
+    mtl.cell_bullet(ax, (42, 60), target=10)
+    (bar,) = ax.patches
+    assert bar.get_width() == 42
+    np.testing.assert_allclose(ax.lines[0].get_xdata(), (60, 60))
+    plt.close(fig)
+
+
+def test_cell_bullet_rejects_wrong_length():
+    fig, ax = plt.subplots()
+    with pytest.raises(ValueError, match="value, target"):
+        mtl.cell_bullet(ax, (1, 2, 3))
+    plt.close(fig)
+
+
+def test_plot_column_with_bullet_pairs():
+    fig, ax = plt.subplots()
+    data = pd.DataFrame({"Goal": [(3.0, 4.0), (5.0, 4.0)]}, index=["x", "y"])
+    t = mtl.table(data, ax=ax)
+    axes = t.plot("Goal", mtl.cell_bullet)
+    assert [a.patches[0].get_width() for a in axes] == [3, 5]
+    plt.close(fig)
+
+
 # axis_off: cell axes have no axis lines, ticks, tick labels or grid by default
 
 # a house style that draws every axis part in pure red

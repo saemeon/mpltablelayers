@@ -271,3 +271,9 @@ Owner: highlights default to the light shade `#e3eef8` of the gallery look, not 
 
 ## [2026-12-18] done | Sizes in points at draw, merged (one point open)
 Merged from the sizes worker: `_sizes.py` lays out rows and columns in points at each draw; labels fit their texts, `label_width=`, `set(width=)` in em, `pad` in em, `Table._sizes` (font size, indent, each row and column in points, table box in figure fractions) for exports. Coordinator checks: pytest 880 passed (after giving the chart-row fixture `equal_columns`); ty and prek pass; strict build 38 of 38; 35 gallery images identical, 54 changed, mostly narrower label columns and wider data columns; chart row, first table, highlights and brackets pairs viewed. Open: label cells keep matplotlib's pad of 10 % of the width, so one-letter labels touch the edges.
+
+## [2026-12-18] done | More gallery examples
+Eight new examples: zebra stripes (rows/), correlation circles, confusion matrix, weekly timetable (layers/), schedule and rank change (chart_links/), small multiples (tables/), win/loss and bullet (charts_in_cells/); new cell charts `cell_winloss` and `cell_bullet` with 5 tests. Coordinator checks: pytest 903 passed; ty and prek pass; strict build 46 of 46, 0 warnings; 91 existing images identical; all 9 new images viewed. For the owner: spacing in the rank change, win/loss proportions, light heat colours, timetable colours.
+
+## [2026-12-18] decision | Selections by condition: an idea for after 0.2
+Owner asked about queries in selections and a Polars-like expression API. Recorded as an idea with two options (pandas mask/callable in `loc` plus `where`, or expressions); decide after 0.2.

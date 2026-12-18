@@ -140,6 +140,8 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 .. autofunction:: cell_sparkline
 .. autofunction:: cell_dot
 .. autofunction:: cell_range
+.. autofunction:: cell_winloss
+.. autofunction:: cell_bullet
 ```
 
 ## Links to charts

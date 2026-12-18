@@ -40,6 +40,11 @@ Before 1.0, a minor release can break the API.
   alignment and padding. `RowStyle.title_props` takes the same keys.
 - `Table.align_below`, `Table.align_beside` and `Table.plot_column`, so every
   public function on a selection or a table is also a method of the same name.
+- Two plot functions for `plot_column`: `cell_winloss` draws a win/loss strip
+  (a bar up per win, down per loss, none for a draw) from a sequence of
+  results, and `cell_bullet` draws a bullet chart: a value bar, a target mark
+  (one for all rows, or per cell as a `(value, target)` pair) and optional
+  background ranges.
 - `mtl.data_bars` (and `Selection.data_bars`) draws a bar inside each cell, its
   length by the cell's value, on one scale for the whole selection; negative
   values draw left of a zero line, and cells without a number get no bar.

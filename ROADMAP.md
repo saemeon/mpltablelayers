@@ -2,11 +2,11 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [More gallery examples](#more-gallery-examples)
 - [ ] [Sizes in points at draw](#sizes-in-points-at-draw)
 ## Todo
 ## Review
 ## Ideas
+- Selections by condition (owner, 2026-12-18; decide after 0.2). Two options: (a) pandas style: `t.loc` accepts a boolean mask or a callable, as pandas does, plus `sel.where(cond)`; (b) an expression API like Polars: `t.select(mtl.col("Q4") > 10).shade()`. Both give a scattered selection, so every layer must then draw one shape per cell. (a) fits the label-based model users know; (b) reads cleaner but is a second way to say the same thing. Would cover the highlight family as a special case.
 - Links: `add_connection` ends only at a data point of an axes; joining two tables needs an `add_column_axes` detour. Let `to` take a selection plus a point in its coordinates. From the gallery worker.
 - Layers: `square=True` (selection transform, `PatchLayer`) uses the longer side; an option for the shorter side would keep a circle inside a wide cell. From the gallery worker.
 - Rows: select an empty row by its key (e.g. `t.rows["_chart"]`); today only `t.cells[-1, ...]` reaches it, since empty rows are not in `t.data`. From the chart-row worker.
@@ -28,15 +28,6 @@ done when: row heights and column widths are kept in points or em and laid out a
 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.
-
-#### More gallery examples
-done when: at least five new examples, each showing a use the core makes easy, with made-up neutral data
-- [ ] Zebra stripes with `t.rows[::2]` (or the cleanest selector) and `set`.
-- [ ] A correlation matrix with circles sized by value (`map_cells` with a shape).
-- [ ] A schedule (Gantt-like) table: bars across month columns in each row with `add_row_axes`.
-- [ ] Two tables with `add_connection` lines between matching rows (a rank change).
-- [ ] Small multiples: several small tables in one figure.
-- [ ] Two new cell charts for `plot_column`: `cell_winloss` (a win/loss strip) and `cell_bullet` (a bullet chart), in the `cell_*` family.
 
 ### Other table outputs
 After 0.2 (owner, 2026-12-18). Besides the matplotlib figure, export a table to other tools; the house-package exporter comes first.

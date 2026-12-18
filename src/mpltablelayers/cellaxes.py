@@ -25,9 +25,11 @@ if TYPE_CHECKING:
 __all__ = [
     "add_axes",
     "cell_bar",
+    "cell_bullet",
     "cell_dot",
     "cell_range",
     "cell_sparkline",
+    "cell_winloss",
     "plot_column",
 ]
 
@@ -254,5 +256,117 @@ def cell_range(
     if len(value) == 3:
         kwargs.setdefault("markersize", 5)
         ax.plot([value[2]], [0], marker, color=color, **kwargs)
+    ax.set_ylim(-0.5, 0.5)
+    ax.set_axis_off()
+
+
+def cell_winloss(
+    ax: Axes,
+    values: Sequence[float],
+    *,
+    color: Any = None,
+    loss_color: Any = None,
+    width: float = 0.7,
+    **kwargs: Any,
+) -> None:
+    """Draw a win/loss strip: one bar up per win, one bar down per loss.
+
+    Only the sign of each value counts, so +1/-1/0 and score differences work
+    alike. A zero (a draw) gets no bar.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw in.
+    values : sequence of float
+        Results at x = 0, 1, 2, ...; positive is a win, negative a loss.
+    color : color or None
+        Colour of the wins. If None, the first colour of the property cycle.
+    loss_color : color or None
+        Colour of the losses. If None, the fourth colour of the property cycle.
+    width : float
+        Width of each bar, as a fraction of the space per value.
+    **kwargs
+        Forwarded to ``Axes.bar``.
+    """
+    signs = np.sign(np.asarray(values, dtype=float))
+    xs = np.arange(len(signs))
+    played = signs != 0
+    colors = np.where(signs[played] > 0, 0, 1)
+    palette = [color or "C0", loss_color or "C3"]
+    ax.bar(
+        xs[played],
+        signs[played],
+        width=width,
+        color=[palette[c] for c in colors],
+        **kwargs,
+    )
+    ax.set_xlim(-0.5, len(signs) - 0.5)
+    ax.set_ylim(-1.2, 1.2)
+    ax.set_axis_off()
+
+
+def cell_bullet(
+    ax: Axes,
+    value: float | Sequence[float],
+    *,
+    target: float | None = None,
+    ranges: Sequence[float] | None = None,
+    color: Any = None,
+    target_color: Any = "0.15",
+    range_colors: Sequence[Any] | None = None,
+    height: float = 0.35,
+    **kwargs: Any,
+) -> None:
+    """Draw a bullet chart: a value bar, a target mark and optional ranges.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw in.
+    value : float or (float, float)
+        Length of the bar from zero, in data units; a pair gives the value and
+        the target of this cell.
+    target : float or None
+        Position of the target mark, in data units, for a `value` without its
+        own target. If None and `value` has no target, no mark.
+    ranges : sequence of float or None
+        Upper ends of the background ranges, from zero, in increasing order,
+        e.g. ``(50, 80, 100)`` for poor, fair and good. If None, no ranges.
+    color : color or None
+        Bar colour. If None, the first colour of the property cycle.
+    target_color : color
+        Colour of the target mark.
+    range_colors : sequence of color or None
+        One colour per range, from the lowest. If None, greys from dark to light.
+    height : float
+        Height of the bar, as a fraction of the axes height. The ranges fill
+        the axes height and the target mark is twice the bar height.
+    **kwargs
+        Forwarded to ``Axes.barh`` of the value bar.
+    """
+    given = np.atleast_1d(np.asarray(value, dtype=float))
+    if given.size == 1:
+        measure, own_target = float(given[0]), target
+    elif given.size == 2:
+        measure, own_target = float(given[0]), float(given[1])
+    else:
+        msg = f"value {value!r}: give a number or (value, target)"
+        raise ValueError(msg)
+    if ranges is not None:
+        ends = np.asarray(ranges, dtype=float)
+        if range_colors is None:
+            range_colors = [str(g) for g in np.linspace(0.72, 0.92, len(ends))]
+        starts = np.concatenate([[0.0], ends[:-1]])
+        ax.barh(0, ends - starts, left=starts, height=1, color=list(range_colors))
+    ax.barh(0, measure, height=height, color=color or "C0", **kwargs)
+    if own_target is not None:
+        ax.plot(
+            [own_target, own_target],
+            [-height, height],
+            color=target_color,
+            linewidth=1.5,
+            solid_capstyle="butt",
+        )
     ax.set_ylim(-0.5, 0.5)
     ax.set_axis_off()

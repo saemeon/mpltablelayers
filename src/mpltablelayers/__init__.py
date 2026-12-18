@@ -9,9 +9,11 @@ from .brackets import add_badge, add_bracket
 from .cellaxes import (
     add_axes,
     cell_bar,
+    cell_bullet,
     cell_dot,
     cell_range,
     cell_sparkline,
+    cell_winloss,
     plot_column,
 )
 from .cellmarks import data_bars, delta_arrows, icons
@@ -106,9 +108,11 @@ __all__ = [
     "breaks_empty_labels",
     "breaks_frequency",
     "cell_bar",
+    "cell_bullet",
     "cell_dot",
     "cell_range",
     "cell_sparkline",
+    "cell_winloss",
     "data_bars",
     "delta_arrows",
     "expand_auto",
