@@ -113,6 +113,16 @@ def test_plot_calls_fn_per_body_cell_with_values_and_kwargs(drawn):
     np.testing.assert_allclose(_position(axes[1], fig), _cell_px(2, 1), atol=1e-6)
 
 
+def test_plot_on_multiindex_rows():
+    index = pd.MultiIndex.from_tuples([("x", "y"), ("x", "z")])
+    fig, ax = plt.subplots()
+    t = mtl.table(pd.DataFrame({"a": [1.0, 2.0]}, index=index), ax=ax)
+    seen = []
+    axes = t.plot("a", lambda ax, value: seen.append(value))
+    plt.close(fig)
+    assert (len(axes), seen) == (2, [1.0, 2.0])
+
+
 def test_plot_skips_missing_values(drawn):
     t, _ = drawn
     axes = t.plot("b", mtl.cell_bar)

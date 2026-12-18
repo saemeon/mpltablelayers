@@ -36,6 +36,14 @@ First release (0.1).
   (`cell_bar`, `cell_sparkline`, `cell_dot`, `cell_range`).
 - Alignment: `align_below` places a table under an x axis with column edges in
   data units (dates too); `align_beside` places it next to horizontal bars.
+- `Table.rows` selects whole drawn rows by the keys of the index, row-label
+  columns included.
+- `mtl.table(..., formats=)` sets the display text of each data column with a
+  format string or a callable. For the columns it names, it wins over a Styler's
+  formats. Missing values stay empty.
+- `Table.artists` lists the artists that header styles, row styles and layers
+  added, in drawing order (by zorder, then in the order added). Removed artists
+  are left out; each access gives a new list.
 - `mtl.__version__`.
 - Type information (`py.typed`).
 
@@ -57,5 +65,18 @@ First release (0.1).
   `add_plottable_multispan_cell`, `add_plottable_cell_annotation`, `SpanCell`
   and `CellEllipse`. `HeaderSpan` is now the span type of `HeaderLayout`.
 - The dependency on interceptor-registry.
+
+### Fixed
+
+- `mtl.table(..., fontsize=)` turns the auto font size off, as `ax.table`
+  users expect; before, one long text shrank every cell.
+- `span` draws below the rules of a header style, so a span over a `booktabs`
+  header keeps the top rule visible.
+- A frame whose rows are all empty rows (e.g. repeated `""` labels without
+  values) raises a clear error; before, its rows were left out of `Table.data`.
+- `RowLayout.from_frame` reads `pd.NA` as a filler, so an empty row such as
+  `("_", None)` works in a frame with nullable dtypes (e.g. `Int64`).
+- `Table.loc[:, col]` and `Table.plot(col, ...)` work on a table whose rows
+  have a MultiIndex; before, pandas 3 raised `InvalidIndexError`.
 
 [Unreleased]: https://github.com/saemeon/mpltablelayers/commits/main

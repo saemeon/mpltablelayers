@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import weakref
-from collections.abc import Sequence
+from collections.abc import Callable, Hashable, Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.artist import Artist
 from matplotlib.axes import Axes
 from matplotlib.transforms import Bbox, BboxTransformTo, Transform, TransformedBbox
 
@@ -36,7 +37,7 @@ class Table:
     """A drawn table, with selections bound to it.
 
     Make it with `table`, or wrap a plottable table with `Table.wrap`. Selections
-    (`loc`, `iloc`, `cells`, `header`, `labels`) return a `Selection` whose
+    (`loc`, `iloc`, `cells`, `rows`, `header`, `labels`) return a `Selection` whose
     ``transform`` follows the drawn cells.
 
     Attributes
@@ -60,6 +61,7 @@ class Table:
         self._anchors: weakref.WeakValueDictionary[tuple, Bbox] = (
             weakref.WeakValueDictionary()
         )
+        self._added: list[Artist] = []
         backend.on_layout(self._update_anchors)
 
     @classmethod
@@ -105,6 +107,37 @@ class Table:
     def cells(self) -> _Indexer:
         """Select cells by drawn positions, header and inserted rows included."""
         return _Indexer(self, grid.cells)
+
+    @property
+    def rows(self) -> _Indexer:
+        """Select whole drawn rows by data labels, row-label columns included.
+
+        Keys as ``.loc`` takes for the rows: labels, tuples or partial keys of a
+        MultiIndex, slices, lists and boolean masks.
+        """
+        return _Indexer(self, grid.rows)
+
+    @property
+    def artists(self) -> list[Artist]:
+        """Artists that styles and layers added, in drawing order.
+
+        Rules, span and title texts of the header and row styles, and the artists
+        of every layer and cell axes on the table. Sorted by ``zorder``, in the
+        order added within one ``zorder``: matplotlib's drawing order within the
+        table's axes. Removed artists are left out. A new list on each access.
+        """
+        live = [a for a in self._added if a.get_figure(root=False) is not None]
+        self._added = live
+        ordered = sorted(live, key=lambda a: a.get_zorder())
+        return ordered
+
+    def _add_artists(self, artists: Sequence[Artist]) -> None:
+        known = {id(a) for a in self._added}
+        self._added += [a for a in artists if id(a) not in known]
+
+    def _remove_artists(self, artists: Sequence[Artist]) -> None:
+        gone = {id(a) for a in artists}
+        self._added = [a for a in self._added if id(a) not in gone]
 
     @property
     def header(self) -> _Indexer:
@@ -164,6 +197,7 @@ def table(
     header_layout: HeaderLayout | None = None,
     rows: RowStyle | None = None,
     empty_cols: Sequence[int] = (),
+    formats: Mapping[Hashable, str | Callable[[Any], str]] | None = None,
     backend: str = "matplotlib",
     **kwargs,
 ) -> Table:
@@ -193,12 +227,19 @@ def table(
         Data column positions with an empty column to their left; ``len(columns)``
         adds one after the last column. A position given twice adds two columns.
         Empty columns do not shift ``loc`` and ``iloc``; they shift ``cells``.
+    formats : mapping, optional
+        Display text of the body cells by data column label: a format string, as
+        ``"{:.1f}"``, or a callable that returns the text of a value. An empty
+        string draws no text, e.g. under the charts of `Table.plot`. Missing values
+        stay empty. For the columns it names, `formats` wins over the formats of a
+        Styler.
     backend : {"matplotlib", "blume"}
         Table class that draws: matplotlib's or blume's (a fork of it with its own
         auto font size and text padding; needs the blume package).
     **kwargs
         Forwarded to the back end: ``loc``, ``bbox``, ``edges``, ``cellLoc``,
-        ``fontsize`` and any keyword of `matplotlib.table.Table`.
+        ``fontsize`` (which turns the auto font size off) and any keyword of
+        `matplotlib.table.Table`.
 
     Returns
     -------
@@ -219,6 +260,7 @@ def table(
     if ax is None:
         ax = plt.gca()
     parts = _styles.prepare(data, header, header_layout, rows, empty_cols=empty_cols)
+    formatted = _format(parts.spec, parts.body, parts.texts, formats or {})
     if header is not None:
         kwargs.setdefault("edges", "open")
     backends = {"matplotlib": MatplotlibBackend, "blume": BlumeBackend}
@@ -227,10 +269,29 @@ def table(
     drawer = backends[backend]()
     drawer.build(parts.spec, parts.texts, ax, **kwargs)
     drawn = Table(parts.body, parts.spec, drawer)
-    _styles.draw(drawn, parts)
+    drawn._add_artists(_styles.draw(drawn, parts))
     if styled is not None:
-        _styled.apply(drawn, styled)
+        _styled.apply(drawn, styled, skip_cols=formatted)
     return drawn
+
+
+def _format(
+    spec: TableSpec,
+    body: pd.DataFrame,
+    texts: list[list[str]],
+    formats: Mapping[Hashable, str | Callable[[Any], str]],
+) -> set[int]:
+    """Set the texts of the formatted body cells; return their data columns."""
+    cols: set[int] = set()
+    for label, fmt in formats.items():
+        fn = fmt if callable(fmt) else fmt.format
+        for c in grid._label_positions(spec.columns, label, "column"):
+            for r in range(len(body)):
+                value = body.iat[r, c]
+                text = "" if _is_missing(value) else str(fn(value))
+                texts[spec.drawn_row(r)][spec.drawn_col(c)] = text
+            cols.add(c)
+    return cols
 
 
 def _texts(

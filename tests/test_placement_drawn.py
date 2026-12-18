@@ -147,6 +147,17 @@ def test_loc_on_unsorted_multiindex_does_not_warn(drawn):
         t.labels["Goods"]
 
 
+def test_loc_all_rows_of_a_column_on_multiindex_rows():
+    # (slice(None), "a") is no row key; pandas 3 raises InvalidIndexError on `in`
+    index = pd.MultiIndex.from_tuples([("x", "y"), ("x", "z")])
+    fig, ax = plt.subplots()
+    t = mtl.table(pd.DataFrame({"a": [1, 2], "b": [3, 4]}, index=index), ax=ax)
+    sel = t.loc[:, "a"]
+    plt.close(fig)
+    # drawn: header row 0, title "x" row 1, rows 2-3; label column 0
+    assert sel.positions == ((2, 1), (3, 1))
+
+
 def test_duplicate_label_gives_one_message(drawn):
     t, ref = drawn
     sel = t.loc[("Services", "Rents"), ("2025", "Q2")]

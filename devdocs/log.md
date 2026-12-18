@@ -127,3 +127,9 @@ Removed `table.py`, `annotations.py`, `plottable_compat.py` and `utils.py` (only
 
 ## [2026-12-18] decision | HeaderSpan stays public
 Coordinator, on the hard-cut worker's question: `HeaderSpan` stays in `__all__`, now from `headers.py`, since it is the type of `HeaderLayout.spans`; same fields as the old export. Checks of the merged hard cut by the coordinator: `uv run pytest -q` 491 passed; strict Sphinx build exit 0, 27 of 27 examples; no removed name left in `src`, `tests`, `examples`, `docs` or README; the coloured-groups page viewed.
+
+## [2026-12-18] decision | formats, artists and keep_text
+Coordinator, on the table-additions worker's proposals: `table(..., formats=)` wins over a Styler's own formats, for the columns it names only; the formatter is not called on a missing value, which stays empty. `t.artists` is a new list on each access, sorted by zorder and stable on the order added (matplotlib's drawing order); removed artists are left out. `plot_column` keeps `keep_text=False`, so a list column under a chart shows no text without extra code.
+
+## [2026-12-18] done | Small fixes and table additions for 0.1
+Merged two worker branches. Fixes: `fontsize=` turns auto size off; `span` draws below the header-style rules; a frame of empty rows only raises a clear error (`""` stays an empty-row filler by design); `pd.NA` is a filler; `t.loc[:, col]` on a row MultiIndex (pandas 3 `InvalidIndexError`); API entries for the `Table` selectors. Additions: `t.rows[key]`, `table(..., formats=)`, `t.artists`, example `layers/plot_6_rows_formats_artists.py`. Checks by the coordinator: `uv run pytest -q` 523 passed; strict Sphinx build exit 0, 28 of 28 examples; prek on the changed files passes; the new example viewed.

@@ -9,7 +9,7 @@ Gotchas, quirks and "deliberate, not a bug". Curated: rewrite entries as things 
 
 ## pandas
 - **A label slice on the rows of a drawn table often fails.** The rows keep their drawn order, so a row MultiIndex is rarely sorted, and pandas slices a MultiIndex by labels only if it is sorted (`UnsortedIndexError`). `t.loc` says so; use a list of keys, a mask or `.iloc`. The lookups themselves would warn (`PerformanceWarning`) on each call; `grid` silences that warning.
-- **A mask for `t.loc` has one value per row of `t.data`, not of the input frame.** Empty rows such as `("_", None)` are left out of `t.data` (`RowLayout.from_frame`), so a mask built on the input frame is too long. Build it on `t.data`.
+- **A mask for `t.loc` has one value per row of `t.data`, not of the input frame.** Empty rows such as `("_", None)` are left out of `t.data` (`RowLayout.from_frame`), so a mask built on the input frame is too long. Build it on `t.data`. A `""` label without values is an empty row too (in a flat index as well), so a grid of blank cells needs real labels, e.g. `index=range(n)`; a frame of empty rows only raises.
 - **In pandas 3, `pd.Index(multiindex)` returns an Index of tuples, not the MultiIndex.** `TableSpec` keeps an existing Index unchanged for this reason.
 
 ## Docs

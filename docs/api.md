@@ -11,7 +11,7 @@ Every public name is importable from `mpltablelayers`.
 ```{eval-rst}
 .. autofunction:: table
 .. autoclass:: Table
-   :members: wrap
+   :members: loc, iloc, cells, header, labels, add_note, plot, wrap
 ```
 
 ## Placement
@@ -21,6 +21,12 @@ Every public name is importable from `mpltablelayers`.
 .. autoclass:: Region
 .. autoclass:: Track
 .. autoclass:: Selection
+```
+
+`t.rows[key]` selects whole drawn rows, row-label columns included, by keys as `.loc` takes for the rows.
+
+```{eval-rst}
+.. autoproperty:: Table.rows
 ```
 
 ## Headers
@@ -82,6 +88,7 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 ## Layers
 
 ```{eval-rst}
+.. autoproperty:: Table.artists
 .. autoclass:: Layer
 .. autoclass:: PatchLayer
 .. autoclass:: PathLayer

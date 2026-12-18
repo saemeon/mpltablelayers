@@ -15,6 +15,23 @@ def _extent(artist, fig):
     return artist.get_window_extent(fig.canvas.get_renderer()).extents
 
 
+@pytest.mark.parametrize("backend", ["matplotlib", "blume"])
+def test_fontsize_turns_auto_font_size_off(backend):
+    if backend == "blume":
+        pytest.importorskip(
+            "blume", reason="blume is not installed (uv sync --group doc)"
+        )
+    fig = plt.figure(figsize=(4, 3), dpi=100)
+    ax = fig.add_axes((0, 0, 1, 1))
+    # a long text in a narrow column: auto font size would shrink every cell
+    data = pd.DataFrame({"a": [1, 2], "b": ["a long text to fit in a cell", "x"]})
+    t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1), fontsize=11, backend=backend)
+    fig.canvas.draw()
+    sizes = {cell.get_text().get_fontsize() for cell in t.artist.get_celld().values()}
+    plt.close(fig)
+    assert sizes == {11}
+
+
 # blume: what test_layers.py does not cover (it runs every layer on blume too)
 
 

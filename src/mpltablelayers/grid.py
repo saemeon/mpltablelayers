@@ -32,6 +32,7 @@ __all__ = [
     "iloc",
     "labels",
     "loc",
+    "rows",
     "titles",
 ]
 
@@ -357,6 +358,45 @@ def labels(spec: TableSpec, key: Any) -> Selection:
     return Selection(spec, _unique(positions), key, None)
 
 
+def rows(spec: TableSpec, key: Any) -> Selection:
+    """Select whole drawn rows by data labels: label, data and empty columns.
+
+    Parameters
+    ----------
+    spec : TableSpec
+        Spec to select from.
+    key : object
+        Any key ``Series.loc`` takes on the row index: a label, a tuple or a
+        partial key of a MultiIndex, a slice, a list or a boolean mask with one
+        value per data row. A key that is in the index more than once selects all
+        its rows. Title and empty rows are not data rows; select them with `cells`.
+    """
+    series = pd.Series(np.arange(len(spec.index)), index=spec.index)
+    try:
+        with _quiet_lexsort():
+            found = series.loc[key]
+    except pd.errors.UnsortedIndexError as err:
+        msg = (
+            f"{key!r}: pandas slices a MultiIndex by labels only if it is sorted, "
+            "and the rows keep their drawn order; give a list of keys or a mask "
+            f"({err})"
+        )
+        raise KeyError(msg) from err
+    except KeyError as err:
+        msg = f"row {key!r}: {_NO_KEY}"
+        raise KeyError(msg) from err
+    except IndexError as err:
+        if not _has_mask(key):
+            raise
+        msg = _MASK.format(n_rows=len(spec.index), n_cols=len(spec.columns))
+        raise IndexError(msg) from err
+    n_cols = spec.shape[1]
+    positions = [
+        (spec.drawn_row(r), col) for r in _values(found) for col in range(n_cols)
+    ]
+    return Selection(spec, _unique(positions), key, None)
+
+
 def titles(spec: TableSpec) -> Selection:
     """Select every cell of the title rows."""
     n_cols = spec.shape[1]
@@ -418,7 +458,8 @@ def _is_full_key(key: tuple, index: pd.MultiIndex) -> bool:
     try:
         with _quiet_lexsort():
             return key in index
-    except TypeError:
+    except (TypeError, pd.errors.InvalidIndexError):
+        # a key with a slice or list is no row key; pandas 3 raises on `in`
         return False
 
 

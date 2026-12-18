@@ -164,6 +164,8 @@ class Layer:
     def __init__(self, selection: Selection, artists: Sequence[Artist]) -> None:
         self.selection = selection
         self.artists = list(artists)
+        if selection.table is not None:
+            selection.table._add_artists(self.artists)
 
     @property
     def artist(self) -> Artist:
@@ -179,6 +181,8 @@ class Layer:
         """Remove the artists of the layer from the figure."""
         for artist in self.artists:
             artist.remove()
+        if self.selection.table is not None:
+            self.selection.table._remove_artists(self.artists)
         self.artists = []
 
 
@@ -386,6 +390,8 @@ class LayerGroup(Layer):
         """Remove the artists of every layer from the figure."""
         for layer in self.layers:
             layer.remove()
+        if self.selection.table is not None:
+            self.selection.table._remove_artists(self.artists)
         self.layers, self.artists = [], []
 
 
@@ -504,7 +510,8 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
         "facecolor": props.pop("facecolor", corner.get_facecolor()),
         "edgecolor": props.pop("edgecolor", edgecolor),
         "linewidth": props.pop("linewidth", corner.get_linewidth()),
-        "zorder": props.pop("zorder", TABLE_ZORDER + 0.1),
+        # below the rules of a header style (TABLE_ZORDER + 0.1), which stay visible
+        "zorder": props.pop("zorder", TABLE_ZORDER + 0.05),
     }
     cell_text = corner.get_text()
     if text is None:

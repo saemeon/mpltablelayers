@@ -7,6 +7,7 @@ end has built the cells. The reading itself is pure and lives in `styler.py`.
 from __future__ import annotations
 
 import warnings
+from collections.abc import Set
 from typing import TYPE_CHECKING, Any
 
 from .rows import _is_empty_row
@@ -31,12 +32,16 @@ def read(styler: Any) -> StyledTable:
     return styled
 
 
-def apply(table: Table, styled: StyledTable) -> None:
-    """Set the styles and the formatted texts of `styled` on the drawn cells."""
+def apply(table: Table, styled: StyledTable, skip_cols: Set[int] = frozenset()) -> None:
+    """Set the styles and the formatted texts of `styled` on the drawn cells.
+
+    The texts of the data columns in `skip_cols` stay as drawn (`table`'s
+    ``formats`` win).
+    """
     spec = table.spec
     rows = _drawn_rows(styled, spec)
     for (row, col), text in styled.texts.items():
-        if row in rows:
+        if row in rows and col not in skip_cols:
             cell = table.backend.cell(rows[row], spec.drawn_col(col))
             cell.get_text().set_text(text)
     for (row, col), style in styled.cells.items():

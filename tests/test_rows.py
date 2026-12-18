@@ -177,6 +177,24 @@ def test_a_flat_index_has_empty_rows_too():
     assert (layout.labels, layout.empty_rows) == (["a", "b"], [1])
 
 
+def test_pd_na_is_a_filler_of_an_empty_row():
+    keys = [("A", None), ("_", None), ("B", None)]
+    df = pd.DataFrame(
+        {"x": pd.array([1, None, 2], dtype="Int64"), "y": ["p", pd.NA, "q"]},
+        index=pd.MultiIndex.from_tuples(keys),
+    )
+    layout = rows.RowLayout.from_frame(df)
+    assert (layout.labels, layout.empty_rows) == (["A", "B"], [1])
+    assert list(layout.data["x"]) == [1, 2]
+
+
+def test_a_frame_of_empty_rows_only_is_refused():
+    # repeated "" labels without values are empty rows, so no row would be left
+    df = pd.DataFrame("", index=["", "", ""], columns=["a", "b"])
+    with pytest.raises(ValueError, match="every row is an empty row"):
+        rows.RowLayout.from_frame(df)
+
+
 @pytest.mark.parametrize(
     ("keys", "message"),
     [

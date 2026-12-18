@@ -15,9 +15,10 @@ __all__ = ["RowLayout", "RowStyle", "columns", "indent", "titles"]
 
 
 def _is_filler(value: Any) -> bool:
-    """Return whether a level of a key is empty: None, NaN or ""."""
+    """Return whether a level of a key is empty: None, NaN, pd.NA or ""."""
     return (
         value is None
+        or value is pd.NA
         or (isinstance(value, float) and math.isnan(value))
         or (isinstance(value, str) and value == "")
     )
@@ -50,6 +51,13 @@ def _drop_empty_rows(data: pd.DataFrame) -> tuple[pd.DataFrame, list[int]]:
         for key, (_, row) in zip(data.index, data.iterrows(), strict=True)
     ]
     kept = [r for r, is_empty in enumerate(empty) if not is_empty]
+    if empty and not kept:
+        msg = (
+            'every row is an empty row (no drawn label, e.g. "" or "_", and no '
+            "values), so no row is left to draw; give the rows labels, e.g. "
+            "index=range(n)"
+        )
+        raise ValueError(msg)
     empty_rows = [
         sum(not e for e in empty[:r]) for r, is_empty in enumerate(empty) if is_empty
     ]
@@ -136,9 +144,10 @@ class RowLayout:
         labels, e.g. ``"_m/m"`` in ``("_m/m", "Services", None)``, is not drawn: it
         only makes a key unique, which pandas' Styler needs for its cell styles.
 
-        A row without a drawn label and without values (None, NaN or ""), e.g.
-        ``("_", None)``, is an empty row: it is left out of `data` and drawn as an
-        empty row above the next row. An empty row at the end is left out.
+        A row without a drawn label and without values (None, NaN, pd.NA or ""),
+        e.g. ``("_", None)`` or ``""`` in a flat index, is an empty row: it is left
+        out of `data` and drawn as an empty row above the next row. An empty row at
+        the end is left out.
 
         Parameters
         ----------
@@ -153,10 +162,10 @@ class RowLayout:
         Raises
         ------
         ValueError
-            If a key has no label, has a filler before a label or a label starting
-            with "_" after a label, a parent's row stands only below its rows, or a
-            level after the first has a title (an outer label without a row of its
-            own).
+            If every row is an empty row, a key has no label, has a filler before a
+            label or a label starting with "_" after a label, a parent's row stands
+            only below its rows, or a level after the first has a title (an outer
+            label without a row of its own).
         """
         data, empty_rows = _drop_empty_rows(data)
         index = data.index

@@ -172,6 +172,8 @@ class MatplotlibBackend:
                     loc=cellLoc,
                 )
         if fontsize is not None:
+            # as with ax.table, a given font size is kept, not shrunk to fit
+            table.auto_set_font_size(False)
             table.set_fontsize(fontsize)
         self._add_table(ax, table)
         self.artist = table

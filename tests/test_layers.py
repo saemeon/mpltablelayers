@@ -169,6 +169,26 @@ def test_span_takes_the_corner_cell_text_and_fill(drawn):
     np.testing.assert_allclose(rect.get_facecolor(), (1, 1, 0, 1))
 
 
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_span_keeps_the_booktabs_top_rule_visible(backend):
+    fig = plt.figure(figsize=(4, 3), dpi=300)
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.axis("off")
+    data = pd.DataFrame({"a": [1.0, 2.0], "b": [3.0, 4.0]}, index=["x", "y"])
+    t = mtl.table(
+        data, ax=ax, bbox=(0.1, 0.1, 0.8, 0.8), header=mtl.booktabs, backend=backend
+    )
+    t.cells[0, :].span(facecolor="yellow")
+    fig.canvas.draw()
+    pixels = np.asarray(fig.canvas.buffer_rgba())[:, :, :3] / 255
+    # the rule (0.8 pt, about 3 px here) is centred on the top edge of the table,
+    # at 10 % of the height from the top; the span covers its lower half
+    top = round(0.1 * pixels.shape[0])
+    below_edge = pixels[top + 1, pixels.shape[1] // 2]
+    plt.close(fig)
+    np.testing.assert_allclose(below_edge, (0, 0, 0), atol=0.1)
+
+
 # PathLayer and rules
 
 

@@ -3,8 +3,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ## In progress
 ## Todo
-- [ ] [Small fixes for 0.1](#small-fixes-for-01)
-- [ ] [Table additions: rows, formats, artists](#table-additions-rows-formats-artists)
 - [ ] [Gallery polish](#gallery-polish)
 - [ ] [Clean lint](#clean-lint)
 - [ ] [Trusted publishing and first release](#trusted-publishing-and-first-release)
@@ -21,18 +19,6 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 ### First release (0.1)
 Goal (owner, 2026-12-18): a first release as fast as possible; minor releases may still break the API. The general-purpose table pieces live here. Decided: a table object built in steps, with `make_table` as a thin wrapper; keep the matplotlib, blume and plottable back ends; 0.1 holds all modules below. The gallery gets one section per module, each showing several configurations and use cases. Interface (owner, 2026-12-18): flat, everything public at the top level with clean names (e.g. `mtl.booktabs`, `mtl.expand_periods`), for discoverability; modules stay internal; the end goal, refactoring towards it is allowed. Design: `devdocs/design-table-object.md` (approved 2026-12-18); layers: `devdocs/brainstorm-layers.md` (accepted 2026-12-18). Name kept: mpltablelayers, tagline "Tables for matplotlib, built from layers".
 
-#### Small fixes for 0.1
-done when: each fix has a regression test seen failing first
-- [ ] `table(..., fontsize=)` turns matplotlib's auto font size off
-- [ ] `span` on a header with `booktabs` keeps the top rule visible
-- [ ] repeated `""` row labels give a clear error (or are kept as rows), not lost rows
-- [ ] `RowLayout.from_frame` takes `pd.NA` as an empty-row filler
-- [ ] `docs/api.md`: `Table` selectors (`loc`, `iloc`, `cells`), `add_note`, `plot`
-
-#### Table additions: rows, formats, artists
-done when: `t.rows[key]` selects whole drawn rows including the label columns (keys as `.loc` on the index); `table(..., formats={col: str | callable})` sets the display text per column (an empty string draws nothing, so list columns under `t.plot` need no blanking); `t.artists` lists the artists that styles and layers added; each with tests and a gallery use
-- Names decided by the owner, 2026-12-18.
-
 #### Gallery polish
 done when: every gallery example follows the "Data and look" rules in `devdocs/architecture.md` (neutral made-up data, thumbnail figure between 4:3 and 3:2 with a small table, finished look), checked by viewing each page and its card; the scraper crops empty space (e.g. `matplotlib_scraper` with `bbox_inches="tight"`) if that helps; the owner has looked at the gallery (owner)
 - Owner, 2026-12-18: some examples do not look good; wide tables give poor square thumbnails.
@@ -48,7 +34,7 @@ done when: `uv run prek run --all-files` passes with no changes
 ### Release
 
 #### Trusted publishing and first release
-done when: `publish.yml` builds with `fetch-depth: 0`, `uv build` and `twine check`, then publishes from a `pypi` environment with `id-token: write` (YAML in the release worker's hand-over); `docs.yml` deploys the docs; the owner has made the PyPI pending publisher and set the Pages source "GitHub Actions" (owner); a `v0.1.0` GitHub release is published (owner) and `pip install mpltablelayers` works
+done when: `publish.yml` builds with `fetch-depth: 0`, `uv build` and `twine check`, then publishes with `id-token: write` and no environment (the owner's PyPI pending publisher has none, 2026-12-18) (YAML in the release worker's hand-over); `docs.yml` deploys the docs; the owner has made the PyPI pending publisher and set the Pages source "GitHub Actions" (owner); a `v0.1.0` GitHub release is published (owner) and `pip install mpltablelayers` works
 - [ ] `publish.yml` on trusted publishing
 - [x] PyPI pending publisher (owner, 2026-12-18)
 - [ ] Pages source "GitHub Actions" (owner)
