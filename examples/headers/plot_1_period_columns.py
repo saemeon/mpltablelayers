@@ -2,11 +2,11 @@
 Period columns with the year above
 ==================================
 
-``HeaderLayout.from_columns`` turns flat ``pandas.Period`` columns into two header
-levels, the year above the quarter or month.
+With a header style, ``mtl.table`` turns flat ``pandas.Period`` columns into two
+header levels, the year above the quarter or month.
 
 The table shows the made-up sales of a bike shop: quarters first, then the months
-of the last quarter. ``expand_periods()`` makes the levels. The break rule
+of the last quarter. ``expand_auto`` makes the levels. By default, the break rule
 ``breaks_frequency`` breaks the "2025" span where quarters change to months, and
 ``breaks_empty_labels`` keeps an empty label from spanning. ``dataclasses.replace``
 changes a preset: here ``booktabs`` with a bold year.
@@ -36,11 +36,6 @@ bikes = pd.DataFrame(
     columns=columns,
 )
 
-layout = mtl.HeaderLayout.from_columns(
-    bikes.columns,
-    expand=mtl.expand_periods(),
-    breaks=[mtl.breaks_frequency, mtl.breaks_empty_labels],
-)
 style = dataclasses.replace(mtl.booktabs, bold_levels=[0])
 
 fig, ax = plt.subplots(figsize=(6, 4.2))
@@ -49,7 +44,6 @@ t = mtl.table(
     bikes,
     ax=ax,
     header=style,
-    header_layout=layout,
     rows=mtl.indented_rows,
     bbox=(0, 0, 1, 1),
     fontsize=11,
@@ -60,10 +54,12 @@ _ = plt.tight_layout()
 # %%
 # The computed layout
 # -------------------
-# ``texts`` holds the label of each header cell, top level first. ``spans`` lists
-# the cells that each label covers; "2025" is two spans, one above the quarters and
-# one above the months.
+# ``t.spec.header`` is the ``HeaderLayout`` that the table computed. ``texts``
+# holds the label of each header cell, top level first. ``spans`` lists the cells
+# that each label covers; "2025" is two spans, one above the quarters and one above
+# the months.
 
+layout = t.spec.header
 for row in layout.texts:
     print(row)
 for span in layout.spans:
@@ -73,10 +69,10 @@ for span in layout.spans:
 # %%
 # Without break rules
 # -------------------
-# Without ``breaks``, one "2025" span covers quarters and months alike. The preset
-# ``boxed`` draws a box around each header cell, so each span is easy to see.
-
-plain = mtl.HeaderLayout.from_columns(bikes.columns, expand=mtl.expand_periods())
+# ``breaks=[]`` turns the break rules off: one "2025" span covers quarters and
+# months alike. ``breaks`` also takes other rules, e.g. ``[mtl.breaks_frequency]``.
+# The preset ``boxed`` draws a box around each header cell, so each span is easy to
+# see.
 
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
@@ -84,7 +80,7 @@ t = mtl.table(
     bikes,
     ax=ax,
     header=mtl.boxed,
-    header_layout=plain,
+    breaks=[],
     rows=mtl.indented_rows,
     bbox=(0, 0, 1, 1),
     fontsize=11,

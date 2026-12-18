@@ -32,11 +32,14 @@ __all__ = [
 ]
 
 
-def add_axes(selection: Selection, pad: Pad = 0, **kwargs: Any) -> Axes:
+def add_axes(
+    selection: Selection, pad: Pad = 0, *, axis_off: bool = True, **kwargs: Any
+) -> Axes:
     """Add an axes over the box of a selection.
 
     The axes follows the cells when the table is laid out again or the figure is
-    resized. It is a plain matplotlib axes with a transparent face.
+    resized. It is a plain matplotlib axes with a transparent face and, by
+    default, without axis lines, ticks or grid.
 
     Parameters
     ----------
@@ -45,6 +48,9 @@ def add_axes(selection: Selection, pad: Pad = 0, **kwargs: Any) -> Axes:
     pad : float or (float, float)
         Space added on each side of the cells, in points; a pair gives the
         horizontal and the vertical pad. Negative values shrink.
+    axis_off : bool
+        If True, the axes has no axis lines, ticks, tick labels or grid, as
+        ``Axes.set_axis_off``. If False, a normal axes, styled by rcParams.
     **kwargs
         Forwarded to ``Axes.inset_axes``, e.g. ``sharex`` or ``facecolor``.
 
@@ -54,7 +60,10 @@ def add_axes(selection: Selection, pad: Pad = 0, **kwargs: Any) -> Axes:
         The new axes.
     """
     layer = AxesLayer(selection, pad=pad, **kwargs)
-    return layer.ax
+    ax = layer.ax
+    if axis_off:
+        ax.set_axis_off()
+    return ax
 
 
 def plot_column(

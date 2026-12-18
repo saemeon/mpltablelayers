@@ -210,6 +210,13 @@ def test_the_layout_refuses_keys_it_cannot_draw(keys, message):
         layout_of(keys)
 
 
+def test_an_empty_outer_label_names_the_key_to_write():
+    # a plain row above the first title has its label first, fillers after
+    keys = [("", "Row 1"), ("Title", None), ("Title", "a")]
+    with pytest.raises(ValueError, match=r"write \('Row 1', None\)"):
+        layout_of(keys)
+
+
 def test_the_presets_are_row_styles():
     assert rows.indent == rows.RowStyle()
     assert (rows.indent.mode, rows.indent.indent) == ("indent", 1.0)

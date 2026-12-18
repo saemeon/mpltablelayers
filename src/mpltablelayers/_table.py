@@ -16,11 +16,15 @@ from matplotlib.transforms import Bbox, BboxTransformTo, Transform, TransformedB
 from . import _styled, grid
 from ._backend import Backend, BlumeBackend, MatplotlibBackend, PlottableBackend
 from ._spec import Region, TableSpec
-from .headers import HeaderLayout, HeaderSpan, HeaderStyle, boxed
+from .headers import BreakRule, HeaderLayout, HeaderSpan, HeaderStyle, boxed
+from .headers import breaks as _rules
 from .rows import RowLayout, RowStyle
 from .styler import is_styler
 
 __all__ = ["Table", "table"]
+
+#: Break rules of a header that `table` expands, if `breaks` is not given.
+DEFAULT_BREAKS: tuple[BreakRule, ...] = (_rules.frequency, _rules.empty_labels)
 
 
 class _Indexer:
@@ -214,6 +218,7 @@ def table(
     *,
     header: HeaderStyle | None = None,
     header_layout: HeaderLayout | None = None,
+    breaks: BreakRule | Sequence[BreakRule] | None = None,
     rows: RowStyle | None = None,
     empty_cols: Sequence[int] = (),
     formats: Mapping[Hashable, str | Callable[[Any], str]] | None = None,
@@ -231,6 +236,7 @@ def table(
     ----------
     data : pandas.DataFrame or pandas.io.formats.style.Styler
         Data to draw, or a Styler of it, e.g. ``df.style.format("{:.1f}")``.
+        pandas needs jinja2 for ``df.style``: install ``mpltablelayers[styler]``.
     ax : matplotlib.axes.Axes, optional
         Axes to draw in. If None, the current axes.
     header : HeaderStyle, optional
@@ -240,7 +246,12 @@ def table(
         so that an upper label spans its columns.
     header_layout : HeaderLayout, optional
         Header levels and spans. If None, from the columns; with a header style,
-        expanded by `expand_auto`.
+        expanded by `expand_auto` and broken by `breaks`.
+    breaks : callable or sequence of callables, optional
+        Break rules of the header spans, as in `HeaderLayout.from_columns`; an empty
+        sequence for none. If None, `breaks_frequency` and `breaks_empty_labels`
+        with a header style, so that "2025" above quarters stops at a column of the
+        year itself; no rules without a header style. Not with `header_layout`.
     rows : RowStyle, optional
         How the row labels are drawn, e.g. `indented_rows`. If None, plain label
         cells.
@@ -272,10 +283,20 @@ def table(
     -----
     UserWarning
         If a Styler sets CSS that the table does not draw, once per property.
+
+    Raises
+    ------
+    ValueError
+        If both `breaks` and `header_layout` are given.
     """
     # _styles imports this module, so it is imported here
     from . import _styles
 
+    if breaks is not None and header_layout is not None:
+        msg = "give breaks or header_layout, not both: the layout holds its breaks"
+        raise ValueError(msg)
+    if breaks is None and header is not None:
+        breaks = DEFAULT_BREAKS
     styled = _styled.read(data) if is_styler(data) else None
     if styled is not None:
         data = styled.data
@@ -286,7 +307,9 @@ def table(
     elif _n_levels(data, header_layout) > 1:
         # boxed spans keep the look of plain cells and draw each upper label once
         header = boxed
-    parts = _styles.prepare(data, header, header_layout, rows, empty_cols=empty_cols)
+    parts = _styles.prepare(
+        data, header, header_layout, rows, empty_cols=empty_cols, breaks=breaks
+    )
     formatted = _format(parts.spec, parts.body, parts.texts, formats or {})
     backends = {"matplotlib": MatplotlibBackend, "blume": BlumeBackend}
     if backend not in backends:

@@ -24,6 +24,12 @@ matplotlib artist that follows its cells when the figure changes size.
 pip install mpltablelayers
 ```
 
+To draw a pandas Styler (`df.style`), install the `styler` extra; pandas needs jinja2 for `.style`:
+
+```bash
+pip install "mpltablelayers[styler]"
+```
+
 ## Quick start
 
 ```python

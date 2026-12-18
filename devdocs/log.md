@@ -223,3 +223,14 @@ Owner: steps 5 to 11 (all layout control items) belong to 0.2; the release waits
 
 ## [2026-12-18] decision | Selection.set design approved
 Owner approved `devdocs/design-selection-set.md` (in the worker's worktree) with all proposals: `sel.set(**props) -> Selection`, method only, matplotlib keys and aliases, each key with one fixed target (patch keys to the cell, text keys to the text; `visible=False` hides texts), a span-text registry replaces gid lookups, styles and the Styler apply through it, last call wins; flat keys; `height` as a multiple of the default row height; record only what a layout re-applies (row heights, span text position and size); warn once on `fontsize` with auto font size; vertical pad fixed at 0.25 em. On plottable, height, va, pad and visible_edges raise NotImplementedError.
+
+## [2026-12-18] done | Header breaks by default
+With a header style, `mtl.table` applies `breaks_frequency` and `breaks_empty_labels` when it expands columns, for a DataFrame and a Styler; `breaks=` changes them, `breaks=[]` turns them off. Accepted worker choices: the default applies only with a header style (a plain MultiIndex keeps its spans); `breaks` with `header_layout` raises ValueError; the default list stays private. Check by hand: Period columns 2025Q3, 2025Q4, 2025, 2026Q1, 2026Q2 give "2025" over 0-1, "2025" over 2, "2026" over 3-4.
+
+## [2026-12-18] done | Small fixes from the wrapper feedback
+Optional extra `mpltablelayers[styler]` (jinja2), named in the README, docs and the `table` docstring; no ImportError, since pandas fails at `df.style` before mpltablelayers runs. The error for an empty outer row label says to write `("Row 1", None)`. `add_axes`, `add_row_axes`, `add_column_axes` take `axis_off=True` by default; `axis_off=False` for a normal axes.
+
+## [2026-12-18] done | Alignment below the tick labels
+`align_below` and `align_beside` measure the axis' tight box (tick labels, axis label, offset text) at each draw; `pad` counts from there, or from the spine when the axis has no labels on that side. The x axis label is included, so the table sits below it. Four tests failed on the old code (table top 186.1 px against 55.0 px expected).
+
+Checks by the coordinator after merging all three: pytest 715 passed; ty passes; prek passes; strict Sphinx build 32 of 32; the period-columns and trend-across-rows pages viewed.

@@ -24,7 +24,7 @@ from matplotlib.transforms import Affine2DBase, ScaledTranslation, Transform
 from . import _backend, _table
 from ._backend import TABLE_ZORDER
 from ._spec import Region, TableSpec
-from .headers import HeaderLayout, HeaderStyle, expand
+from .headers import BreakRule, HeaderLayout, HeaderStyle, expand
 from .rows import RowLayout, RowStyle, _paths
 
 #: Rules, boxes and lines sit above the cell edges and below the texts.
@@ -74,13 +74,16 @@ def prepare(
     rows: RowStyle | None = None,
     *,
     empty_cols: Sequence[int] = (),
+    breaks: BreakRule | Sequence[BreakRule] | None = None,
 ) -> Parts:
     """Return the spec and the cell texts of a table with styles."""
     row_layout = RowLayout.from_frame(data)
     body = row_layout.data
     if header_layout is None:
         expander = None if header is None else expand.auto
-        header_layout = HeaderLayout.from_columns(body.columns, expand=expander)
+        header_layout = HeaderLayout.from_columns(
+            body.columns, expand=expander, breaks=breaks
+        )
     paths = _row_paths(body.index)
     label_cols = 1
     if rows is not None and rows.mode == "columns":

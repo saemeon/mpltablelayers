@@ -119,9 +119,13 @@ def _interp(values: Any, xp: np.ndarray, fp: np.ndarray) -> np.ndarray:
     return y
 
 
-def _track_axes(selection: Selection, pad: Pad, axis: int, kwargs: dict) -> Axes:
+def _track_axes(
+    selection: Selection, pad: Pad, axis: int, axis_off: bool, kwargs: dict
+) -> Axes:
     layer = AxesLayer(selection, pad=pad, **kwargs)
     ax = layer.ax
+    if axis_off:
+        ax.set_axis_off()
     scale = _CellScale(selection, pad, axis)
     functions = (scale.forward, scale.inverse)
     if axis == 0:
@@ -158,7 +162,9 @@ def _track_axes(selection: Selection, pad: Pad, axis: int, kwargs: dict) -> Axes
     return ax
 
 
-def add_row_axes(selection: Selection, pad: Pad = 0, **kwargs: Any) -> Axes:
+def add_row_axes(
+    selection: Selection, pad: Pad = 0, *, axis_off: bool = True, **kwargs: Any
+) -> Axes:
     """Add an axes over a selection whose x positions are the cell centres.
 
     ``x = i`` is the centre of the i-th selected column from the left, and
@@ -175,6 +181,9 @@ def add_row_axes(selection: Selection, pad: Pad = 0, **kwargs: Any) -> Axes:
     pad : float or (float, float)
         Space added on each side of the cells, in points; a pair gives the
         horizontal and the vertical pad. Negative values shrink.
+    axis_off : bool
+        If True, the axes has no axis lines, ticks, tick labels or grid, as
+        ``Axes.set_axis_off``. If False, a normal axes, styled by rcParams.
     **kwargs
         Forwarded to ``Axes.inset_axes``. The face is transparent unless a
         ``facecolor`` is given.
@@ -184,11 +193,13 @@ def add_row_axes(selection: Selection, pad: Pad = 0, **kwargs: Any) -> Axes:
     matplotlib.axes.Axes
         The new axes, with a function scale on x.
     """
-    ax = _track_axes(selection, pad, 0, kwargs)
+    ax = _track_axes(selection, pad, 0, axis_off, kwargs)
     return ax
 
 
-def add_column_axes(selection: Selection, pad: Pad = 0, **kwargs: Any) -> Axes:
+def add_column_axes(
+    selection: Selection, pad: Pad = 0, *, axis_off: bool = True, **kwargs: Any
+) -> Axes:
     """Add an axes over a selection whose y positions are the cell centres.
 
     ``y = i`` is the centre of the i-th selected row from the top, and
@@ -205,6 +216,9 @@ def add_column_axes(selection: Selection, pad: Pad = 0, **kwargs: Any) -> Axes:
     pad : float or (float, float)
         Space added on each side of the cells, in points; a pair gives the
         horizontal and the vertical pad. Negative values shrink.
+    axis_off : bool
+        If True, the axes has no axis lines, ticks, tick labels or grid, as
+        ``Axes.set_axis_off``. If False, a normal axes, styled by rcParams.
     **kwargs
         Forwarded to ``Axes.inset_axes``. The face is transparent unless a
         ``facecolor`` is given.
@@ -214,7 +228,7 @@ def add_column_axes(selection: Selection, pad: Pad = 0, **kwargs: Any) -> Axes:
     matplotlib.axes.Axes
         The new axes, with a function scale on y.
     """
-    ax = _track_axes(selection, pad, 1, kwargs)
+    ax = _track_axes(selection, pad, 1, axis_off, kwargs)
     return ax
 
 

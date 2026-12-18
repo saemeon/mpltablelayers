@@ -996,6 +996,11 @@ dependencies = [
     { name = "pandas", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 
+[package.optional-dependencies]
+styler = [
+    { name = "jinja2" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "blume" },
@@ -1039,10 +1044,12 @@ test = [
 
 [package.metadata]
 requires-dist = [
+    { name = "jinja2", marker = "extra == 'styler'" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "pandas" },
 ]
+provides-extras = ["styler"]
 
 [package.metadata.requires-dev]
 dev = [

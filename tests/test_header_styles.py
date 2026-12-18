@@ -254,3 +254,74 @@ def test_without_style_levels_are_boxed_spans(draw):
     assert [a.get_text() for a in _by_gid(ax, "mtl-span-text")] == ["A"]
     # body cells keep the back end's edges
     assert t.artist[2, 1].visible_edges == "BRTL"
+
+
+# --------------------------------------------------------------------------------------
+# default break rules of mtl.table
+
+# quarters, then the year itself: "2025" over Q3 and Q4 must not cover the year
+YEAR_AFTER_QUARTERS = pd.DataFrame(
+    [[1.0, 2.0, 3.0, 4.0, 5.0]],
+    index=["Sales"],
+    columns=[
+        *pd.period_range("2025Q3", periods=2, freq="Q"),
+        pd.Period("2025", freq="Y"),
+        *pd.period_range("2026Q1", periods=2, freq="Q"),
+    ],
+)
+
+
+def _top_spans(t):
+    spans = t.spec.header.spans
+    result = [(s.label, s.start_col, s.end_col) for s in spans if s.level == 0]
+    return result
+
+
+def test_table_breaks_by_default_with_a_header_style(draw):
+    t, _, _ = draw(mtl.booktabs, data=YEAR_AFTER_QUARTERS)
+    assert _top_spans(t) == [
+        ("2025", 0, 1),
+        ("2025", 2, 2),
+        ("2026", 3, 4),
+    ]
+
+
+def test_table_breaks_by_default_for_a_styler(draw):
+    styler = YEAR_AFTER_QUARTERS.style.format("{:.1f}")
+    t, _, _ = draw(mtl.booktabs, data=styler)
+    assert _top_spans(t) == [
+        ("2025", 0, 1),
+        ("2025", 2, 2),
+        ("2026", 3, 4),
+    ]
+
+
+def test_table_breaks_empty_list_turns_the_rules_off(draw):
+    t, _, _ = draw(mtl.booktabs, data=YEAR_AFTER_QUARTERS, breaks=[])
+    assert _top_spans(t) == [("2025", 0, 2), ("2026", 3, 4)]
+
+
+def test_table_breaks_takes_own_rules(draw):
+    t, _, _ = draw(mtl.booktabs, data=YEAR_AFTER_QUARTERS, breaks=lambda c: [1])
+    assert _top_spans(t) == [("2025", 0, 0), ("2025", 1, 2), ("2026", 3, 4)]
+
+
+def test_table_breaks_with_a_header_layout_raises(draw):
+    layout = mtl.HeaderLayout.from_columns(YEAR_AFTER_QUARTERS.columns)
+    with pytest.raises(ValueError, match="breaks"):
+        draw(
+            mtl.booktabs,
+            data=YEAR_AFTER_QUARTERS,
+            header_layout=layout,
+            breaks=[],
+        )
+
+
+def test_table_without_header_style_keeps_multiindex_spans(draw):
+    # no header style: no expansion and no default break rules
+    columns = pd.MultiIndex.from_tuples(
+        [("X", "", "a"), ("X", "", "b"), ("Y", "c", "d")]
+    )
+    data = pd.DataFrame([[1, 2, 3]], index=["r"], columns=columns)
+    t, _, _ = draw(None, data=data)
+    assert _top_spans(t) == [("X", 0, 1), ("Y", 2, 2)]

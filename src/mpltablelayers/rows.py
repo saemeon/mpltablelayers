@@ -118,6 +118,11 @@ def _paths(index: pd.MultiIndex) -> list[tuple[Any, ...]]:
                 f'row {key!r}: no label, or a filler (None, NaN or "") before a label; '
                 "fillers come only after the labels"
             )
+            labels = [v for v in shown if not _is_filler(v)]
+            if shown and _is_filler(shown[0]) and labels:
+                # e.g. ("", "Row 1") for a plain row above the first title
+                fixed = tuple(labels) + (None,) * (len(shown) - len(labels))
+                msg += f"; for a plain row above the first title, write {fixed!r}"
             raise ValueError(msg)
         paths.append(tuple(shown[: level + 1]))
     return paths

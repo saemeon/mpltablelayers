@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.transforms import Bbox
 
 import mpltablelayers as mtl
 
@@ -22,6 +23,8 @@ PAD_PX = PAD_PT * DPI / 72
 def _figure():
     fig = plt.figure(figsize=(6, 4), dpi=DPI)
     ax = fig.add_axes(AX_RECT)
+    # without tick labels the axis has no tight box, so the spine is the edge
+    ax.tick_params(labelbottom=False, labelleft=False)
     return fig, ax
 
 
@@ -283,4 +286,98 @@ def test_auto_width_label_column_follows_its_text():
     # matplotlib's Cell.get_required_width: the text width times 1 + 2 * PAD (0.1)
     np.testing.assert_allclose(x1, 225, atol=1e-6)
     np.testing.assert_allclose(x1 - x0, text.width * 1.2, rtol=1e-6)
+    plt.close(fig)
+
+
+LONG_LABELS = ["a long tick label", "another one", "the third long label"]
+
+
+def _ticked_figure():
+    """Return a figure whose axes has long, rotated tick labels on both axes."""
+    fig = plt.figure(figsize=(6, 4), dpi=DPI)
+    ax = fig.add_axes(AX_RECT)
+    ax.set_xlim(0, 4)
+    ax.set_ylim(-1, 2)
+    ax.set_xticks([1, 2, 3], LONG_LABELS, rotation=60)
+    ax.set_yticks([-0.5, 0.5, 1.5], LONG_LABELS, rotation=10)
+    return fig, ax
+
+
+def _cells_box(t):
+    boxes = [cell.get_window_extent() for cell in t.artist.get_celld().values()]
+    return Bbox.union(boxes)
+
+
+def _below_check(t, fig, ax):
+    fig.canvas.draw()
+    tight = ax.xaxis.get_tightbbox()
+    assert tight.y0 < ax.bbox.y0 - 20  # the labels reach well below the spine
+    np.testing.assert_allclose(_cells_box(t).y1, tight.y0 - PAD_PX, atol=1e-6)
+
+
+def test_below_sits_under_long_tick_labels():
+    fig, ax = _ticked_figure()
+    t = _table(ax, pd.DataFrame({"a": [1], "b": [2]}), [50, 10, 10])
+    mtl.align_below(t, ax, col_edges=[1, 2, 4], pad=PAD_PT)
+    _below_check(t, fig, ax)
+    fig.set_size_inches(8, 6)
+    _below_check(t, fig, ax)
+    # longer labels set after the call move the table down at the next draw
+    ax.set_xticks([1, 2, 3], [label * 2 for label in LONG_LABELS], rotation=80)
+    ax.set_xlabel("x label")
+    _below_check(t, fig, ax)
+    plt.close(fig)
+
+
+def test_beside_sits_left_of_long_tick_labels():
+    fig, ax = _ticked_figure()
+    t = _table(ax, pd.DataFrame({"a": [1, 2]}), [50, 60])
+    mtl.align_beside(t, ax, pad=PAD_PT)
+    for size in [(6, 4), (8, 6)]:
+        fig.set_size_inches(*size)
+        fig.canvas.draw()
+        tight = ax.yaxis.get_tightbbox()
+        assert tight.x0 < ax.bbox.x0 - 20
+        np.testing.assert_allclose(_cells_box(t).x1, tight.x0 - PAD_PX, atol=1e-6)
+    plt.close(fig)
+
+
+def test_beside_on_the_right_skips_labels_on_the_left():
+    fig, ax = _ticked_figure()
+    t = _table(ax, pd.DataFrame({"a": [1, 2]}), [50, 60])
+    mtl.align_beside(t, ax, side="right", pad=PAD_PT)
+    fig.canvas.draw()
+    # the labels are on the left: the right spine is the edge
+    np.testing.assert_allclose(_cells_box(t).x0, ax.bbox.x1 + PAD_PX, atol=1e-6)
+    ax.yaxis.tick_right()
+    fig.canvas.draw()
+    tight = ax.yaxis.get_tightbbox()
+    assert tight.x1 > ax.bbox.x1 + 20
+    np.testing.assert_allclose(_cells_box(t).x0, tight.x1 + PAD_PX, atol=1e-6)
+    plt.close(fig)
+
+
+def _rows_of(image, rgb):
+    """Return the pixel rows (from the top) that hold a pixel close to `rgb`."""
+    close = np.all(np.abs(image[..., :3].astype(int) - rgb) < 60, axis=-1)
+    return np.flatnonzero(close.any(axis=1))
+
+
+def test_below_rendered_under_tick_labels_after_resize():
+    fig, ax = _ticked_figure()
+    ax.tick_params(axis="x", labelcolor=(1, 0, 0), labelsize=12)
+    ax.tick_params(axis="y", labelleft=False)
+    t = _table(ax, pd.DataFrame({"a": [1], "b": [2]}), [50, 10, 10])
+    for cell in t.artist.get_celld().values():
+        cell.set_facecolor((0, 0, 1))
+    mtl.align_below(t, ax, col_edges=[1, 2, 4], pad=PAD_PT)
+    fig.canvas.draw()
+    fig.set_size_inches(8, 6)
+    fig.canvas.draw()
+    image = np.asarray(fig.canvas.buffer_rgba())
+    labels = _rows_of(image, (255, 0, 0))
+    cells = _rows_of(image, (0, 0, 255))
+    assert labels.size and cells.size
+    # rows count down from the top: the table's first row lies below the labels
+    assert cells.min() > labels.max() + PAD_PX - 2
     plt.close(fig)

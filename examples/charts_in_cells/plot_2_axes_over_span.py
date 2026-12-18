@@ -36,7 +36,6 @@ bars = t.cells[1:, 5].add_axes(pad=(-6, 0))
 bars.barh(range(len(points)), points, height=0.6, color="#4a7ab5")
 bars.set_ylim(len(points) - 0.5, -0.5)
 bars.set_xlim(0, 14)
-bars.set_axis_off()
 for i, value in enumerate(points):
     bars.text(value + 0.3, i, f"{value}", va="center", fontsize=10)
 

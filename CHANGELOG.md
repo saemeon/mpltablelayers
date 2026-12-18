@@ -10,6 +10,8 @@ Before 1.0, a minor release can break the API.
 
 ### Added
 
+- An optional extra `mpltablelayers[styler]` installs jinja2, which pandas
+  needs for `df.style`.
 - `Table.align_below`, `Table.align_beside` and `Table.plot_column`, so every
   public function on a selection or a table is also a method of the same name.
 - `mtl.data_bars` (and `Selection.data_bars`) draws a bar inside each cell, its
@@ -30,11 +32,28 @@ Before 1.0, a minor release can break the API.
 
 ### Changed
 
+- `add_axes`, `add_row_axes` and `add_column_axes` (and their `Selection`
+  methods) return an axes with the axis off: no axis lines, ticks, tick labels
+  or grid, also under a style that sets them in rcParams. Pass
+  `axis_off=False` for a normal axes.
+- `align_below` places the table below the tick labels and the label of the x
+  axis, and `align_beside` beyond those of the y axis on its side, measured at
+  each draw, so long or rotated labels and later layout changes no longer
+  overlap the table. `pad` is now the space from the labels (or from the spine
+  if the axis has none there), in points.
 - `add_patch` is now `outline` (also `Selection.outline`): it draws a shape
   around the cells, while matplotlib's `Axes.add_patch` adds a patch you made.
+- With a header style, `mtl.table` breaks the header spans by
+  `breaks_frequency` and `breaks_empty_labels` by default, for a DataFrame and a
+  Styler: "2025" above quarters stops at a column of the year itself or of
+  months. This changes drawn headers. The new keyword `breaks` changes the rules;
+  `breaks=[]` turns them off.
 
 ### Fixed
 
+- The error for a row key with an empty outer label, e.g. `("", "Row 1")`,
+  names the key to write for a plain row above the first title:
+  `("Row 1", None)`.
 - Notes below a table (`add_note`, and the note list of `add_footnote`) stack
   in the order they were added; before, two `add_note(side="below")` calls
   drew over each other.

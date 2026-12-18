@@ -194,3 +194,53 @@ def test_cell_sparkline_end_dot_on_last_value():
     np.testing.assert_allclose(dot.get_xydata(), [[2, 2]])
     assert not ax.axison
     plt.close(fig)
+
+
+# axis_off: cell axes have no axis lines, ticks, tick labels or grid by default
+
+# a house style that draws every axis part in pure red
+RED_AXES = {
+    "axes.edgecolor": "red",
+    "axes.grid": True,
+    "grid.color": "red",
+    "xtick.color": "red",
+    "ytick.color": "red",
+    "xtick.labelcolor": "red",
+    "ytick.labelcolor": "red",
+}
+CELL_AXES = ["add_axes", "add_row_axes", "add_column_axes"]
+
+
+def _red_pixels(fig):
+    fig.canvas.draw()
+    rgba = np.asarray(fig.canvas.buffer_rgba())
+    return int(
+        ((rgba[..., 0] == 255) & (rgba[..., 1] == 0) & (rgba[..., 2] == 0)).sum()
+    )
+
+
+@pytest.mark.parametrize("name", CELL_AXES)
+def test_cell_axes_have_the_axis_off_by_default(drawn, name):
+    t, _ = drawn
+    sel = t.cells[1:, 1:3]
+    assert not getattr(sel, name)().axison
+    assert not getattr(mtl, name)(sel).axison
+    assert getattr(sel, name)(axis_off=False).axison
+
+
+@pytest.mark.parametrize("name", CELL_AXES)
+def test_cell_axes_draw_no_ticks_or_grid_in_the_cells(name):
+    # rendered pixels: a house style in rcParams must not put axis parts in a cell
+    with matplotlib.rc_context(RED_AXES):
+        fig = plt.figure(figsize=(4, 3), dpi=100)
+        ax = fig.add_axes((0.2, 0.2, 0.6, 0.6))
+        ax.axis("off")
+        data = pd.DataFrame({"a": [1.0, 4.0], "b": [3.0, 2.0]}, index=["x", "y"])
+        t = mtl.table(data, ax=ax, bbox=(0, 0, 1, 1))
+        sel = t.cells[1:, 1:]
+        cell_ax = getattr(sel, name)()
+        assert _red_pixels(fig) == 0
+        cell_ax.remove()
+        getattr(sel, name)(axis_off=False)
+        assert _red_pixels(fig) > 0
+    plt.close(fig)

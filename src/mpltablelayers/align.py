@@ -55,8 +55,8 @@ def align_below(
         0.5, ..., n - 0.5, so data column ``i`` is centred on ``x = i``, as the bars
         of ``ax.bar`` on categories.
     pad : float
-        Space between the bottom edge of the axes and the top of the table, in
-        points.
+        Space between the x axis and the top of the table, in points. The x axis
+        ends at the bottom spine or, if lower, at its tick labels and axis label.
 
     Notes
     -----
@@ -64,8 +64,9 @@ def align_below(
     ``t.artist.auto_set_column_width`` keeps the width of its texts. Empty columns
     (``empty_cols`` of `table`) get no width. Columns are not clipped: a column
     outside the x limits is drawn outside the axes, and ``tight_layout`` makes room
-    for it. The table does not avoid the tick labels of the x axis: hide them, e.g.
-    ``ax.tick_params(labelbottom=False)``, or raise `pad`.
+    for it. The table sits below the tick labels and the label of the x axis, as
+    they are at each draw; to put it right under the spine, hide them, e.g.
+    ``ax.tick_params(labelbottom=False)``.
     """
     spec = t.spec
     n_cols = len(spec.columns)
@@ -85,7 +86,7 @@ def align_below(
         dpi = _backend.get_figure(ax).dpi
         xs = ax.get_xaxis_transform().transform(np.column_stack([edges, edges * 0]))
         x_px = xs[:, 0]
-        top = ax.bbox.y0 - pad * dpi / 72
+        top = _outer_edge(ax, "bottom") - pad * dpi / 72
         rows = _stack_down(top, [h * dpi for h in rows_in])
         cols = _cols_on_edges(spec, x_px, [w * dpi for w in cols_in])
         return rows, cols
@@ -122,7 +123,9 @@ def align_beside(
     side : {"left", "right"}
         Side of the axes the table sits on.
     pad : float
-        Space between the axes edge and the table, in points.
+        Space between the y axis and the table, in points. The y axis ends at the
+        spine on `side` or, if further out, at its tick labels and axis label on
+        that side.
 
     Notes
     -----
@@ -131,8 +134,9 @@ def align_beside(
     above the topmost data row. Title and empty rows sit above the
     data row they stand before; rows after the last data row sit below it. Rows do
     not avoid each other: with row centres closer than the row height, rows
-    overlap. The table does not avoid the tick labels of the y axis: hide them,
-    e.g. ``ax.tick_params(labelleft=False)``, or raise `pad`.
+    overlap. The table sits beyond the tick labels and the label of the y axis, as
+    they are at each draw; to put it right next to the spine, hide them, e.g.
+    ``ax.tick_params(labelleft=False)``.
     """
     if side not in ("left", "right"):
         msg = f"side must be 'left' or 'right', not {side!r}"
@@ -159,10 +163,10 @@ def align_beside(
         y_px = ys[:, 1]
         widths = [w * dpi for w in cols_in]
         if side == "left":
-            right = ax.bbox.x0 - pad * dpi / 72
+            right = _outer_edge(ax, "left") - pad * dpi / 72
             cols = _stack_right(right - sum(widths), widths)
         else:
-            cols = _stack_right(ax.bbox.x1 + pad * dpi / 72, widths)
+            cols = _stack_right(_outer_edge(ax, "right") + pad * dpi / 72, widths)
         rows = _rows_on_centers(spec, y_px, [h * dpi for h in rows_in])
         return rows, cols
 
@@ -187,6 +191,18 @@ def _attach(
     t._alignment = hook
     t.backend.on_layout(hook)
     t.artist.stale = True
+
+
+def _outer_edge(ax: Axes, side: str) -> float:
+    # the axes edge on `side`, moved out past the axis' tick labels and label
+    if side == "bottom":
+        edge, tight = ax.bbox.y0, ax.xaxis.get_tightbbox()
+        return edge if tight is None else min(edge, tight.y0)
+    edge, tight = ax.bbox.x0, ax.yaxis.get_tightbbox()
+    if side == "left":
+        return edge if tight is None else min(edge, tight.x0)
+    edge = ax.bbox.x1
+    return edge if tight is None else max(edge, tight.x1)
 
 
 def _celld(t: Table) -> dict[tuple[int, int], Cell]:

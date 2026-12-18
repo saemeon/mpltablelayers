@@ -115,7 +115,7 @@ The presets `indented_rows`, `title_rows` and `label_columns` are `RowStyle` val
 
 ## Charts in cells
 
-`sel.add_axes(pad=0, **kwargs)` is `add_axes(sel, ...)`. `t.plot(col, fn, **kwargs)` is `plot_column(t, col, fn, **kwargs)`.
+`sel.add_axes(pad=0, *, axis_off=True, **kwargs)` is `add_axes(sel, ...)`. `t.plot(col, fn, **kwargs)` is `plot_column(t, col, fn, **kwargs)`.
 
 ```{eval-rst}
 .. autofunction:: add_axes

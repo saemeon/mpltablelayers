@@ -61,7 +61,6 @@ for (row, col), cell in t.artist.get_celld().items():
 trend = t.loc["Trend", :].add_row_axes(pad=(0, -6))
 for shop, color in zip(sales.index, colors, strict=True):
     trend.plot(range(6), sales.loc[shop], color=color, marker="o", markersize=3)
-trend.set_axis_off()
 
 # Bars in their rows: the axes covers the body rows of the empty column; y = 0
 # is the first shop.
@@ -69,7 +68,6 @@ trend.set_axis_off()
 totals = t.cells[1:4, 7].add_column_axes(pad=(-6, 0))
 bars = totals.barh(range(3), sales.sum(axis=1), height=0.6, color=colors)
 totals.set_xlim(0, 380)
-totals.set_axis_off()
 for i, value in enumerate(sales.sum(axis=1)):
     totals.text(value + 5, i, f"{value}", va="center", fontsize=10)
 
