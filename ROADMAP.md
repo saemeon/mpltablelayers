@@ -5,6 +5,7 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 ## Todo
 ## Review
 ## Ideas
+- Engine: a structural `GridLike` protocol in `_select/` (proposal to chartbridge, 2026-12-18, pending owner review): `index`, `columns`, `drawn_rows`, `drawn_cols` (tracks with `region: str`, `pos: int`), `title_labels`. The engine derives shape, region, data key and the level lookups from these with free functions; TableSpec gains `title_labels`. Lets chartbridge feed the engine without importing mpltablelayers.
 - Engine: `Cells.rects()` for the shared block format with chartbridge (proposal, 2026-12-18, pending owner review): (row_start, row_stop, col_start, col_stop) on the drawn grid, 0-based, half-open, exact and disjoint, row-major; unlike `blocks()` it never covers unselected title or empty rows. A host mixin reads only `host.table_spec()` and `host.table_data()`.
 - Engine: a second `TableSpec` constructor from a row index, a column index and plain title-row and empty-row lists, for hosts without a DataFrame (e.g. chartbridge). A thin classmethod; the dataclass constructor already takes no DataFrame. Waiting on the owner.
 - Backends: blume's label pad is `fontsize * 0.7` used as pixels, so it changes with dpi (about 0.5 em at 100 dpi). From the label-pad worker.
