@@ -295,3 +295,9 @@ Owner: the package is a selection engine plus verbs; expression and function key
 
 ## [2026-12-18] decision | Per cell or per group
 Owner: verbs differ in acting per cell or per group. `per=` stays the one switch and goes on every verb where both make sense (`annotate`, `add_badge`); each verb states its natural mode; `Selection.iter_cells()` is the plain loop; no `sel.each` proxy.
+
+## [2026-12-18] done | Selection coverage
+`pd.col` names a data column or a row-index level on the row side (as `query`; a name that is both raises), and a column level name on the header side (`columns.to_frame()`); set operations `|`, `&`, `-` on selections of one table; `t.titles[key]`; header levels by name; `t.labels[rows, level]`; `Selection.iter_cells()` in reading order. Example `selections/plot_5_levels_and_set_operations.py`.
+
+## [2026-12-18] done | Per cell or per group
+`annotate` and `add_badge` take `per=` (default "block", through shade's `_split`); on a selection with gaps `annotate` now gives one text per block (`per="box"` keeps the old result). `span` and `add_bracket` raise `TypeError` on `per=`. Every verb's docstring states its natural mode (the coordinator added the sentence to `Selection.set`); the three modes are listed in `devdocs/architecture.md`. Coordinator checks after merging both: pytest 1083 passed; ty and prek pass; strict build 48 of 48; 104 existing images identical; 3 new figures viewed.

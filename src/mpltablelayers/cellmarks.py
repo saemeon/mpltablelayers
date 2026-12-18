@@ -63,6 +63,8 @@ def data_bars(
 ) -> LayerGroup:
     """Draw a bar inside each cell, its length by the cell's value.
 
+    Natural mode: per cell; one bar in each cell, no ``per=``.
+
     All bars share one scale, from `vmin` to `vmax`. A bar starts at zero, so a
     negative value draws to the left of zero. The bars sit above the cell fills
     and below the cell texts, so the texts stay readable; a light `color` keeps
@@ -174,6 +176,8 @@ def icons(
 ) -> LayerGroup:
     """Draw an icon in each cell, chosen by the class of the cell's value.
 
+    Natural mode: per cell; one icon in each cell, no ``per=``.
+
     The thresholds split the values into classes, as ``numpy.digitize``: a value
     below ``thresholds[0]`` is in the first class, a value equal to a threshold
     is in the class above it.
@@ -231,6 +235,8 @@ def delta_arrows(
     **props: Any,
 ) -> LayerGroup:
     """Draw an up or a down arrow in each cell, by the sign of the cell's value.
+
+    Natural mode: per cell; one arrow in each cell, no ``per=``.
 
     A value of 0 gets no arrow.
 

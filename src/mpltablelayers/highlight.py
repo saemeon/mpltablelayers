@@ -106,6 +106,9 @@ def highlight_max(
 ) -> LayerGroup:
     """Shade the cells with the largest value, as ``Styler.highlight_max``.
 
+    Natural mode: per cell; one patch on each cell that meets the condition, no
+    ``per=``.
+
     All cells that tie for the largest value are shaded. Only the selected cells
     take part in the comparison.
 
@@ -144,6 +147,9 @@ def highlight_min(
     **props: Any,
 ) -> LayerGroup:
     """Shade the cells with the smallest value, as ``Styler.highlight_min``.
+
+    Natural mode: per cell; one patch on each cell that meets the condition, no
+    ``per=``.
 
     All cells that tie for the smallest value are shaded. Only the selected cells
     take part in the comparison.
@@ -203,6 +209,9 @@ def highlight_between(
     **props: Any,
 ) -> LayerGroup:
     """Shade the cells with a value in a range, as ``Styler.highlight_between``.
+
+    Natural mode: per cell; one patch on each cell that meets the condition, no
+    ``per=``.
 
     Parameters
     ----------
@@ -264,6 +273,9 @@ def highlight_null(
     **props: Any,
 ) -> LayerGroup:
     """Shade the cells with a missing value, as ``Styler.highlight_null``.
+
+    Natural mode: per cell; one patch on each cell that meets the condition, no
+    ``per=``.
 
     A value is missing if ``pandas.isna`` says so (None, NaN, NaT, ``pd.NA``).
 

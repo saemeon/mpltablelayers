@@ -121,7 +121,9 @@ class Table:
         Keys as ``DataFrame.loc`` takes, for the rows or as ``(rows, columns)``:
         labels, tuples or partial keys of a MultiIndex, slices, lists, boolean
         masks and functions of `data`; in the row position also ``pd.col``
-        expressions (pandas 3), e.g. ``t.loc[pd.col("Q4") > 10, "Q4"]``.
+        expressions (pandas 3), e.g. ``t.loc[pd.col("Q4") > 10, "Q4"]``. In the
+        row position, ``pd.col`` names a data column or a row-index level; in the
+        column position, a column level, e.g. ``t.loc[:, pd.col("half") == "H1"]``.
         """
         return _Indexer(self, grid.loc, with_data=True)
 
@@ -156,9 +158,13 @@ class Table:
         Title rows are the rows a row style inserts above each group of rows
         (`RowStyle`). Set their look with `Selection.set`, e.g.
         ``t.titles.set(height=1.4, ha="left", va="top")``. Empty if the table has
-        no title rows.
+        no title rows. Square brackets select title rows by their labels, as
+        ``Series.loc`` on the title texts: ``t.titles["Fruit"]``, a list, a mask,
+        or a function of the labels, e.g. ``t.titles[lambda s: s.str.startswith("F")]``.
         """
-        selection = replace(grid.titles(self.spec), table=self)
+        selection = replace(
+            grid._Titles(self.spec, grid.titles(self.spec).positions), table=self
+        )
         return selection
 
     @property
@@ -187,14 +193,21 @@ class Table:
     def header(self) -> _Indexer:
         """Select header cells by level and data column labels.
 
-        Keys as ``(levels, columns)``; the columns as the column position of
-        ``.loc`` takes them, a function of `data` included.
+        Keys as ``(levels, columns)``. Levels are ints or, if the header has one
+        row per column level, level names, e.g. ``t.header["year", :]``. The
+        columns as the column position of ``.loc`` takes them, a function of
+        `data` included; a ``pd.col`` expression names a column level, e.g.
+        ``t.header[:, pd.col("year") == "2026"]``.
         """
         return _Indexer(self, grid.header, with_data=True)
 
     @property
     def labels(self) -> _Indexer:
-        """Select the row-label cells of rows given by data labels."""
+        """Select the row-label cells of rows given by data labels.
+
+        Keys as ``.loc`` takes for the rows, or ``(rows, level)`` for the label
+        cells of one row level, by int or name, e.g. ``t.labels[:, "shop"]``.
+        """
         return _Indexer(self, grid.labels, with_data=True)
 
     def _anchor(self, positions: Sequence[tuple[int, int]]) -> Bbox:

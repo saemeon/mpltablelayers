@@ -167,6 +167,8 @@ def add_row_axes(
 ) -> Axes:
     """Add an axes over a selection whose x positions are the cell centres.
 
+    Natural mode: per group; one axes over the box of the whole selection, no ``per=``.
+
     ``x = i`` is the centre of the i-th selected column from the left, and
     ``x = i - 0.5`` and ``x = i + 0.5`` are its edges, also for columns of other
     widths. So ``ax.plot(range(n), values)`` draws a line through the cells of a
@@ -201,6 +203,8 @@ def add_column_axes(
     selection: Selection, pad: Pad = 0, *, axis_off: bool = True, **kwargs: Any
 ) -> Axes:
     """Add an axes over a selection whose y positions are the cell centres.
+
+    Natural mode: per group; one axes over the box of the whole selection, no ``per=``.
 
     ``y = i`` is the centre of the i-th selected row from the top, and
     ``y = i - 0.5`` and ``y = i + 0.5`` are its edges, also for rows of other
@@ -246,6 +250,8 @@ def add_color_key(
     **props: Any,
 ) -> LayerGroup:
     """Draw a swatch beside each cell of a selection, in the colours of a chart.
+
+    Natural mode: per cell; one swatch beside each cell, no ``per=``.
 
     Parameters
     ----------
@@ -374,6 +380,8 @@ def add_connection(
     **kwargs: Any,
 ) -> LinkLayer:
     """Draw a line from a point of a selection to a data point of another axes.
+
+    Natural mode: per group; one line from a point of the whole selection, no ``per=``.
 
     The line is a ``ConnectionPatch`` on the figure; it follows the cells and the
     axes when the figure is resized or the axis limits change.

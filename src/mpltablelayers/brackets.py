@@ -13,7 +13,17 @@ from matplotlib.lines import Line2D
 from matplotlib.text import Text
 from matplotlib.transforms import ScaledTranslation, Transform
 
-from .layers import Layer, LayerGroup, TextLayer, _axes, _figure, _place, _table
+from .layers import (
+    Layer,
+    LayerGroup,
+    TextLayer,
+    _axes,
+    _figure,
+    _place,
+    _refuse_per,
+    _split,
+    _table,
+)
 
 if TYPE_CHECKING:
     from .grid import Selection
@@ -126,6 +136,8 @@ def add_bracket(
 ) -> LayerGroup:
     """Draw a bracket or a curly brace along one side of a selection.
 
+    Natural mode: per group; one bracket over the whole selection, no ``per=``.
+
     The bracket spans the side of the box of the selection, with its arms (or the
     ends of the brace) toward the cells. A label beside it names the group.
 
@@ -158,7 +170,13 @@ def add_bracket(
     -------
     LayerGroup
         The layer of the line, and the layer of the label if `text` is given.
+
+    Raises
+    ------
+    TypeError
+        If ``per`` is given.
     """
+    _refuse_per("add_bracket", props)
     if side not in _SIDES:
         raise ValueError(f"side {side!r}: use one of {', '.join(map(repr, _SIDES))}")
     if kind not in _KINDS:
@@ -213,15 +231,17 @@ def add_badge(
     *,
     side: str = "right",
     offset: float = 2,
+    per: str = "block",
     **props: Any,
-) -> TextLayer:
+) -> TextLayer | LayerGroup:
     """Write a small boxed text next to a selection, as a "new" or "rev." mark.
+
+    Natural mode: switchable with ``per=``; one badge per block by default.
 
     Parameters
     ----------
     selection : Selection
-        Cells to mark; the badge sits at the middle of one side of their box,
-        which covers any gaps.
+        Cells to mark; the badge sits at the middle of one side of their box.
     text : str
         Text of the badge.
     side : {"right", "left", "above", "below"}
@@ -229,16 +249,29 @@ def add_badge(
     offset : float
         Space between the side and the box of the badge, in points. If negative,
         the badge sits inside the cells, ``-offset`` points from the side.
+    per : {"block", "cell", "box"}
+        Badges to draw: one per rectangular block of adjacent selected cells, one
+        per cell, or one on the box of the selection, gaps included, as in
+        `shade`.
     **props
         Text properties, as ``Text.set``. ``bbox`` updates the box properties
         (``boxstyle``, ``facecolor``, ...).
 
     Returns
     -------
-    TextLayer
+    TextLayer or LayerGroup
+        The layer of the one badge, or a `LayerGroup` of one `TextLayer` per
+        badge.
     """
     if side not in _SIDES:
         raise ValueError(f"side {side!r}: use one of {', '.join(map(repr, _SIDES))}")
+    parts = _split(selection, per)
+    if parts is not None:
+        layers = [
+            add_badge(part, text, side=side, offset=offset, per="box", **props)
+            for part in parts
+        ]
+        return LayerGroup(selection, layers)
     xy, (nx, ny) = _BADGE_ANCHORS[side]
     inside = offset < 0
     ha, va = _ALIGN_AWAY[(-nx, -ny) if inside else (nx, ny)]

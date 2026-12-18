@@ -46,6 +46,18 @@ def test_eval_expression_is_what_loc_uses():
     assert DATA.loc[expr].index.tolist() == ["a", "c"]
 
 
+def test_col_reads_only_columns_and_getitem():
+    # grid._Names stands in for the frame with only these two members
+    class Names:
+        columns = ("Q4",)
+
+        def __getitem__(self, name):
+            return DATA[name]
+
+    value = (pd.col("Q4") > 10)._eval_expression(Names())
+    assert value.tolist() == [True, False, True, False]
+
+
 @pytest.mark.parametrize(
     ("expr", "rows"),
     [

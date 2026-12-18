@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import pandas as pd
 
-from ._spec import Region, TableSpec
+from ._spec import Region, TableSpec, _data_pos
 
 _EXPRESSION: type | None
 try:
@@ -55,9 +55,16 @@ _NO_DATA = (
     "a function or pd.col key needs the data; select from a Table (t.loc), "
     "not from a TableSpec"
 )
-_EXPR_COLUMN = (
-    "{key!r}: a pd.col expression is a row condition, as in pandas; in the column "
-    "position give labels, a boolean mask or a function of the data"
+_NOT_A_LEVEL = (
+    "{name!r} is no column level; in the column position, pd.col names a column "
+    "level: {levels}"
+)
+_NOT_FOUND = (
+    "Column {name!r} not found in the data columns or the row-index levels {levels}"
+)
+_BOTH = (
+    "{name!r} is both a data column and a row-index level; rename one, e.g. with "
+    "rename_axis"
 )
 _NOT_BOOLEAN = "a condition is boolean, not of dtype {dtype}"
 _EXPR_FRAME = (
@@ -217,6 +224,27 @@ class Selection:
                 blocks.append(tuple(p for p in self.positions if p in cells))
         return blocks
 
+    def iter_cells(self) -> Iterator[Selection]:
+        """Iterate over the selected cells, each as a selection of one cell.
+
+        The cells come in reading order: row by row from the top, each row from
+        the left, whatever the selection order. Each is a `Selection` of the same
+        table, so every verb works on it, as the parts that pandas' ``items``
+        and ``iterrows`` yield are frames and series.
+
+        Yields
+        ------
+        Selection
+            One selected cell.
+
+        Examples
+        --------
+        >>> for cell in t.loc[:, "Q4"].iter_cells():
+        ...     cell.set(color="C3" if cell.values[0] < 0 else "black")
+        """
+        for position in sorted(self.positions):
+            yield Selection(self.spec, (position,), table=self.table)
+
     def keys(self) -> list[tuple[Any, Any] | None]:
         """Return the data keys of each cell; None for a cell outside the body."""
         keys = [self.spec.data_key(row, col) for row, col in self.positions]
@@ -256,6 +284,8 @@ class Selection:
         have (``color``, ``alpha``, ``visible``, ``zorder``) goes to the text.
         Row and column keys: ``height`` and ``width``. matplotlib's aliases work
         (``fc``, ``lw``, ``ha``, ``va``, ...).
+        Natural mode: per cell; each selected cell gets the properties, so there
+        is no ``per=``.
 
         A text over several cells (a spanning header label, a title text) is the
         text of each cell it covers: a text key set on any of them sets it.
@@ -315,11 +345,12 @@ class Selection:
         cond : pandas.Series, pandas.DataFrame, array, callable or pd.col expression
             Condition. A ``pd.col`` expression (pandas 3) or a boolean Series is a
             row condition: it keeps every selected cell of a data row where it is
-            True, row-label and empty columns included. A boolean DataFrame, or a
-            boolean array of the shape of the data seen, is a cell mask: it keeps
-            the selected body cells where it is True. A callable is called with
-            the data seen and returns either. A Series or DataFrame is aligned by
-            labels; a label it lacks counts as False.
+            True, row-label and empty columns included. A ``pd.col`` name is a
+            column of the data seen or a row-index level, as for `loc`. A boolean
+            DataFrame, or a boolean array of the shape of the data seen, is a cell
+            mask: it keeps the selected body cells where it is True. A callable is
+            called with the data seen and returns either. A Series or DataFrame is
+            aligned by labels; a label it lacks counts as False.
 
         Returns
         -------
@@ -341,8 +372,38 @@ class Selection:
         """
         data = self._bound().data
         found = _where(self, data, cond)
-        selection = replace(self, positions=found)
+        selection = Selection(self.spec, found, self.row_key, self.col_key, self.table)
         return selection
+
+    # Set operations, as on pandas.Index; the result may have gaps.
+
+    def __or__(self, other: Any) -> Selection:
+        """Return the cells of either selection: self's first, then other's."""
+        if not isinstance(other, Selection):
+            return NotImplemented
+        found = _unique([*self.positions, *self._same(other).positions])
+        return Selection(self.spec, found, table=self.table)
+
+    def __and__(self, other: Any) -> Selection:
+        """Return the cells of both selections, in the order of self."""
+        if not isinstance(other, Selection):
+            return NotImplemented
+        theirs = set(self._same(other).positions)
+        found = tuple(p for p in self.positions if p in theirs)
+        return Selection(self.spec, found, table=self.table)
+
+    def __sub__(self, other: Any) -> Selection:
+        """Return the cells of self that are not in other, in the order of self."""
+        if not isinstance(other, Selection):
+            return NotImplemented
+        theirs = set(self._same(other).positions)
+        found = tuple(p for p in self.positions if p not in theirs)
+        return Selection(self.spec, found, table=self.table)
+
+    def _same(self, other: Selection) -> Selection:
+        if other.table is not self.table or other.spec is not self.spec:
+            raise ValueError("a set operation needs two selections of the same table")
+        return other
 
     # Layers: one-line delegates to `layers`, imported late (matplotlib).
 
@@ -502,23 +563,24 @@ def loc(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Selectio
     key : object
         Any key ``DataFrame.loc`` takes: a label, a tuple of a MultiIndex, a slice,
         a list, a boolean mask or a function of the data, for the rows or as
-        ``(rows, columns)``; in the row position also a ``pd.col`` expression
-        (pandas 3). An int is a label, as in pandas. A key that is in the index
-        more than once selects all its rows.
+        ``(rows, columns)``; also a ``pd.col`` expression (pandas 3), which in the
+        row position names a data column or a row-index level and in the column
+        position a column level. An int is a label, as in pandas. A key that is
+        in the index more than once selects all its rows.
     data : pandas.DataFrame, optional
         Data drawn in the body, for a function or ``pd.col`` key.
 
     Raises
     ------
     TypeError
-        If a key is a function or ``pd.col`` expression and `data` is None, or if
-        a ``pd.col`` expression is in the column position.
+        If a key is a function or a row ``pd.col`` expression and `data` is None.
     ValueError
         If a ``pd.col`` expression gives a DataFrame (a top level of MultiIndex
-        columns), or if pandas cannot evaluate it.
+        columns), names a data column and a row-index level at once, names no
+        column level in the column position, or if pandas cannot evaluate it.
     """
     given = key
-    key = _resolve_loc(key, data)
+    key = _resolve_loc(key, data, spec.columns)
     frame = _position_frame(
         len(spec.index), len(spec.columns), spec.index, spec.columns
     )
@@ -608,23 +670,30 @@ def header(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Selec
         Spec to select from.
     key : object
         A level key, or ``(levels, columns)``. Levels are ints, slices or lists of
-        ints (0 is the top level). Columns are any key ``Series.loc`` takes on the
-        data columns, or a function of the data that returns one, as in the column
-        position of ``DataFrame.loc``; a partial key of a MultiIndex selects all
-        its columns. The cells above label and empty columns are not selected; use
-        `cells`.
+        ints (0 is the top level), or names of the column levels, if the header
+        has one row per column level. Columns are any key ``Series.loc`` takes on
+        the data columns, a function of the data that returns one, as in the
+        column position of ``DataFrame.loc``, or a ``pd.col`` expression (pandas
+        3) on the column level names; a partial key of a MultiIndex selects all
+        its columns. The cells above label and empty columns are not selected;
+        use `cells`.
     data : pandas.DataFrame, optional
         Data drawn in the body, for a function key.
 
     Raises
     ------
     TypeError
-        If the column key is a function and `data` is None, or a ``pd.col``
-        expression.
+        If the column key is a function and `data` is None.
+    KeyError
+        If a level name is not a name of the column levels.
+    ValueError
+        If a level is given by name and the header does not have one row per
+        column level, or if a ``pd.col`` expression names no column level.
     """
     level_key, col_key = key if isinstance(key, tuple) else (key, slice(None))
+    level_key = _header_levels(spec, level_key)
     levels = _values(pd.Series(np.arange(spec.n_header)).iloc[level_key])
-    resolved = _evaluate(col_key, data, axis=1)
+    resolved = _evaluate(col_key, data, axis=1, columns=spec.columns)
     col_pos = _label_positions(spec.columns, resolved, "column")
     positions = [
         (spec.header_row(level), spec.drawn_col(c)) for level in levels for c in col_pos
@@ -640,9 +709,14 @@ def labels(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Selec
     spec : TableSpec
         Spec to select from.
     key : object
-        Any key ``Series.loc`` takes on the row index, a function of the data that
-        returns one, or a ``pd.col`` expression (pandas 3), as in the row position
-        of ``DataFrame.loc``. Each row gives all its label columns.
+        Rows, or ``(rows, level)``. Rows are any key ``Series.loc`` takes on the
+        row index, a function of the data that returns one, or a ``pd.col``
+        expression (pandas 3), as in the row position of ``DataFrame.loc``; each
+        row gives all its label columns. A level is an int or the name of a
+        row-index level: with one label column per level, the label column of
+        that level; with one label column, the label cells of the rows whose own
+        label is of that level (the last level that is not empty). A 2-tuple that
+        is a row key of the index is a row key.
     data : pandas.DataFrame, optional
         Data drawn in the body, for a function or ``pd.col`` key.
 
@@ -652,16 +726,21 @@ def labels(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Selec
         If the table has no label column.
     TypeError
         If the key is a function or ``pd.col`` expression and `data` is None.
+    KeyError
+        If a level name is not a name of the row-index levels.
+    IndexError
+        If a level is out of range.
     """
     if spec.n_label_cols == 0:
         raise ValueError("the table has no label column")
-    row_pos = _label_positions(spec.index, _evaluate(key, data, axis=0), "row")
-    positions = [
-        (spec.drawn_row(r), spec.label_col(k))
-        for r in row_pos
-        for k in range(spec.n_label_cols)
-    ]
-    return Selection(spec, _unique(positions), key, None)
+    row_key, level = _split_level(key, spec.index)
+    row_pos = _label_positions(spec.index, _evaluate(row_key, data, axis=0), "row")
+    if level is None:
+        cells = [(r, k) for r in row_pos for k in range(spec.n_label_cols)]
+    else:
+        cells = _level_cells(spec, row_pos, level)
+    positions = [(spec.drawn_row(r), spec.label_col(k)) for r, k in cells]
+    return Selection(spec, _unique(positions), row_key, level)
 
 
 def rows(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Selection:
@@ -715,16 +794,122 @@ def rows(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Selecti
     return Selection(spec, _unique(positions), key, None)
 
 
-def titles(spec: TableSpec) -> Selection:
-    """Select every cell of the title rows."""
+def titles(spec: TableSpec, key: Any = slice(None)) -> Selection:
+    """Select every cell of title rows, given by their labels.
+
+    Parameters
+    ----------
+    spec : TableSpec
+        Spec to select from.
+    key : object
+        Any key ``Series.loc`` takes on the title labels (the texts of the title
+        rows, from the top): a label, a list, a boolean mask with one value per
+        title row, or a function of the labels (a pandas.Index) that returns one.
+        A label that titles several rows selects all of them.
+
+    Raises
+    ------
+    KeyError
+        If a label is not a title of the table.
+    TypeError
+        If the key is a ``pd.col`` expression.
+    """
+    drawn = spec.title_rows()
+    given = [] if spec.rows is None else list(spec.rows.title_rows)
+    # sorted() is stable, as in TableSpec.drawn_rows
+    labels = pd.Index([t for _, t in sorted(given, key=lambda pt: pt[0])], dtype=object)
+    if _is_expression(key):
+        raise TypeError(f"{key!r}: title rows take no pd.col expression")
+    if callable(key):
+        key = key(labels)
+    series = pd.Series(drawn, index=labels, dtype=int)
+    try:
+        found = series.loc[key]
+    except KeyError as err:
+        msg = f"title {key!r}: no title row of the table; titles are {list(labels)}"
+        raise KeyError(msg) from err
     n_cols = spec.shape[1]
-    positions = [(row, col) for row in spec.title_rows() for col in range(n_cols)]
-    return Selection(spec, tuple(positions))
+    positions = [(row, col) for row in _values(found) for col in range(n_cols)]
+    return Selection(spec, _unique(positions), key)
+
+
+@dataclass(frozen=True, eq=False)
+class _Titles(Selection):
+    """All title rows, which also select title rows by label: ``t.titles["A"]``."""
+
+    def __getitem__(self, key: Any) -> Selection:
+        selection = replace(titles(self.spec, key), table=self.table)
+        return selection
 
 
 def body(spec: TableSpec) -> Selection:
     """Select every body cell."""
     return iloc(spec, (slice(None), slice(None)))
+
+
+def _header_levels(spec: TableSpec, key: Any) -> Any:
+    """Turn level names of a header key into header rows."""
+    parts = key if isinstance(key, list) else [key]
+    if not any(_is_name(part) for part in parts):
+        return key
+    names = list(spec.columns.names)
+    if spec.n_header != len(names):
+        msg = (
+            f"header level {key!r}: the header has {spec.n_header} rows for "
+            f"{len(names)} column levels; give the header rows as ints"
+        )
+        raise ValueError(msg)
+    rows = [
+        _level_number(names, part, "column") if _is_name(part) else part
+        for part in parts
+    ]
+    return rows if isinstance(key, list) else rows[0]
+
+
+def _is_name(key: Any) -> bool:
+    # ints, slices and masks keep their meaning as positions
+    return isinstance(key, str)
+
+
+def _level_number(names: list[Any], name: Any, what: str) -> int:
+    if name not in names:
+        msg = f"{what} level {name!r}: no level of that name; the levels are {names}"
+        raise KeyError(msg)
+    return names.index(name)
+
+
+def _split_level(key: Any, index: pd.Index) -> tuple[Any, Any]:
+    """Split a key of `labels` into rows and a level, or None for all levels."""
+    if not isinstance(key, tuple) or len(key) != 2:
+        return key, None
+    rows_key, level = key
+    if isinstance(level, bool) or not isinstance(level, int | np.integer | str):
+        return key, None
+    plain = not any(_is_expression(part) or callable(part) for part in key)
+    if plain and isinstance(index, pd.MultiIndex) and _is_full_key(key, index):
+        return key, None
+    return rows_key, level
+
+
+def _level_cells(spec: TableSpec, row_pos: list[int], level: Any) -> list[Cell]:
+    """Return (data row, label column) of the label cells of one level."""
+    index = spec.index
+    names = list(index.names)
+    if isinstance(level, str):
+        level = _level_number(names, level, "row-index")
+    number = _data_pos(int(level), index.nlevels, "row-index level")
+    if spec.n_label_cols == index.nlevels:
+        return [(r, number) for r in row_pos]
+    if spec.n_label_cols != 1:
+        msg = (
+            f"level {level!r}: the table has {spec.n_label_cols} label columns for "
+            f"{index.nlevels} row-index levels"
+        )
+        raise ValueError(msg)
+    from .rows import _own_level
+
+    found = [(r, 0) for r in row_pos if _own_level(index[r]) == number]
+    return found
 
 
 def _is_expression(key: Any) -> bool:
@@ -733,36 +918,120 @@ def _is_expression(key: Any) -> bool:
     return _EXPRESSION is not None and isinstance(key, _EXPRESSION)
 
 
-def _evaluate(key: Any, data: pd.DataFrame | None, axis: int | None) -> Any:
+def _evaluate(
+    key: Any,
+    data: pd.DataFrame | None,
+    axis: int | None,
+    columns: pd.Index | None = None,
+) -> Any:
     """Evaluate a function or ``pd.col`` key on the data, as pandas' ``.loc``.
 
     `axis` is 0 for the row position, 1 for the column position and None for a
-    whole key. Any other key is returned as it is.
+    whole key. A ``pd.col`` expression in the row position names a data column
+    or a row-index level; in the column position it names a level of `columns`.
+    Any other key is returned as it is.
     """
     expression = _is_expression(key)
     if not expression and not callable(key):
         return key
+    if expression and axis == 1:
+        if columns is None:
+            raise TypeError(_NO_DATA)
+        levels = columns.to_frame(index=False)
+        value = _eval_on(key, _Names(None, levels, column_side=True))
+        return np.asarray(value)
     if data is None:
         raise TypeError(_NO_DATA)
     if not expression:
         return key(data)
-    if axis == 1:
-        raise TypeError(_EXPR_COLUMN.format(key=key))
-    # private pandas API, as pandas' own .loc uses it; tests/test_pandas_col.py
-    value = key._eval_expression(data)
+    value = _eval_on(key, _Names.of_rows(data))
     if isinstance(value, pd.DataFrame):
         raise ValueError(_EXPR_FRAME.format(key=key))
     return value
 
 
-def _resolve_loc(key: Any, data: pd.DataFrame | None) -> Any:
+def _eval_on(expression: Any, names: _Names) -> Any:
+    # private pandas API, as pandas' own .loc uses it; tests/test_pandas_col.py
+    value = expression._eval_expression(names)
+    return value
+
+
+class _Names:
+    """Stand-in for the frame a ``pd.col`` expression is evaluated on.
+
+    pandas' ``col(name)`` reads only ``df.columns`` (for ``in``) and ``df[name]``.
+    Here a name is a data column or a level, as ``DataFrame.query`` resolves
+    names; a name that is both raises.
+
+    Parameters
+    ----------
+    data : pandas.DataFrame or None
+        Data columns.
+    levels : pandas.DataFrame
+        One column per level, named by the level name (unnamed levels are 0, 1,
+        ...), with the index of `data`.
+    column_side : bool
+        If True, the names are column levels, for the error message.
+    """
+
+    def __init__(
+        self, data: pd.DataFrame | None, levels: pd.DataFrame, *, column_side: bool
+    ) -> None:
+        self._data = data
+        self._levels = levels
+        self._column_side = column_side
+
+    @classmethod
+    def of_rows(cls, data: pd.DataFrame) -> _Names:
+        levels = data.index.to_frame(index=False)
+        levels.index = data.index
+        names = cls(data, levels, column_side=False)
+        return names
+
+    @property
+    def columns(self) -> _Names:
+        # pandas tests `name in df.columns`; __getitem__ raises our own message
+        return self
+
+    def __contains__(self, name: Any) -> bool:
+        return True
+
+    def __getitem__(self, name: Any) -> Any:
+        level_names = list(self._levels.columns)
+        in_levels = _holds(self._levels.columns, name)
+        if self._column_side:
+            if not in_levels:
+                raise ValueError(_NOT_A_LEVEL.format(name=name, levels=level_names))
+            return self._levels[name]
+        assert self._data is not None  # set on the row side
+        in_data = _holds(self._data.columns, name)
+        if in_data and in_levels:
+            raise ValueError(_BOTH.format(name=name))
+        if in_levels:
+            return self._levels[name]
+        if not in_data:
+            raise ValueError(_NOT_FOUND.format(name=name, levels=level_names))
+        return self._data[name]
+
+
+def _holds(index: pd.Index, name: Any) -> bool:
+    try:
+        return name in index
+    except (TypeError, pd.errors.InvalidIndexError):
+        return False
+
+
+def _resolve_loc(key: Any, data: pd.DataFrame | None, columns: pd.Index) -> Any:
     """Evaluate the functions and ``pd.col`` expressions of a ``.loc`` key."""
     key = _evaluate(key, data, axis=None)
     if not isinstance(key, tuple) or len(key) != 2:
         return key
     if not any(_is_expression(part) or callable(part) for part in key):
         return key
-    resolved = (_evaluate(key[0], data, axis=0), _evaluate(key[1], data, axis=1))
+    resolved = (
+        _evaluate(key[0], data, axis=0),
+        _evaluate(key[1], data, axis=1, columns=columns),
+    )
     return resolved
 
 
@@ -811,8 +1080,7 @@ def _condition(
 ) -> tuple[np.ndarray | None, np.ndarray | None]:
     """Evaluate a condition of `Selection.where`: a row mask or a cell mask."""
     if _is_expression(cond):
-        # private pandas API, as pandas' own where uses it; tests/test_pandas_col.py
-        value = cond._eval_expression(frame)
+        value = _eval_on(cond, _Names.of_rows(frame))
         if isinstance(value, pd.DataFrame):
             raise ValueError(_EXPR_FRAME.format(key=cond))
     elif callable(cond):

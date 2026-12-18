@@ -39,6 +39,8 @@ def add_axes(
 ) -> Axes:
     """Add an axes over the box of a selection.
 
+    Natural mode: per group; one axes over the box of the whole selection, no ``per=``.
+
     The axes follows the cells when the table is laid out again or the figure is
     resized. It is a plain matplotlib axes with a transparent face and, by
     default, without axis lines, ticks or grid.
@@ -81,6 +83,8 @@ def plot_column(
     **kwargs: Any,
 ) -> list[Axes]:
     """Draw a chart in each body cell of a column.
+
+    Natural mode: per cell; one chart in each body cell, no ``per=``.
 
     Calls ``fn(ax, value, **kwargs)`` with a new axes over each body cell of the
     column and the cell's data value. Cells with a missing value get no axes.

@@ -2,10 +2,8 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Per cell or per group](#per-cell-or-per-group)
-- [ ] [Selection coverage](#selection-coverage)
-## Todo
 - [ ] [Generic selection engine](#generic-selection-engine)
+## Todo
 ## Review
 ## Ideas
 - Backends: blume's label pad is `fontsize * 0.7` used as pixels, so it changes with dpi (about 0.5 em at 100 dpi). From the label-pad worker.
@@ -25,20 +23,6 @@ Scope (owner, 2026-12-18): 0.2 also holds the layout control from a house-style 
 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.
-
-#### Selection coverage
-done when: the extensions below work in the engine only (no verb changes), with tests worked out by hand and a gallery example; builds on "Selections by condition" (merged 2026-12-18)
-- [ ] Level expressions on the row side: in `t.loc`, `t.rows`, `t.labels` and `where`, a `pd.col` name refers to a data column or a row-index level name (as `DataFrame.query`); a name that is both raises. Evaluated on `index.to_frame()`; unnamed levels are `0`, `1`, ...
-- [ ] Level expressions on the header side: in `t.header` and the column position of `t.loc`, `pd.col` refers to the column level names, evaluated on `columns.to_frame()` (e.g. `t.header[:, pd.col("year") == "2026"]`). Functions keep pandas' meaning (they get `t.data`).
-- [ ] Set operations on selections: `|`, `&`, `-`, as on `pandas.Index`; the result may have gaps (`per=` decides the shapes).
-- [ ] Title rows by key (`t.titles["Fruit"]`, functions on title labels); header levels by name (`t.header["year", :]`); label cells of one level (`t.labels[rows, level]`).
-
-#### Per cell or per group
-done when: each verb's natural mode (per cell or per group) is stated in its docstring and in the name families; `annotate` and `add_badge` take `per=`; group-only verbs raise on `per="cell"`; `Selection.iter_cells()` yields single-cell selections; gallery shows `per=` on annotate
-- [ ] `per=` on `annotate` and `add_badge` with the meanings of `shade` (default keeps today's behaviour on a rectangle).
-- [ ] `span`, `add_bracket` stay group-only; per-cell verbs (`set`, `heat`, `data_bars`, ...) need no `per=`.
-- [ ] `Selection.iter_cells()` (engine; given to the selection coverage worker, as `grid.py` is its file).
-- [ ] Owner (2026-12-18): no `sel.each` proxy; `per=` is the one switch, `iter_cells` the plain loop, `map_cells` the shortcut.
 
 #### Generic selection engine
 done when: a private subpackage (e.g. `_select/`) holds `TableSpec`, the header and row layouts and all key resolution, imports no matplotlib (a test checks `sys.modules` in a fresh interpreter), and returns a plain cell set that the matplotlib `Selection` wraps; public API and gallery images unchanged

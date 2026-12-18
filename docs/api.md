@@ -16,6 +16,8 @@ Every public name is importable from `mpltablelayers`.
 
 Selections take conditions as pandas' `.loc` does: a boolean mask, a function of `t.data`, or in the row position a `pd.col` expression (pandas 3), e.g. `t.loc[pd.col("Q4") > 10, "Q4"]` or `t.loc[:, lambda d: d.columns.str.startswith("Q")]`. A key a selection cannot use raises an error.
 
+Index levels count as names, where pandas has no answer. In the row position, `pd.col` names a data column or a row-index level, as `DataFrame.query` resolves names, e.g. `t.loc[pd.col("region") == "North"]`; a name that is both raises an error. In the column position of `t.loc` and in `t.header`, `pd.col` names a column level, e.g. `t.header[:, pd.col("year") == "2026"]`. Unnamed levels are `0`, `1`, .... `t.header` also takes a column level name for its header row (`t.header["year", :]`), and `t.labels` a row level, by int or name, for its label cells (`t.labels[:, "shop"]`).
+
 ## Placement
 
 ```{eval-rst}
@@ -33,8 +35,16 @@ Selections take conditions as pandas' `.loc` does: a boolean mask, a function of
 
 `Selection.where` keeps the selected cells that meet a condition, as pandas' `where`. The result may have gaps; layers then draw one shape per cell.
 
+Selections of the same table combine as `pandas.Index` does: `a | b` (cells of either), `a & b` (cells of both) and `a - b` (cells of `a` not in `b`). The result may have gaps.
+
 ```{eval-rst}
 .. automethod:: Selection.where
+```
+
+`Selection.iter_cells` yields each selected cell as a selection of one cell, in reading order, for a loop over the cells.
+
+```{eval-rst}
+.. automethod:: Selection.iter_cells
 ```
 
 `t.rows[key]` selects whole drawn rows, row-label columns included, by keys as `.loc` takes for the rows.
@@ -43,7 +53,7 @@ Selections take conditions as pandas' `.loc` does: a boolean mask, a function of
 .. autoproperty:: Table.rows
 ```
 
-`t.titles` selects the title rows that a row style inserts, title texts included.
+`t.titles` selects the title rows that a row style inserts, title texts included. `t.titles[key]` selects title rows by their labels, e.g. `t.titles["Fruit"]`.
 
 ```{eval-rst}
 .. autoproperty:: Table.titles

@@ -185,6 +185,8 @@ def add_footnote(
 ) -> Layer:
     """Mark each cell of a selection and list the note below the table.
 
+    Natural mode: per cell; one mark in each cell, no ``per=``.
+
     The mark sits right after the drawn cell text, as a superscript, so it
     follows the text's alignment, font size and position. Notes are numbered in
     reading order of their first marked cell (header first, then row by row),

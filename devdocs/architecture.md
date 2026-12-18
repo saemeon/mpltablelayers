@@ -7,7 +7,7 @@
 
 The pandas Styler stays apart (owner, 2026-12-18): `styler.py` reads a Styler, `_styled.py` applies what it read through `Selection.set`. Selections (`where`), the layers and the highlight family do not import or know about the Styler.
 
-Layers that draw on the box of a selection (`shade`, `outline`, `rule`) take `per=`: `"block"` (default; one shape per rectangular block of adjacent cells, taken in reading order), `"cell"`, `"box"` (the bounding box, gaps included), and for `outline` also `"region"` (the stepped outer border). Title and empty rows do not split a block. Ask the owner before adding a value. (owner, 2026-12-18)
+Layers that draw on the box of a selection (`shade`, `outline`, `rule`, `annotate`, `add_badge`) take `per=`: `"block"` (default; one shape per rectangular block of adjacent cells, taken in reading order), `"cell"`, `"box"` (the bounding box, gaps included), and for `outline` also `"region"` (the stepped outer border). Title and empty rows do not split a block. Ask the owner before adding a value. (owner, 2026-12-18)
 
 Names form families by their first word, so they sort together in autocompletion and on the API page (owner, 2026-12-18):
 - `add_*` adds a new, separate object to the table: an axes, a note, a footnote, a bracket, a badge, a colour key, a connection (as `Figure.add_axes`).
@@ -15,6 +15,11 @@ Names form families by their first word, so they sort together in autocompletion
 - A plural noun draws one mark in each cell by its value: `data_bars`, `icons`, `delta_arrows` (as `Axes.bar`, `Axes.errorbar`).
 - `highlight_*` shades each cell whose value meets a condition, with the names and `axis` of pandas' `Styler`: `highlight_max`, `highlight_min`, `highlight_between`, `highlight_null`. Each is `Selection.where` with a condition, then one patch per cell.
 - Other families: `align_*`, `cell_*` (chart functions for `plot_column`), `expand_*` and `breaks_*` (header expanders). A new name joins a family where it fits.
+
+Each verb has a natural mode, stated in one sentence ("Natural mode: ...") at the top of its docstring (owner, 2026-12-18: `per=` is the one switch; no `sel.each` proxy):
+- Per cell, no `per=`: `set`, `heat`, `map_cells`, `data_bars`, `icons`, `delta_arrows`, `highlight_*`, `plot_column`, `add_footnote`, `add_color_key`.
+- Per group, no `per=`: `span`, `add_bracket`, `add_axes`, `add_row_axes`, `add_column_axes`, `add_connection`. `span` and `add_bracket` raise a `TypeError` on `per=`, since their `**props` would take it; `span` also raises on a selection with gaps, while `add_bracket` spans the gaps.
+- Switchable with `per=` (default `"block"`): `shade`, `outline`, `rule`, `annotate`, `add_badge`. On a rectangle every value but `"cell"` draws the one shape it drew before `per=`.
 
 ## Selection engine and verbs (load-bearing, owner 2026-12-18)
 - The package is a selection engine plus verbs. The engine (`grid.py` and the indexers on `Table`) turns a key into drawn cells: a `Selection` of positions with a transform that follows the layout. Verbs (`set`, the layers, the chart links) act on a selection.

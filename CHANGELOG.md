@@ -22,6 +22,27 @@ Before 1.0, a minor release can break the API.
   pandas, a `pd.col` of a top level of MultiIndex columns raises an error
   instead of selecting nothing.
 - Gallery example "Selections by condition".
+- In the row position of `t.loc`, `t.rows`, `t.labels` and in `Selection.where`,
+  a `pd.col` name is a data column or a row-index level, as `DataFrame.query`
+  resolves names, e.g. `t.loc[pd.col("region") == "North"]`. A name that is
+  both raises an error. Unnamed levels are `0`, `1`, ....
+- In the column position of `t.loc` and in `t.header`, a `pd.col` name is a
+  column level, e.g. `t.header[:, pd.col("year") == "2026"]`.
+- Set operations on selections of the same table, as on `pandas.Index`: `a | b`,
+  `a & b` and `a - b`. The result may have gaps.
+- `t.titles[key]` selects title rows by their labels: a label, a list, a mask or
+  a function of the labels.
+- `t.header` takes the name of a column level for a header row, e.g.
+  `t.header["year", :]`, if the header has one row per column level.
+- `t.labels[rows, level]` selects the label cells of one row level, by int or
+  name: with one label column per level, that column; with one label column,
+  the rows whose own label is of that level.
+- `Selection.iter_cells()` yields each selected cell as a selection of one cell
+  of the same table, in reading order (row by row, from the left).
+- Gallery example "Levels and set operations".
+- Gallery section "Annotations per cell" in "Selections by condition".
+- Each verb's docstring states its natural mode: per cell, per group, or
+  switchable with `per=`.
 - `map_cells(..., na_action=)`, as pandas' `DataFrame.map`: `"ignore"` (the
   default) skips the cells without a value, `None` makes a layer on them too.
 - A test runs each gallery example cell by cell, as sphinx-gallery does, and
@@ -84,6 +105,12 @@ Before 1.0, a minor release can break the API.
 
 ### Changed
 
+- `annotate` and `add_badge` take `per=`, as `shade`: one text per block of
+  adjacent cells (the default), per cell, or on the box. On a selection with
+  gaps the default is now one per block instead of one on the box; use
+  `per="box"` for the old result. A rectangular selection draws as before.
+- `span` and `add_bracket` raise a `TypeError` that names `per=` when given
+  it, instead of an `AttributeError` from matplotlib.
 - `shade`, `outline` and `rule` take `per=`: `"block"` (the default) draws one
   shape per rectangular block of adjacent selected cells, `"cell"` one per
   cell, `"box"` one over the box of the selection, gaps included (the old

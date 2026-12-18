@@ -103,3 +103,33 @@ for ax, per in zip(axes.flat, ["block", "cell", "box", "region"], strict=True):
     ax.set_title(f'per="{per}"', loc="left", fontsize=10, fontfamily="monospace")
 
 _ = plt.tight_layout()
+
+# %%
+# Annotations per cell
+# --------------------
+# ``annotate`` and ``add_badge`` take ``per`` too. The cells here are the wettest
+# month of each city: January in Bergen, Oslo and Dublin, April in the others. With
+# ``per="block"`` (the default) a text marks each block of adjacent cells, so the
+# blocks Bergen-Oslo and Madrid-Vienna get one text each; ``per="cell"`` marks each
+# cell. ``xy`` is in the coordinates of each block or cell: here its top-left corner.
+
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
+for ax, per in zip(axes, ["block", "cell"], strict=True):
+    ax.axis("off")
+    t = mtl.table(rain, ax=ax, bbox=(0, 0, 1, 1), fontsize=10)
+    wettest = t.loc[:, :].where(lambda d: d.eq(d.max(axis=1), axis=0))
+    wettest.shade(facecolor="#e3eef8", per="cell")
+    wettest.annotate(
+        "max",
+        xy=(0, 1),
+        xytext=(3, -3),
+        textcoords="offset points",
+        ha="left",
+        va="top",
+        fontsize=8,
+        color="#c0504d",
+        per=per,
+    )
+    ax.set_title(f'per="{per}"', loc="left", fontsize=10, fontfamily="monospace")
+
+_ = plt.tight_layout()

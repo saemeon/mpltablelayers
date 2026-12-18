@@ -410,6 +410,8 @@ def map_cells(
 ) -> LayerGroup:
     """Make one layer per cell, with parameters from the cell's value.
 
+    Natural mode: per cell; one layer on each cell, no ``per=``.
+
     Parameters
     ----------
     layer : callable
@@ -483,6 +485,17 @@ def _split(
     return parts
 
 
+def _refuse_per(verb: str, props: dict[str, Any]) -> None:
+    """Raise if a group-only verb gets ``per=``, which its ``**props`` would take."""
+    if "per" in props:
+        msg = (
+            f"{verb} draws one shape over the whole selection and takes no per=; "
+            f"for one {verb} per cell or block, call it on each part, "
+            "e.g. with map_cells"
+        )
+        raise TypeError(msg)
+
+
 def shade(
     selection: Selection,
     facecolor: Any = "0.9",
@@ -492,6 +505,8 @@ def shade(
     **props: Any,
 ) -> PatchLayer | LayerGroup:
     """Fill the box of a selection, above the cell fills and below the texts.
+
+    Natural mode: switchable with ``per=``; one patch per block by default.
 
     Parameters
     ----------
@@ -534,6 +549,8 @@ _EDGE_NAMES = {"closed": "BRTL", "open": "", "horizontal": "BT", "vertical": "RL
 def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGroup:
     """Draw one cell over the box of a selection, above the table.
 
+    Natural mode: per group; one span over the whole selection, no ``per=``.
+
     The span covers the texts and inner edges of the cells below it. Its fill
     and font come from the top-left cell of the box unless given; it has an edge
     only if that cell shows all four edges.
@@ -559,7 +576,7 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
     ValueError
         If the selection has gaps.
     TypeError
-        On a plottable table.
+        On a plottable table, or if ``per`` is given.
 
     Notes
     -----
@@ -568,6 +585,7 @@ def span(selection: Selection, text: str | None = None, **props: Any) -> LayerGr
     copied. To withhold a value, leave it out of the data, e.g. with
     ``formats={col: lambda v: ""}`` in `table`.
     """
+    _refuse_per("span", props)
     if len(selection._blocks()) > 1:
         msg = "span needs a box of cells without gaps; select the cells to join"
         raise ValueError(msg)
@@ -614,6 +632,8 @@ def outline(
     **props: Any,
 ) -> PatchLayer | LayerGroup:
     """Draw an outline around the box of a selection.
+
+    Natural mode: switchable with ``per=``; one outline per block by default.
 
     Parameters
     ----------
@@ -824,6 +844,8 @@ def rule(
 ) -> PathLayer | LayerGroup:
     """Draw a line along one edge of the box of a selection.
 
+    Natural mode: switchable with ``per=``; one line per block by default.
+
     Parameters
     ----------
     selection : Selection
@@ -868,6 +890,8 @@ def heat(
     **props: Any,
 ) -> LayerGroup:
     """Fill each cell by its value through a colormap.
+
+    Natural mode: per cell; one patch on each cell, no ``per=``.
 
     Parameters
     ----------
@@ -1002,14 +1026,18 @@ def annotate(
     xytext: tuple[float, float] | None = None,
     textcoords: Any = None,
     arrowprops: dict | None = None,
+    *,
+    per: str = "block",
     **kwargs: Any,
-) -> LinkLayer:
+) -> LinkLayer | LayerGroup:
     """Annotate a point of a selection with a text, as ``Axes.annotate``.
+
+    Natural mode: switchable with ``per=``; one annotation per block by default.
 
     Parameters
     ----------
     selection : Selection
-        Cells to point at; with gaps, their box covers the gaps too.
+        Cells to point at.
     text : str
         Text of the annotation.
     xy : (float, float)
@@ -1021,14 +1049,36 @@ def annotate(
         points"``). If None, selection coordinates.
     arrowprops : dict or None
         Arrow from the text to `xy`, as in ``Axes.annotate``.
+    per : {"block", "cell", "box"}
+        Annotations to draw: one per rectangular block of adjacent selected
+        cells, one per cell, or one on the box of the selection, gaps included,
+        as in `shade`. `xy` is in the coordinates of each part.
     **kwargs
         Text properties and other keywords of ``Axes.annotate``.
 
     Returns
     -------
-    LinkLayer
-        The layer; its ``artist`` is the ``Annotation``.
+    LinkLayer or LayerGroup
+        The layer of the one annotation (its ``artist`` is the ``Annotation``),
+        or a `LayerGroup` of one `LinkLayer` per annotation.
     """
+    parts = _split(selection, per)
+    if parts is not None:
+        layers = [
+            annotate(
+                part,
+                text,
+                xy,
+                xytext,
+                textcoords,
+                # each Annotation keeps its own arrow properties
+                None if arrowprops is None else dict(arrowprops),
+                per="box",
+                **kwargs,
+            )
+            for part in parts
+        ]
+        return LayerGroup(selection, layers)
     layer = LinkLayer(
         selection,
         xy,

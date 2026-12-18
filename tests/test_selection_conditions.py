@@ -150,8 +150,9 @@ def test_loc_function_both_positions(flat):
 
 
 @needs_col
-def test_loc_expression_in_column_position_raises(flat):
-    with pytest.raises(TypeError, match="row condition"):
+def test_loc_expression_in_column_position_names_a_level(flat):
+    # in the column position pd.col names a column level, not a data column
+    with pytest.raises(ValueError, match="no column level"):
         flat.loc[:, pd.col("Q4") > 10]
 
 
@@ -229,8 +230,8 @@ def test_header_function_multi(multi):
 
 
 @needs_col
-def test_header_expression_raises(flat):
-    with pytest.raises(TypeError, match="row condition"):
+def test_header_expression_names_a_level(flat):
+    with pytest.raises(ValueError, match="no column level"):
         flat.header[0, pd.col("Q4") > 10]
 
 
@@ -622,9 +623,94 @@ def test_span_on_gaps_raises(flat):
         flat.loc[["a", "c"], "Q4"].span()
 
 
-def test_box_layers_on_gaps_use_the_box(flat):
-    layer = flat.loc[["a", "c"], "Q4"].annotate("x")
+# verbs with per= whose shapes are a text: one annotation or badge per part
+_TEXT_VERBS = {
+    "annotate": lambda selection, **kw: selection.annotate("x", **kw),
+    "add_badge": lambda selection, **kw: selection.add_badge("new", **kw),
+}
+
+
+@pytest.mark.parametrize("name", list(_TEXT_VERBS))
+@pytest.mark.parametrize(
+    ("per", "expected"),
+    [
+        ("block", [((1, 1), (1, 2)), ((3, 1),)]),
+        ("cell", [((1, 1),), ((1, 2),), ((3, 1),)]),
+        ("box", [((1, 1), (1, 2), (3, 1))]),
+    ],
+)
+def test_text_verb_per(flat, name, per, expected):
+    selection = flat.loc[:, ["Q3", "Q4"]].where(
+        np.array([[True, True], [False, False], [True, False], [False, False]])
+    )
+    assert _cells_of(_TEXT_VERBS[name](selection, per=per)) == expected
+
+
+@pytest.mark.parametrize("name", list(_TEXT_VERBS))
+def test_text_verb_default_is_per_block(flat, name):
+    layer = _TEXT_VERBS[name](flat.loc[["a", "c"], "Q4"])
+    assert _cells_of(layer) == [((1, 2),), ((3, 2),)]
+    assert [type(part).__name__ for part in layer.layers] == [
+        type(layer.layers[0]).__name__
+    ] * 2
+
+
+@pytest.mark.parametrize("name", list(_TEXT_VERBS))
+def test_text_verb_on_a_rectangle_is_one_layer_as_before(flat, name):
+    # a rectangle is one block: the same single layer as without per=
+    selection = flat.loc[["a", "b"], ["Q3", "Q4"]]
+    layer = _TEXT_VERBS[name](selection)
+    assert type(layer).__name__ in ("LinkLayer", "TextLayer")
+    assert layer.selection.positions == selection.positions
+    for per in ("block", "box"):
+        again = _TEXT_VERBS[name](selection, per=per)
+        assert type(again) is type(layer)
+        assert again.selection.positions == selection.positions
+
+
+@pytest.mark.parametrize("name", list(_TEXT_VERBS))
+def test_text_verb_per_cell_puts_each_text_on_its_cell(flat, name):
+    group = _TEXT_VERBS[name](flat.loc[["a", "c"], "Q4"], per="cell")
+    texts = [part.artist for part in group.layers]
+    flat.artist.figure.canvas.draw()
+    for text, row in zip(texts, ["a", "c"], strict=True):
+        cell = flat.loc[row, "Q4"].get_window_extent()
+        x, y = text.get_window_extent().get_points().mean(axis=0)
+        if name == "annotate":
+            assert cell.x0 < x < cell.x1
+            assert cell.y0 < y < cell.y1
+        else:  # a badge sits right of its cell, centred on it vertically
+            assert x > cell.x1
+            assert cell.y0 < y < cell.y1
+
+
+@pytest.mark.parametrize("name", list(_TEXT_VERBS))
+def test_text_verb_unknown_per_raises(flat, name):
+    with pytest.raises(ValueError, match="per 'region'"):
+        _TEXT_VERBS[name](flat.loc[["a", "c"], "Q4"], per="region")
+
+
+def test_annotate_per_box_spans_the_gaps(flat):
+    layer = flat.loc[["a", "c"], "Q4"].annotate("x", per="box")
     assert layer.selection.positions == ((1, 2), (3, 2))
+
+
+def test_bracket_on_gaps_spans_the_box(flat):
+    # group-only: one bracket over rows a to c, gap b included
+    group = flat.loc[["a", "c"], "Q4"].add_bracket(text="g")
+    assert len(group.layers) == 2
+    flat.artist.figure.canvas.draw()
+    line = group.layers[0].artist.get_window_extent()
+    top = flat.loc["a", "Q4"].get_window_extent()
+    bottom = flat.loc["c", "Q4"].get_window_extent()
+    assert line.y1 == pytest.approx(top.y1, abs=1)
+    assert line.y0 == pytest.approx(bottom.y0, abs=1)
+
+
+@pytest.mark.parametrize("name", ["span", "add_bracket"])
+def test_group_only_verbs_take_no_per(flat, name):
+    with pytest.raises(TypeError, match="per"):
+        getattr(flat.loc[["a", "b"], "Q4"], name)(per="cell")
 
 
 def test_highlight_max_is_where_and_shade(flat):
