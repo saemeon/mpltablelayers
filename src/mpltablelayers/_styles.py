@@ -21,7 +21,7 @@ from matplotlib.patches import ConnectionPatch, Rectangle
 from matplotlib.text import Text
 from matplotlib.transforms import Affine2DBase, ScaledTranslation, Transform
 
-from . import _table
+from . import _backend, _table
 from ._backend import TABLE_ZORDER
 from ._spec import Region, TableSpec
 from .headers import HeaderLayout, HeaderStyle, expand
@@ -206,7 +206,7 @@ def _runs(parts: Parts) -> list[tuple[int, int, int, str]]:
 def _draw_header(
     t: _table.Table, layout: HeaderLayout, style: HeaderStyle
 ) -> list[Artist]:
-    spec, ax = t.spec, t.artist.axes
+    spec, ax = t.spec, _backend.get_axes(t.artist)
     n_levels, (n_rows, n_cols) = spec.n_header, spec.shape
     artists: list[Artist] = []
     if n_levels == 0:
@@ -216,7 +216,8 @@ def _draw_header(
             cell = t.backend.cell(row, col)
             cell.visible_edges = ""
             text = cell.get_text()
-            text.set_horizontalalignment(style.align_of(row))
+            # align_of is a plain str, which matplotlib checks; the stub wants a Literal
+            text.set_horizontalalignment(style.align_of(row))  # ty: ignore[invalid-argument-type]
             if row in style.bold_levels:
                 text.set_fontweight("bold")
             if style.pad is not None:
@@ -301,7 +302,7 @@ def _span_rule(
     if not style.trim_span_rules:
         return _hline(ax, transform, 0, style.rule_width, gid)
     trim = TRIM_EM * fontsize / 72  # inches
-    dpi = ax.get_figure(root=True).dpi_scale_trans
+    dpi = _backend.get_figure(ax).dpi_scale_trans
     rule = ConnectionPatch(
         (0, 0), (1, 0),
         coordsA=transform + ScaledTranslation(trim, 0, dpi),
@@ -343,7 +344,9 @@ def _span_text(
     cell_text = first.get_text()
     text = Text(
         x, 0.5, label, transform=anchor.transform,
-        horizontalalignment=align, verticalalignment="center",
+        # align is a plain str, which matplotlib checks; the stub wants a Literal
+        horizontalalignment=align,  # ty: ignore[invalid-argument-type]
+        verticalalignment="center",
         fontproperties=cell_text.get_fontproperties(), color=cell_text.get_color(),
         clip_on=False, gid=gid,
     )  # fmt: skip
@@ -351,7 +354,7 @@ def _span_text(
         text.set_fontweight("bold")
     if props:
         text.update(props)
-    t.artist.axes.add_artist(text)
+    _backend.get_axes(t.artist).add_artist(text)
     _follow_fontsize(t, text, first)
     return text
 
@@ -383,7 +386,8 @@ class EmOffset(Affine2DBase):
     def get_matrix(self) -> np.ndarray:
         fig = self._text.get_figure(root=True)
         dpi = 72.0 if fig is None else fig.dpi
-        dx = self.em * self._text.get_fontsize() / 72 * dpi
+        # Text.get_fontsize returns points; the stub also allows a str
+        dx = self.em * self._text.get_fontsize() / 72 * dpi  # ty: ignore[unsupported-operator]
         matrix = np.array([[1.0, 0.0, dx], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
         return matrix
 
@@ -433,6 +437,7 @@ def _level(parts: Parts, r: int) -> int:
     """Return the indent steps of a body row under the row style."""
     level = parts.rows.levels[r]
     path = parts.paths[r]
+    assert parts.row_style is not None
     if parts.row_style.mode == "titles" and level and (path[0],) in parts.paths:
         level -= 1
     return level
@@ -440,11 +445,11 @@ def _level(parts: Parts, r: int) -> int:
 
 def _widen_labels(t: _table.Table, em: float) -> None:
     """Add `em` to the width of the last label column, at the current axes size."""
-    spec, ax = t.spec, t.artist.axes
+    spec, ax = t.spec, _backend.get_axes(t.artist)
     if spec.n_label_cols == 0:
         return
     col = spec.n_label_cols - 1
-    fig = ax.get_figure(root=True)
+    fig = _backend.get_figure(ax)
     width_in = ax.get_window_extent().width / fig.dpi
     for row in range(spec.shape[0]):
         cell = t.backend.cell(row, col)

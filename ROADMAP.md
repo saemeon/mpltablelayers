@@ -3,7 +3,7 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 
 ## In progress
 ## Todo
-- [ ] [Type check passes in CI](#type-check-passes-in-ci)
+- [ ] [Type check passes in CI](#type-check-passes-in-ci) (owner)
 ## Review
 ## Ideas
 - Rows: the label column does not grow for long row labels, so they are clipped (e.g. at font size 11); an auto width or a `label_width` in em. From the gallery worker.
@@ -25,5 +25,5 @@ Goal (owner, 2026-12-18): a first release as fast as possible; minor releases ma
 
 #### Type check passes in CI
 done when: the `typecheck` job of `.github/workflows/lint.yml` (`uv run ty check`) passes on main
-- It has failed on most pushes since before 0.1 (69 diagnostics on 31a7bf3, e.g. `index-out-of-bounds` in `periods.py:69` and matplotlib stub mismatches); the prek job passes. Fix real errors, configure `ty` rules or excludes for stub noise.
-- Delete the `PYPI_API_TOKEN` secret, no longer used since trusted publishing (owner).
+- [x] `uv run ty check` passes locally (was 69 errors; no real bug; 6 `ty: ignore` where the matplotlib stubs are wrong); checked by the coordinator 2026-12-18. CI confirms on the next push.
+- [ ] Delete the `PYPI_API_TOKEN` secret, no longer used since trusted publishing (owner).

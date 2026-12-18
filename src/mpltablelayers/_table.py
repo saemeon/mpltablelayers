@@ -53,6 +53,9 @@ class Table:
         axes; the plottable table is ``backend.table``.
     """
 
+    # set by align_below and align_beside
+    _alignment: Callable[[], None]
+
     def __init__(self, data: pd.DataFrame, spec: TableSpec, backend: Backend) -> None:
         self.data = data
         self.spec = spec
@@ -284,7 +287,7 @@ def _format(
     """Set the texts of the formatted body cells; return their data columns."""
     cols: set[int] = set()
     for label, fmt in formats.items():
-        fn = fmt if callable(fmt) else fmt.format
+        fn = fmt.format if isinstance(fmt, str) else fmt
         for c in grid._label_positions(spec.columns, label, "column"):
             for r in range(len(body)):
                 value = body.iat[r, c]

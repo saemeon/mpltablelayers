@@ -8,10 +8,13 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable, Sequence
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
+from matplotlib import colors as mcolors
 from matplotlib.artist import Artist
 from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from matplotlib.patches import Patch
 from matplotlib.path import Path
 from matplotlib.table import Cell
 from matplotlib.table import Table as _MplTableBase
@@ -35,17 +38,37 @@ FILL_ZORDER = 0.5
 TABLE_ZORDER = 2.5
 
 
+def get_axes(artist: Artist) -> Axes:
+    """Return the axes of an artist; raise if it is in none."""
+    ax = artist.axes
+    if not isinstance(ax, Axes):
+        msg = f"{type(artist).__name__} is not in an axes"
+        raise ValueError(msg)
+    return ax
+
+
+def get_figure(artist: Artist) -> Figure:
+    """Return the root figure of an artist; raise if it is in none."""
+    fig = artist.get_figure(root=True)
+    if fig is None:
+        msg = f"{type(artist).__name__} is not in a figure"
+        raise ValueError(msg)
+    return fig
+
+
 class Backend(Protocol):
     """What the layout core needs from a table artist."""
 
-    artist: Artist
+    @property
+    def artist(self) -> Artist:
+        """The table artist."""
 
     def build(
         self, spec: TableSpec, texts: Sequence[Sequence[str]], ax: Axes, **kwargs
     ) -> Artist:
         """Draw a table of ``spec.shape`` with one text per drawn cell."""
 
-    def cell(self, row: int, col: int) -> Artist:
+    def cell(self, row: int, col: int) -> Cell:
         """Return the artist of a drawn cell."""
 
     def bounds(self, row: int, col: int) -> Bbox:
@@ -61,7 +84,11 @@ class Backend(Protocol):
         """Run `func` each time the cells are placed."""
 
 
-class _BackFill:
+# the mixin is placed before a Patch subclass, so super().draw is Patch.draw
+_PatchBase = Patch if TYPE_CHECKING else object
+
+
+class _BackFill(_PatchBase):
     """Mixin for a cell that leaves its fill to the back end."""
 
     def draw(self, renderer) -> None:
@@ -89,7 +116,8 @@ class _HookedTable(_MplTableBase):
         return cell
 
     def _update_positions(self, renderer) -> None:
-        super()._update_positions(renderer)
+        # private in matplotlib, so its stub leaves it out
+        super()._update_positions(renderer)  # ty: ignore[unresolved-attribute]
         _hooks.run_hooks(self)
 
 
@@ -110,7 +138,8 @@ class _CellFills(Artist):
         for key in sorted(cells):
             cell = cells[key]
             face = cell.get_facecolor()
-            if not cell.get_visible() or not cell.get_fill() or face[3] == 0:
+            alpha = mcolors.to_rgba(face)[3]
+            if not cell.get_visible() or not cell.get_fill() or alpha == 0:
                 continue
             gc = renderer.new_gc()
             gc.set_linewidth(0)
@@ -132,13 +161,20 @@ class MatplotlibBackend:
     """
 
     def __init__(self) -> None:
-        self.artist: _HookedTable | None = None
+        self._artist: _HookedTable | None = None
         self.fills: _CellFills | None = None
+
+    @property
+    def artist(self) -> _HookedTable:
+        """The table artist; `build` makes it."""
+        if self._artist is None:
+            raise ValueError("the table is not built yet: call build first")
+        return self._artist
 
     def _table_class(self) -> type:
         return _HookedTable
 
-    def _add_table(self, ax: Axes, table: Artist) -> None:
+    def _add_table(self, ax: Axes, table: _MplTableBase) -> None:
         ax.add_table(table)
 
     def build(
@@ -176,7 +212,7 @@ class MatplotlibBackend:
             table.auto_set_font_size(False)
             table.set_fontsize(fontsize)
         self._add_table(ax, table)
-        self.artist = table
+        self._artist = table
         self.fills = _CellFills(table)
         ax.add_artist(self.fills)
         # the layout trigger runs the layout before any layer in the axes draws
@@ -200,7 +236,8 @@ class MatplotlibBackend:
     def layout(self, renderer) -> None:
         """Place the cells now and run the layout callbacks."""
         if renderer is None:
-            renderer = self.artist.get_figure(root=True)._get_renderer()
+            # private in matplotlib, so its stub leaves it out
+            renderer = get_figure(self.artist)._get_renderer()  # ty: ignore[unresolved-attribute]
         self.artist._update_positions(renderer)
 
     def on_layout(self, func: Callable[[], None]) -> None:

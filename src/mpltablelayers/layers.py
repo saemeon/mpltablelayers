@@ -10,11 +10,11 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 import pandas as pd
-from matplotlib import colormaps
+from matplotlib import colormaps, rcParams
 from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Colormap, Normalize
 from matplotlib.lines import Line2D
@@ -36,6 +36,7 @@ from matplotlib.transforms import (
     TransformedBbox,
 )
 
+from . import _backend
 from ._backend import TABLE_ZORDER
 
 if TYPE_CHECKING:
@@ -135,11 +136,11 @@ def _table(selection: Selection) -> Table:
 
 
 def _axes(selection: Selection) -> Axes:
-    return _table(selection).artist.axes
+    return _backend.get_axes(_table(selection).artist)
 
 
 def _figure(selection: Selection) -> Figure:
-    return _axes(selection).get_figure(root=True)
+    return _backend.get_figure(_axes(selection))
 
 
 def _place(artist: Artist, ax: Axes, props: dict[str, Any]) -> Artist:
@@ -315,7 +316,8 @@ class AxesLayer(Layer):
     @property
     def ax(self) -> Axes:
         """The axes of the layer."""
-        return self.artists[0]
+        # __init__ gives one artist: the inset axes
+        return cast("Axes", self.artists[0])
 
 
 class LinkLayer(Layer):
@@ -361,6 +363,7 @@ class LinkLayer(Layer):
             kwargs.setdefault("annotation_clip", False)
             artist = ax.annotate(text, xy, xycoords=selection.transform, **kwargs)
         else:
+            assert to is not None  # checked above: exactly one of text and to
             artist = ConnectionPatch(
                 xyA=xy, coordsA=selection.transform, xyB=to, coordsB=to_coords, **kwargs
             )
@@ -664,7 +667,8 @@ def heat(
     """
     if by not in ("all", "row", "column"):
         raise ValueError(f"by {by!r}: use 'all', 'row' or 'column'")
-    cmap = colormaps.get_cmap(cmap)
+    # None is the default colormap, as get_cmap(None) gives it; the stub refuses None
+    cmap = colormaps.get_cmap(rcParams["image.cmap"] if cmap is None else cmap)
     values = pd.to_numeric(pd.Series(selection.values, dtype=object), errors="coerce")
     keys = {
         "all": [0] * len(values),

@@ -7,14 +7,18 @@ resizing and changes of the axis limits.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 from matplotlib.axes import Axes
 
+from . import _backend
 from ._spec import Region
 
 if TYPE_CHECKING:
+    from matplotlib.table import Cell
+    from matplotlib.table import Table as MplTable
+
     from ._table import Table
 
 __all__ = ["align_below", "align_beside"]
@@ -78,7 +82,7 @@ def align_below(
                     f"data columns, so give {n_cols + 1}"
                 )
                 raise ValueError(msg)
-        dpi = ax.get_figure(root=True).dpi
+        dpi = _backend.get_figure(ax).dpi
         xs = ax.get_xaxis_transform().transform(np.column_stack([edges, edges * 0]))
         x_px = xs[:, 0]
         top = ax.bbox.y0 - pad * dpi / 72
@@ -150,7 +154,7 @@ def align_beside(
                     f"{n_rows} data rows"
                 )
                 raise ValueError(msg)
-        dpi = ax.get_figure(root=True).dpi
+        dpi = _backend.get_figure(ax).dpi
         ys = ax.get_yaxis_transform().transform(np.column_stack([centers * 0, centers]))
         y_px = ys[:, 1]
         widths = [w * dpi for w in cols_in]
@@ -185,6 +189,12 @@ def _attach(
     t.artist.stale = True
 
 
+def _celld(t: Table) -> dict[tuple[int, int], Cell]:
+    # a table made by `table` is matplotlib's or blume's, which has the same cells
+    table = cast("MplTable", t.artist)
+    return table.get_celld()
+
+
 def _to_float(axis: Any, values: Sequence[Any]) -> np.ndarray:
     converted = axis.convert_units(list(values))
     return np.asarray(converted, dtype=float)
@@ -196,9 +206,9 @@ def _refresh_auto_widths(t: Table, cols_in: list[float]) -> None:
     if not auto:
         return
     transform = t.backend.get_transform()
-    dpi = t.artist.get_figure(root=True).dpi
+    dpi = _backend.get_figure(t.artist).dpi
     origin = transform.transform((0.0, 0.0))
-    for (row, col), cell in t.artist.get_celld().items():
+    for (row, col), cell in _celld(t).items():
         if col in auto and 0 <= col < len(cols_in) and row == 0:
             width = transform.transform((cell.get_width(), 0.0)) - origin
             cols_in[col] = width[0] / dpi
@@ -209,12 +219,12 @@ def _sizes_in_inches(t: Table) -> tuple[list[float], list[float]]:
     n_rows, n_cols = t.spec.shape
     heights = [0.0] * n_rows
     widths = [0.0] * n_cols
-    for (row, col), cell in t.artist.get_celld().items():
+    for (row, col), cell in _celld(t).items():
         if 0 <= row < n_rows and 0 <= col < n_cols:
             heights[row] = max(heights[row], cell.get_height())
             widths[col] = max(widths[col], cell.get_width())
     transform = t.backend.get_transform()
-    dpi = t.artist.get_figure(root=True).dpi
+    dpi = _backend.get_figure(t.artist).dpi
     origin = transform.transform((0.0, 0.0))
     rows_in = [(transform.transform((0.0, h)) - origin)[1] / dpi for h in heights]
     cols_in = [(transform.transform((w, 0.0)) - origin)[0] / dpi for w in widths]
@@ -272,10 +282,12 @@ def _rows_on_centers(spec, y_px: np.ndarray, heights: Sequence[float]) -> list[_
             after = i
         elif tracks[i].region is not Region.HEADER and after is not None:
             below = spans[i + 1]
+            assert below is not None  # placed: a body row or a row placed on one
             spans[i] = (below[1], below[1] + heights[i])
     last = body[-1]
     for i in range(last + 1, len(tracks)):
         above = spans[i - 1]
+        assert above is not None  # placed: the last body row or a row below it
         spans[i] = (above[0] - heights[i], above[0])
     # header rows: stacked upward on the highest row placed so far
     top = max(span[1] for span in spans if span is not None)
@@ -283,13 +295,14 @@ def _rows_on_centers(spec, y_px: np.ndarray, heights: Sequence[float]) -> list[_
         if tracks[i].region is Region.HEADER:
             spans[i] = (top, top + heights[i])
             top += heights[i]
-    return spans
+    # every drawn row is placed now: body rows, the rows next to them, header rows
+    return cast("list[_Span]", spans)
 
 
 def _set_cells(t: Table, rows: Sequence[_Span], cols: Sequence[_Span]) -> None:
     to_table = t.backend.get_transform().inverted()
     n_rows, n_cols = len(rows), len(cols)
-    for (row, col), cell in t.artist.get_celld().items():
+    for (row, col), cell in _celld(t).items():
         if not (0 <= row < n_rows and 0 <= col < n_cols):
             continue
         (x0, x1), (y0, y1) = cols[col], rows[row]

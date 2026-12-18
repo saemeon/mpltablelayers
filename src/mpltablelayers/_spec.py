@@ -51,13 +51,18 @@ class Track:
     pos: int
 
 
+# read-only members, so a layout's list attributes match
 class _HeaderLike(Protocol):
-    texts: Sequence[Sequence[str]]
+    @property
+    def texts(self) -> Sequence[Sequence[str]]: ...
 
 
 class _RowsLike(Protocol):
-    title_rows: Sequence[tuple[int, str]]
-    empty_rows: Sequence[int]
+    @property
+    def title_rows(self) -> Sequence[tuple[int, str]]: ...
+
+    @property
+    def empty_rows(self) -> Sequence[int]: ...
 
 
 @dataclass(frozen=True, eq=False)

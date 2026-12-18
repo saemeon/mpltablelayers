@@ -8,7 +8,14 @@ Before 1.0, a minor release can break the API.
 
 ## [Unreleased]
 
-First release (0.1).
+### Changed
+
+- A table or layer whose artist is in no axes or figure raises a clear
+  `ValueError`; before, it failed later with an `AttributeError` on `None`.
+
+## [0.1.0] - 2026-12-18
+
+First release.
 
 ### Added
 
@@ -79,4 +86,5 @@ First release (0.1).
 - `Table.loc[:, col]` and `Table.plot(col, ...)` work on a table whose rows
   have a MultiIndex; before, pandas 3 raised `InvalidIndexError`.
 
-[Unreleased]: https://github.com/saemeon/mpltablelayers/commits/main
+[Unreleased]: https://github.com/saemeon/mpltablelayers/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/saemeon/mpltablelayers/releases/tag/v0.1.0

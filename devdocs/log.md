@@ -145,3 +145,6 @@ The owner looked at the gallery: ready for 0.1.
 
 ## [2026-12-18] done | First release 0.1.0
 `main` pushed by the owner; the coordinator published the GitHub release `v0.1.0` with `gh release create` (notes from the CHANGELOG). The "Publish Package" workflow passed by trusted publishing (42 s); `uv pip install mpltablelayers` in a fresh Python 3.12 environment gives version 0.1.0 with 53 public names; saemeon.github.io/mpltablelayers answers 200. Open: the CI `typecheck` job fails (69 `ty` diagnostics, failing before 0.1 too).
+
+## [2026-12-18] done | ty check passes
+`uv run ty check` exits 0 (was 69 errors). Annotations fixed at the source (`Backend.cell -> Cell`, a typed `artist` property, read-only protocol members in `_spec.py`); private `get_axes`/`get_figure` helpers in `_backend.py` raise a clear `ValueError` when an artist has no axes or figure; six `ty: ignore` comments where matplotlib's stubs are wrong (private methods, `Literal` alignments, `get_fontsize`) and one where ty cannot narrow a tuple by `len()`. No real bug found. Checks by the coordinator: ty "All checks passed!"; pytest 522 passed; prek passes; strict Sphinx build 27 of 27. CHANGELOG now has a `0.1.0` section and a new Unreleased one.

@@ -66,7 +66,8 @@ def parse(label: Any) -> pd.Period | None:
     while labels and is_filler(labels[-1]):
         labels = labels[:-1]
     if any(isinstance(v, pd.Period) for v in labels):
-        result = labels[0] if len(labels) == 1 else None
+        # ty does not narrow a tuple by len(), so it sees the empty tuple of the loop
+        result = labels[0] if len(labels) == 1 else None  # ty: ignore[index-out-of-bounds]
         return result
     texts = tuple(str(v).strip() for v in labels)
     if not texts or len(texts) > 2 or not re.fullmatch(r"\d{4}", texts[0]):
