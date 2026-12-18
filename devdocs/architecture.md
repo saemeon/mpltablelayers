@@ -22,6 +22,12 @@ sphinx-gallery (`docs/conf.py` → `sphinx_gallery_conf`) runs every `plot_*.py`
 
 A new section from design note section 14 (Placement, Charts in cells, Alignment, One-call tables) gets its own folder. Every folder under `examples/` needs a `GALLERY_HEADER.rst`: sphinx-gallery leaves a folder without one out of the gallery. Its text is the section intro: a title underlined with `-` (the root `examples/GALLERY_HEADER.rst` with `=`), then one paragraph.
 
+### Data and look (owner, 2026-12-18)
+- Use made-up, neutral data with varied themes (shop sales, city weather, a sports league, lab readings, random numbers from a seeded `rng`).
+- Thumbnails are cards of 400 x 280 px (aspect about 1.4). The thumbnail figure (the first, or the one named by `# sphinx_gallery_thumbnail_number = N`) has an aspect between 4:3 and 3:2, e.g. `figsize=(6, 4.2)`, and a small table (at most about 6 columns and 8 rows) that fills it. Show wide tables in a later figure.
+- An example is self-contained: copied alone, it runs. It imports only installed packages and top-level `mpltablelayers` names (`import mpltablelayers as mtl`), no helper module from `examples/` and no `mpltablelayers.<module>`. `tests/test_examples_self_contained.py` checks this.
+- An example should look finished: readable font size, no clipped text, little empty space around the table.
+
 ### File names
 - `plot_<N>_<short_slug>.py`: numbered, for ordered examples. Use the number prefix when order matters.
 - `plot_<short_slug>.py`: un-numbered, for showcase examples.

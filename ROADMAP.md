@@ -8,6 +8,7 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 - [ ] [Placement module](#placement-module)
 - [ ] [Styler module](#styler-module)
 ## Todo
+- [ ] [Gallery polish](#gallery-polish)
 ## Review
 ## Ideas
 - Core: column widths in em or points that stay fixed when the figure is resized (today widths are axes fractions, so a row-label column set in em is converted once at build). From the header/row worker.
@@ -55,6 +56,11 @@ done when: a pandas Styler gives colours, bold, italic, text colour, alignment, 
 - [x] Pure part (no matplotlib): `styler.py` (`read_styler`, `StyledTable`, `CellStyle`, helpers), 79 tests (checked by the coordinator 2026-12-18); take only `styler.py` and `tests/test_styler.py`.
 - [ ] Drawing part and gallery section, after the matplotlib back end
 - Source: The house package `tablestyle.read_styler` and helpers (pandas and stdlib only); a test guards the pandas Styler internals
+
+#### Gallery polish
+done when: every gallery example follows the "Data and look" rules in `devdocs/architecture.md` (neutral made-up data, thumbnail figure between 4:3 and 3:2 with a small table, finished look), checked by viewing each page and its card; the scraper crops empty space (e.g. `matplotlib_scraper` with `bbox_inches="tight"`) if that helps; the owner has looked at the gallery (owner)
+- Owner, 2026-12-18: some examples do not look good; wide tables give poor square thumbnails.
+- Run after the four drawing workers are merged, since they add examples.
 
 #### The house package on mpltablelayers
 done when: The house package's the house table function runs on mpltablelayers and the house package's pinned table exports (`tests/test_table_exports.py`) and examples are unchanged (owner)

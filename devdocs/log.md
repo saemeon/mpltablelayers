@@ -88,3 +88,9 @@ Coordinator, on the header/row worker's questions (owner may rename before 0.1):
 
 ## [2026-12-18] decision | Inserted columns on table()
 Coordinator, on the placement worker's question: `table()` gets a keyword-only `empty_cols=()` forwarded to `TableSpec.from_frame`. It gets no `label_cols`: extra label columns come from the row style (`rows=RowStyle(mode="columns")`), as decided earlier; the placement tests cover them on a Table built from a hand-made spec.
+
+## [2026-12-18] decision | Gallery data and look
+Owner: gallery examples use made-up, neutral, varied data; wide tables make poor thumbnails on the 400 x 280 px cards. Rules added to `devdocs/architecture.md` ("Data and look"); all four running workers told; existing examples go to the new item "Gallery polish", after the drawing workers are merged.
+
+## [2026-12-18] decision | Self-contained examples
+Owner: every gallery example runs when copied alone: no helper modules from `examples/`, only installed packages and top-level `mpltablelayers` names. Rule in `devdocs/architecture.md`; `tests/test_examples_self_contained.py` checks it (19 passed on main; a copy with `from mpltablelayers.grid import Selection` is caught). All current examples already follow it.
