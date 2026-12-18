@@ -38,15 +38,15 @@ VALUES = [[1, 2, 3], [4, 5, 6], [NAN, NAN, NAN], [7, 8, 9], [10, 11, 12]]
 # The drawn grid, by hand: 2 header rows, title, 2 rows, empty, title, 2 rows;
 # one label column and 3 data columns.
 GRID = [
-    ["", "2025", "2025", "2026"],  # 0 header level 0
+    ["", "", "", "2026"],  # 0 header level 0: "2025" is a span text
     ["", "Q1", "Q2", "Q1"],  # 1 header level 1
     ["Goods", "", "", ""],  # 2 title
-    ["Food", "1.0", "2.0", "3.0"],  # 3 data row 0
-    ["Cars", "4.0", "5.0", "6.0"],  # 4 data row 1
+    ["Food", "1", "2", "3"],  # 3 data row 0
+    ["Cars", "4", "5", "6"],  # 4 data row 1
     ["", "", "", ""],  # 5 empty
     ["Services", "", "", ""],  # 6 title
-    ["Rents", "7.0", "8.0", "9.0"],  # 7 data row 2
-    ["Rents", "10.0", "11.0", "12.0"],  # 8 data row 3
+    ["Rents", "7", "8", "9"],  # 7 data row 2
+    ["Rents", "10", "11", "12"],  # 8 data row 3
 ]
 
 
@@ -214,12 +214,12 @@ GRID_COLS = [
     ["", "", "2025", "", "2025", "2026", ""],
     ["", "", "Q1", "", "Q2", "Q1", ""],
     ["Goods", "", "", "", "", "", ""],
-    ["Food", "", "1.0", "", "2.0", "3.0", ""],
-    ["Cars", "", "4.0", "", "5.0", "6.0", ""],
+    ["Food", "", "1", "", "2", "3", ""],
+    ["Cars", "", "4", "", "5", "6", ""],
     ["", "", "", "", "", "", ""],
     ["Services", "", "", "", "", "", ""],
-    ["Rents", "", "7.0", "", "8.0", "9.0", ""],
-    ["Rents", "", "10.0", "", "11.0", "12.0", ""],
+    ["Rents", "", "7", "", "8", "9", ""],
+    ["Rents", "", "10", "", "11", "12", ""],
 ]
 
 
@@ -296,6 +296,8 @@ def test_labels_cover_all_label_columns(drawn_cols):
 
 # Empty columns through mtl.table: label, Q1, empty, Q2, Q1, empty.
 GRID_EMPTY = [[row[0], *row[2:]] for row in GRID_COLS]
+# mtl.table spans "2025" over its columns (with the empty column between them)
+GRID_EMPTY[0] = ["", "", "", "", "2026", ""]
 
 
 @pytest.fixture

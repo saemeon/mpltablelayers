@@ -9,6 +9,7 @@ import dataclasses
 import math
 from typing import Any, Literal
 
+import numpy as np
 import pandas as pd
 
 __all__ = ["RowLayout", "RowStyle", "columns", "indent", "titles"]
@@ -63,7 +64,35 @@ def _drop_empty_rows(data: pd.DataFrame) -> tuple[pd.DataFrame, list[int]]:
     ]
     # an empty row at the end sets nothing apart
     empty_rows = [r for r in empty_rows if r < len(kept)]
-    return data.iloc[kept], empty_rows
+    kept_data = data.iloc[kept]
+    if len(kept) < len(data):
+        kept_data = _whole_to_int(kept_data, data)
+    return kept_data, empty_rows
+
+
+def _whole_to_int(kept: pd.DataFrame, data: pd.DataFrame) -> pd.DataFrame:
+    """Return `kept` with whole-number float columns as int64.
+
+    A column is converted only if its missing values were all in the empty rows:
+    pandas turns a column of whole numbers into floats for the missing values of an
+    empty row, e.g. ``[412, None, 31]``.
+    """
+    converted = {}
+    for c in range(kept.shape[1]):
+        col = kept.iloc[:, c]
+        if (
+            not pd.api.types.is_float_dtype(col.dtype)
+            or not data.iloc[:, c].isna().any()
+        ):
+            continue
+        if col.notna().all() and np.isfinite(col).all() and (col % 1 == 0).all():
+            converted[c] = col.astype("int64")
+    if not converted:
+        return kept
+    result = kept.copy()
+    for c, col in converted.items():
+        result.isetitem(c, col)
+    return result
 
 
 def _paths(index: pd.MultiIndex) -> list[tuple[Any, ...]]:
@@ -148,6 +177,9 @@ class RowLayout:
         e.g. ``("_", None)`` or ``""`` in a flat index, is an empty row: it is left
         out of `data` and drawn as an empty row above the next row. An empty row at
         the end is left out.
+        Its missing values do not make whole numbers float: a float column whose
+        missing values were all in empty rows and whose other values are whole
+        numbers is int64 in `data`.
 
         Parameters
         ----------

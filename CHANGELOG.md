@@ -12,6 +12,18 @@ Before 1.0, a minor release can break the API.
 
 - A table or layer whose artist is in no axes or figure raises a clear
   `ValueError`; before, it failed later with an `AttributeError` on `None`.
+- With a fixed font size, the row-label columns of `mtl.table` grow to fit their
+  labels, indents included; before, long labels such as "Mountain bikes" were
+  clipped. A column only grows; with the auto font size, nothing changes.
+- An empty row such as `("_", None)` no longer turns whole-number columns into
+  floats: a float column whose missing values were all in empty rows and whose
+  other values are whole numbers is drawn, and kept in `Table.data`, as int64.
+  Before, the table showed "412.0".
+- `mtl.table` without `header=` draws a header of several levels (a column
+  MultiIndex) as `boxed`, with the cell edges of the back end, so each upper
+  label spans its columns once; before, it repeated in every cell. Its header
+  texts are centred, and the top-left corner cell has no box. Flat columns look
+  as before.
 
 ## [0.1.0] - 2026-12-18
 

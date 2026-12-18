@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol, cast
 
 from matplotlib import colors as mcolors
 from matplotlib.artist import Artist
@@ -100,6 +100,59 @@ class _BackFill(_PatchBase):
         finally:
             self._facecolor = face
 
+    def _mtl_required_width(self, renderer) -> float:
+        """Return the cell width its text needs, in display units; 0 if no text."""
+        # a mixin of Cell, whose members the Patch base of type checking lacks
+        cell = cast(Cell, self)
+        text = cell.get_text()
+        if not text.get_text():
+            return 0.0
+        # an indent is a translation in the text's transform (identity otherwise)
+        indent = abs(text.get_transform().transform((0, 0))[0])
+        needed = text.get_window_extent(renderer).width + indent
+        return needed / max(1 - 2 * cell.PAD, 0.1)
+
+
+def _fit_label_columns(table: Any, renderer) -> None:
+    """Widen the label columns of a table so that their texts fit.
+
+    Only for a fixed font size: the auto font size shrinks the texts to fit instead.
+    A column only grows. With a ``bbox``, the table scales all columns to fit it, so
+    a label column is set to the width that is wide enough after that scaling.
+    """
+    fit_cols = getattr(table, "_mtl_fit_cols", ())
+    ax = table.axes
+    if not fit_cols or table._autoFontsize or ax is None or not ax.bbox.width:
+        return
+    cells = table.get_celld()
+    rows = sorted({row for row, _ in cells})
+    cols = sorted({col for _, col in cells})
+    width = {col: cells[rows[0], col].get_width() for col in cols}
+    need = {}
+    for col in fit_cols:
+        texts = [cells[row, col]._mtl_required_width(renderer) for row in rows]
+        need[col] = max(texts, default=0.0) / ax.bbox.width
+    target = dict(need)
+    bbox = table._bbox
+    if bbox is not None:
+        total = bbox.width if isinstance(bbox, Bbox) else bbox[2]
+        grow = {col for col in fit_cols if need[col] > 0}
+        # a column already wide enough scales as the others do; drop it and repeat
+        for _ in range(len(fit_cols) + 1):
+            needed = sum(need[col] for col in grow)
+            if not grow or needed >= total:
+                return
+            rest = sum(width[col] for col in cols if col not in grow)
+            target = {col: need[col] * rest / (total - needed) for col in grow}
+            wide = {col for col in grow if width[col] >= target[col]}
+            if not wide:
+                break
+            grow -= wide
+    for col, w in target.items():
+        if w > width[col]:
+            for row in rows:
+                cells[row, col].set_width(w)
+
 
 class _BackFillCell(_BackFill, Cell):
     """A matplotlib cell that leaves its fill to the back end."""
@@ -116,6 +169,7 @@ class _HookedTable(_MplTableBase):
         return cell
 
     def _update_positions(self, renderer) -> None:
+        _fit_label_columns(self, renderer)
         # private in matplotlib, so its stub leaves it out
         super()._update_positions(renderer)  # ty: ignore[unresolved-attribute]
         _hooks.run_hooks(self)
@@ -207,6 +261,8 @@ class MatplotlibBackend:
                     facecolor="w",
                     loc=cellLoc,
                 )
+        # the label columns grow to fit their texts, at each layout
+        table._mtl_fit_cols = tuple(range(spec.n_label_cols))
         if fontsize is not None:
             # as with ax.table, a given font size is kept, not shrunk to fit
             table.auto_set_font_size(False)
@@ -289,6 +345,16 @@ def _blume_classes() -> tuple[type, type]:
                 return super()._get_horizontal_pad()
             return self._mtl_pad * self.get_window_extent().width
 
+        def _mtl_required_width(self, renderer) -> float:
+            text = self._text
+            if not text.get_text():
+                return 0.0
+            indent = abs(text.get_transform().transform((0, 0))[0])
+            width = text.get_window_extent(renderer).width + indent
+            if self._mtl_pad is not None:
+                return width / max(1 - 2 * self._mtl_pad, 0.1)
+            return width + 2 * super()._get_horizontal_pad()
+
         def _set_text_position(self, renderer) -> None:
             x0, y0, width, height = self.get_window_extent(renderer).bounds
             ha = self._text.get_horizontalalignment()
@@ -308,6 +374,7 @@ def _blume_classes() -> tuple[type, type]:
             return cell
 
         def _update_positions(self, renderer) -> None:
+            _fit_label_columns(self, renderer)
             super()._update_positions(renderer)
             _hooks.run_hooks(self)
 

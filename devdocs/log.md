@@ -151,3 +151,9 @@ The owner looked at the gallery: ready for 0.1.
 
 ## [2026-12-18] decision | No covered values in examples
 Owner: covering cells to hide values (a black box, a span) is bad practice, since in PDF and SVG the covered text stays in the file and can be copied. The library allows it, but no example does it; the `span` docstring has a Notes section that says to leave the value out of the data (`formats=`) instead. Checked: no example hides values today.
+
+## [2026-12-18] decision | First-look fixes: no new names
+Coordinator, on the first-look worker's proposals: label columns grow to fit their texts at each layout when the font size is fixed, with no new keyword (`label_width=` stays an Idea); after empty rows are dropped, a float column whose missing values were all in empty rows and whose values are whole becomes int64, in `t.data` too; a column MultiIndex without `header=` uses `boxed` with the back end's closed edges (texts centred, no corner box); flat columns unchanged.
+
+## [2026-12-18] done | First-look fixes for 0.1.1
+Merged: label columns grow to fit with a fixed font size; whole-number columns stay int64 after empty rows are dropped (also in `t.data`); a column MultiIndex without `header=` draws `boxed` spans with closed edges. 12 regression tests in `tests/test_first_look.py`, each seen failing by the worker; existing grid tests updated to "1" instead of "1.0" and span texts. Checks by the coordinator: pytest 537 passed; ty passes; `prek run --all-files` exit 0; strict Sphinx build 27 of 27; the row-labels page shows "412" without `Int64`.

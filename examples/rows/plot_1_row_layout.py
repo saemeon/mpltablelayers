@@ -38,7 +38,6 @@ data = pd.DataFrame(
         "2025": [398, 287, 171, 116, 58, 37, None, 39, 14],
     },
     index=index,
-    dtype="Int64",  # whole numbers stay whole next to the missing values
 )
 
 # %%
@@ -95,7 +94,6 @@ index = pd.MultiIndex.from_tuples(
 data = pd.DataFrame(
     {"2024": [161, 29, None, 140, 25], "2025": [154, 31, None, 133, 27]},
     index=index,
-    dtype="Int64",
 )
 draw(data, 3)
 

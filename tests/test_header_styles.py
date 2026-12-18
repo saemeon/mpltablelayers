@@ -237,11 +237,20 @@ def test_header_style_without_row_style_keeps_title_in_label_cell(draw):
     assert _cell_texts(t, 2) == ["a", "1"]
 
 
-def test_without_style_cells_are_plain(draw):
-    t, _, ax = draw(None)
-    # a span label repeats in each of its cells; body cells keep their edges
-    assert _cell_texts(t, 0) == ["", "A", "A", "B"]
-    assert _cell_texts(t, 1) == ["", "x", "y", "z"]
-    assert _cell_texts(t, 2) == ["r1", "1", "2", "3"]
+def test_without_style_flat_cells_are_plain(draw):
+    data = DATA.set_axis(["x", "y", "z"], axis=1)
+    t, _, ax = draw(None, data=data)
+    assert _cell_texts(t, 0) == ["", "x", "y", "z"]
+    assert _cell_texts(t, 1) == ["r1", "1", "2", "3"]
     assert t.artist[0, 1].visible_edges == "BRTL"
     assert {a.get_gid() for a in ax.get_children()} == {None}
+
+
+def test_without_style_levels_are_boxed_spans(draw):
+    t, _, ax = draw(None)
+    # "A" spans its two columns once; "B" is one column wide, a cell text
+    assert _cell_texts(t, 0) == ["", "", "", "B"]
+    assert _cell_texts(t, 1) == ["", "x", "y", "z"]
+    assert [a.get_text() for a in _by_gid(ax, "mtl-span-text")] == ["A"]
+    # body cells keep the back end's edges
+    assert t.artist[2, 1].visible_edges == "BRTL"

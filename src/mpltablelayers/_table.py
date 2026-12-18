@@ -16,7 +16,7 @@ from matplotlib.transforms import Bbox, BboxTransformTo, Transform, TransformedB
 from . import _styled, grid
 from ._backend import Backend, BlumeBackend, MatplotlibBackend, PlottableBackend
 from ._spec import Region, TableSpec
-from .headers import HeaderLayout, HeaderSpan, HeaderStyle
+from .headers import HeaderLayout, HeaderSpan, HeaderStyle, boxed
 from .rows import RowLayout, RowStyle
 from .styler import is_styler
 
@@ -219,7 +219,9 @@ def table(
         Axes to draw in. If None, the current axes.
     header : HeaderStyle, optional
         How the header is drawn, e.g. `booktabs`. With a style, cells have no
-        edges unless ``edges`` is given. If None, plain header cells.
+        edges unless ``edges`` is given. If None, plain header cells; a header of
+        several levels is drawn as `boxed`, with the cell edges of the back end,
+        so that an upper label spans its columns.
     header_layout : HeaderLayout, optional
         Header levels and spans. If None, from the columns; with a header style,
         expanded by `expand_auto`.
@@ -241,7 +243,8 @@ def table(
         auto font size and text padding; needs the blume package).
     **kwargs
         Forwarded to the back end: ``loc``, ``bbox``, ``edges``, ``cellLoc``,
-        ``fontsize`` (which turns the auto font size off) and any keyword of
+        ``fontsize`` (which turns the auto font size off; the row-label columns
+        then grow to fit their labels) and any keyword of
         `matplotlib.table.Table`.
 
     Returns
@@ -262,10 +265,13 @@ def table(
         data = styled.data
     if ax is None:
         ax = plt.gca()
-    parts = _styles.prepare(data, header, header_layout, rows, empty_cols=empty_cols)
-    formatted = _format(parts.spec, parts.body, parts.texts, formats or {})
     if header is not None:
         kwargs.setdefault("edges", "open")
+    elif _n_levels(data, header_layout) > 1:
+        # boxed spans keep the look of plain cells and draw each upper label once
+        header = boxed
+    parts = _styles.prepare(data, header, header_layout, rows, empty_cols=empty_cols)
+    formatted = _format(parts.spec, parts.body, parts.texts, formats or {})
     backends = {"matplotlib": MatplotlibBackend, "blume": BlumeBackend}
     if backend not in backends:
         raise ValueError(f"backend {backend!r}: use 'matplotlib' or 'blume'")
@@ -276,6 +282,12 @@ def table(
     if styled is not None:
         _styled.apply(drawn, styled, skip_cols=formatted)
     return drawn
+
+
+def _n_levels(data: pd.DataFrame, header_layout: HeaderLayout | None) -> int:
+    if header_layout is not None:
+        return len(header_layout.texts)
+    return data.columns.nlevels
 
 
 def _format(

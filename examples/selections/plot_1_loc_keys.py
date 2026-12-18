@@ -66,7 +66,7 @@ def mark(ax, sel, color):
 fig = plt.figure(figsize=(6, 4.2))
 ax = fig.add_axes((0.02, 0.02, 0.96, 0.86))
 ax.axis("off")
-t = mtl.table(matches, ax=ax, header=mtl.boxed, bbox=(0, 0, 1, 1), fontsize=11)
+t = mtl.table(matches, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
 sel = t.loc[("Away", "Lynx"), ("Goals", "for")]
 mark(ax, sel, "C0")
 ax.set_title(
@@ -87,7 +87,7 @@ except ValueError as err:
 
 fig, ax = plt.subplots(figsize=(6, 4.2))
 ax.axis("off")
-t = mtl.table(matches, ax=ax, header=mtl.boxed, bbox=(0, 0, 1, 1), fontsize=11)
+t = mtl.table(matches, ax=ax, bbox=(0, 0, 1, 1), fontsize=11)
 keys = {
     't.loc[("Home", "Hawks")]': (("Home", "Hawks"), "C0"),
     't.loc["Away", "Shots"]': (("Away", "Shots"), "C1"),
