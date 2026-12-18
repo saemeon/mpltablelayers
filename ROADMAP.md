@@ -7,6 +7,8 @@ Styled overlay layers (span cells, shading, multi-level headers) for matplotlib,
 ## Todo
 ## Review
 ## Ideas
+- Links: `add_connection` ends only at a data point of an axes; joining two tables needs an `add_column_axes` detour. Let `to` take a selection plus a point in its coordinates. From the gallery worker.
+- Layers: `square=True` (selection transform, `PatchLayer`) uses the longer side; an option for the shorter side would keep a circle inside a wide cell. From the gallery worker.
 - Rows: select an empty row by its key (e.g. `t.rows["_chart"]`); today only `t.cells[-1, ...]` reaches it, since empty rows are not in `t.data`. From the chart-row worker.
 - Core: `set(text=...)` works because `text` is a `Text` property, but `set` does not document it; document it or add a cleaner way to write a label in an empty cell. From the chart-row worker.
 - Gallery: `chart_links/plot_0_trend_across_rows.py` could use an empty chart row instead of a labelled "Trend" row. From the chart-row worker.
