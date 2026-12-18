@@ -1,13 +1,23 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the Modified BSD License.
 
+from ._spec import Region, TableSpec, Track
 from .annotations import (
     CellEllipse,
     add_plottable_cell_annotation,
     add_table_arrow_annotation,
     add_table_cell_annotation,
 )
+from .grid import Selection
+from .headers import HeaderLayout, HeaderStyle, booktabs, boxed, breaks, expand, grouped
+from .headers import plain as plain_header
+from .periods import parse as parse_period
 from .plottable_compat import add_plottable_multispan_cell
+from .rows import RowLayout, RowStyle
+from .rows import columns as label_columns
+from .rows import indent as indented_rows
+from .rows import titles as title_rows
+from .styler import CellStyle, StyledTable, read_styler
 from .table import (
     HeaderSpan,
     SpanCell,
@@ -22,7 +32,42 @@ from .table import (
     resolve_header_spans,
 )
 
+# Flat names for the namespaced helpers (owner, 2026-12-18: flat interface).
+expand_periods = expand.periods
+expand_datetimes = expand.datetimes
+expand_intervals = expand.intervals
+expand_split = expand.split
+expand_auto = expand.auto
+breaks_empty_labels = breaks.empty_labels
+breaks_frequency = breaks.frequency
+
 __all__ = [
+    "CellStyle",
+    "HeaderLayout",
+    "HeaderStyle",
+    "Region",
+    "RowLayout",
+    "RowStyle",
+    "Selection",
+    "StyledTable",
+    "TableSpec",
+    "Track",
+    "booktabs",
+    "boxed",
+    "breaks_empty_labels",
+    "breaks_frequency",
+    "expand_auto",
+    "expand_datetimes",
+    "expand_intervals",
+    "expand_periods",
+    "expand_split",
+    "grouped",
+    "indented_rows",
+    "label_columns",
+    "parse_period",
+    "plain_header",
+    "read_styler",
+    "title_rows",
     "CellEllipse",
     "HeaderSpan",
     "SpanCell",

@@ -1,0 +1,291 @@
+"""Select drawn cells by data labels, data positions or drawn positions.
+
+`loc` follows pandas' ``DataFrame.loc``, `iloc` follows ``DataFrame.iloc``, and
+`cells` takes drawn positions, header and inserted rows and columns included.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from ._spec import TableSpec
+
+__all__ = [
+    "Indexer",
+    "Selection",
+    "body",
+    "cells",
+    "header",
+    "iloc",
+    "labels",
+    "loc",
+    "titles",
+]
+
+Cell = tuple[int, int]
+_NO_KEY = "no key of the DataFrame; give a full key, e.g. a tuple of a MultiIndex"
+
+
+@dataclass(frozen=True, eq=False)
+class Selection:
+    """Drawn cells of a table, with the data keys behind them.
+
+    Attributes
+    ----------
+    spec : TableSpec
+        Spec the positions refer to.
+    positions : tuple of (int, int)
+        Drawn row and column of each selected cell, in selection order, each once.
+    row_key, col_key : object
+        Keys the selection was made with, for error messages.
+    """
+
+    spec: TableSpec
+    positions: tuple[Cell, ...]
+    row_key: Any = None
+    col_key: Any = None
+
+    def __len__(self) -> int:
+        return len(self.positions)
+
+    def __iter__(self) -> Iterator[Cell]:
+        return iter(self.positions)
+
+    @property
+    def rows(self) -> list[int]:
+        """Drawn rows of the selection, from the top, each once."""
+        return sorted({row for row, _ in self.positions})
+
+    @property
+    def cols(self) -> list[int]:
+        """Drawn columns of the selection, from the left, each once."""
+        return sorted({col for _, col in self.positions})
+
+    def keys(self) -> list[tuple[Any, Any] | None]:
+        """Return the data keys of each cell; None for a cell outside the body."""
+        keys = [self.spec.data_key(row, col) for row, col in self.positions]
+        return keys
+
+    def one(self) -> Cell:
+        """Return the drawn position of the only selected cell.
+
+        Raises
+        ------
+        ValueError
+            If the selection does not hold exactly one cell.
+        """
+        if len(self.positions) == 1:
+            return self.positions[0]
+        n_rows, n_cols = len(self.rows), len(self.cols)
+        if n_rows != 1 or n_cols == 1:
+            what, key, n = "row", self.row_key, n_rows
+        else:
+            what, key, n = "column", self.col_key, n_cols
+        msg = (
+            f"{what} {key!r} is drawn {n} times; "
+            "give the cell by its position (.iloc or .cells)"
+        )
+        raise ValueError(msg)
+
+
+class Indexer:
+    """Make a selector usable with square brackets, as ``spec_loc[key]``.
+
+    Parameters
+    ----------
+    spec : TableSpec
+        Spec to select from.
+    select : callable
+        One of `loc`, `iloc`, `cells`, `header` or `labels`.
+    """
+
+    def __init__(self, spec: TableSpec, select: Callable[[TableSpec, Any], Selection]):
+        self.spec = spec
+        self.select = select
+
+    def __getitem__(self, key: Any) -> Selection:
+        return self.select(self.spec, key)
+
+
+def loc(spec: TableSpec, key: Any) -> Selection:
+    """Select body cells by data labels, as ``DataFrame.loc``.
+
+    Parameters
+    ----------
+    spec : TableSpec
+        Spec to select from.
+    key : object
+        Any key ``DataFrame.loc`` takes: a label, a tuple of a MultiIndex, a slice,
+        a list or a boolean mask, for the rows or as ``(rows, columns)``. An int is
+        a label, as in pandas. A key that is in the index more than once selects
+        all its rows.
+    """
+    frame = _position_frame(
+        len(spec.index), len(spec.columns), spec.index, spec.columns
+    )
+    try:
+        found = frame.loc[key]
+    except KeyError as err:
+        msg = f"{key!r}: {_NO_KEY}"
+        raise KeyError(msg) from err
+    row_key, col_key = _split_key(key, spec.index)
+    selection = _body_selection(spec, found, row_key, col_key)
+    return selection
+
+
+def iloc(spec: TableSpec, key: Any) -> Selection:
+    """Select body cells by data positions, as ``DataFrame.iloc``.
+
+    Parameters
+    ----------
+    spec : TableSpec
+        Spec to select from.
+    key : object
+        Any key ``DataFrame.iloc`` takes: ints, slices, lists or boolean masks, for
+        the rows or as ``(rows, columns)``. Positions count data rows and columns
+        only; inserted rows and columns do not shift them.
+    """
+    frame = _position_frame(len(spec.index), len(spec.columns))
+    row_key, col_key = _split_key(key, None)
+    selection = _body_selection(spec, frame.iloc[key], row_key, col_key)
+    return selection
+
+
+def cells(spec: TableSpec, key: Any) -> Selection:
+    """Select cells by drawn positions.
+
+    Parameters
+    ----------
+    spec : TableSpec
+        Spec to select from.
+    key : object
+        Any key ``DataFrame.iloc`` takes, for the drawn rows or as ``(rows,
+        columns)``. Positions count every drawn row and column: header rows, label
+        columns and inserted rows and columns included.
+    """
+    n_rows, n_cols = spec.shape
+    frame = _position_frame(n_rows, n_cols)
+    row_key, col_key = _split_key(key, None)
+    positions = [divmod(v, n_cols) for v in _values(frame.iloc[key])]
+    return Selection(spec, _unique(positions), row_key, col_key)
+
+
+def header(spec: TableSpec, key: Any) -> Selection:
+    """Select header cells by level and data column labels.
+
+    Parameters
+    ----------
+    spec : TableSpec
+        Spec to select from.
+    key : object
+        A level key, or ``(levels, columns)``. Levels are ints, slices or lists of
+        ints (0 is the top level). Columns are any key ``Series.loc`` takes on the
+        data columns; a partial key of a MultiIndex selects all its columns. The
+        cells above label and empty columns are not selected; use `cells`.
+    """
+    level_key, col_key = key if isinstance(key, tuple) else (key, slice(None))
+    levels = _values(pd.Series(np.arange(spec.n_header)).iloc[level_key])
+    col_pos = _label_positions(spec.columns, col_key, "column")
+    positions = [
+        (spec.header_row(level), spec.drawn_col(c)) for level in levels for c in col_pos
+    ]
+    return Selection(spec, _unique(positions), level_key, col_key)
+
+
+def labels(spec: TableSpec, key: Any) -> Selection:
+    """Select the row-label cells of rows given by data labels.
+
+    Parameters
+    ----------
+    spec : TableSpec
+        Spec to select from.
+    key : object
+        Any key ``Series.loc`` takes on the row index. Each row gives all its label
+        columns.
+
+    Raises
+    ------
+    ValueError
+        If the table has no label column.
+    """
+    if spec.n_label_cols == 0:
+        raise ValueError("the table has no label column")
+    row_pos = _label_positions(spec.index, key, "row")
+    positions = [
+        (spec.drawn_row(r), spec.label_col(k))
+        for r in row_pos
+        for k in range(spec.n_label_cols)
+    ]
+    return Selection(spec, _unique(positions), key, None)
+
+
+def titles(spec: TableSpec) -> Selection:
+    """Select every cell of the title rows."""
+    n_cols = spec.shape[1]
+    positions = [(row, col) for row in spec.title_rows() for col in range(n_cols)]
+    return Selection(spec, tuple(positions))
+
+
+def body(spec: TableSpec) -> Selection:
+    """Select every body cell."""
+    return iloc(spec, (slice(None), slice(None)))
+
+
+def _position_frame(
+    n_rows: int, n_cols: int, index: Any = None, columns: Any = None
+) -> pd.DataFrame:
+    # each value is its own flat position, so pandas' result tells which cells it took
+    values = np.arange(n_rows * n_cols).reshape(n_rows, n_cols)
+    return pd.DataFrame(values, index=index, columns=columns)
+
+
+def _values(found: Any) -> list[int]:
+    if isinstance(found, pd.Series | pd.DataFrame):
+        return [int(v) for v in np.asarray(found).ravel()]
+    return [int(found)]
+
+
+def _body_selection(
+    spec: TableSpec, found: Any, row_key: Any, col_key: Any
+) -> Selection:
+    n_cols = len(spec.columns)
+    positions = [
+        (spec.drawn_row(r), spec.drawn_col(c))
+        for r, c in (divmod(v, n_cols) for v in _values(found))
+    ]
+    return Selection(spec, _unique(positions), row_key, col_key)
+
+
+def _label_positions(index: pd.Index, key: Any, what: str) -> list[int]:
+    series = pd.Series(np.arange(len(index)), index=index)
+    try:
+        found = series.loc[key]
+    except KeyError as err:
+        msg = f"{what} {key!r}: {_NO_KEY}"
+        raise KeyError(msg) from err
+    return _values(found)
+
+
+def _split_key(key: Any, index: pd.Index | None) -> tuple[Any, Any]:
+    # a 2-tuple is (rows, columns), unless it is a full row key of a MultiIndex
+    if isinstance(key, tuple) and len(key) == 2:
+        if isinstance(index, pd.MultiIndex) and _is_full_key(key, index):
+            return key, slice(None)
+        return key
+    return key, slice(None)
+
+
+def _is_full_key(key: tuple, index: pd.MultiIndex) -> bool:
+    try:
+        return key in index
+    except TypeError:
+        return False
+
+
+def _unique(positions: list[Cell]) -> tuple[Cell, ...]:
+    return tuple(dict.fromkeys(positions))

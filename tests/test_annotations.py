@@ -49,11 +49,26 @@ def test_cell_ellipse_circle_equal_axes(simple_table):
     assert ann.get_width() == pytest.approx(ann.get_height(), rel=1e-6)
 
 
-def test_cell_ellipse_tracks_anchor(simple_table):
+def test_cell_ellipse_bounds_set_on_construction(simple_table):
+    # Regression: the bounds stayed at the placeholder (0, 0), 1 x 1 until the
+    # table moved a cell. Two columns share the axes width, so cell (1, 0)
+    # spans x in [0, 0.5]: centre x = 0.25, width = 0.5 + 2 * 0.1 padding.
     table, ax, fig = simple_table
     ann = mpltablelayers.add_table_cell_annotation(table, y0x0=(1, 0))
-    cx_before, _ = ann.get_center()
+    cell = table.get_celld()[(1, 0)]
+    cx, cy = ann.get_center()
+    assert cx == pytest.approx(0.25, abs=1e-9)
+    assert cy == pytest.approx(cell.get_y() + cell.get_height() / 2, abs=1e-9)
+    assert ann.get_width() == pytest.approx(0.7, abs=1e-9)
+    assert ann.get_height() == pytest.approx(cell.get_height() + 0.2, abs=1e-9)
+
+
+def test_cell_ellipse_tracks_anchor(simple_table):
+    # The region is one cell, so moving it by 0.1 moves both edges by 0.1:
+    # centre x goes from 0.25 to 0.35.
+    table, ax, fig = simple_table
+    ann = mpltablelayers.add_table_cell_annotation(table, y0x0=(1, 0))
     anchor = table.get_celld()[(1, 0)]
     anchor.set_x(anchor.get_x() + 0.1)
     cx_after, _ = ann.get_center()
-    assert cx_after == pytest.approx(cx_before + 0.05, abs=1e-4)
+    assert cx_after == pytest.approx(0.35, abs=1e-9)

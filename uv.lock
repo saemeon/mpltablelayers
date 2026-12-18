@@ -35,6 +35,17 @@ wheels = [
 ]
 
 [[package]]
+name = "blume"
+version = "0.2.7"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "matplotlib" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0a/ea/e73a67c7fa8b80416ef161eb53d9eceb2d11038fdf7699112b5ef6027e02/blume-0.2.7-py3-none-any.whl", hash = "sha256:bee6bfd83d0a0fef3c1be9d226a4e272ac25e926d1c951a8394d1acf53115a61", size = 94099, upload-time = "2024-11-02T16:00:37.698Z" },
+]
+
+[[package]]
 name = "certifi"
 version = "2026.2.25"
 source = { registry = "https://pypi.org/simple" }
@@ -1037,11 +1048,13 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "blume" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
     { name = "mkdocs-material" },
     { name = "mkdocstrings", extra = ["python"] },
+    { name = "plottable" },
     { name = "prek" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -1049,11 +1062,13 @@ dev = [
     { name = "ty" },
 ]
 doc = [
+    { name = "blume" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
     { name = "mkdocs-material" },
     { name = "mkdocstrings", extra = ["python"] },
+    { name = "plottable" },
 ]
 test = [
     { name = "pytest" },
@@ -1070,11 +1085,13 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "blume", specifier = ">=0.2.7" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
     { name = "mkdocs-material" },
     { name = "mkdocstrings", extras = ["python"] },
+    { name = "plottable", specifier = ">=0.1.5" },
     { name = "prek" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -1082,11 +1099,13 @@ dev = [
     { name = "ty" },
 ]
 doc = [
+    { name = "blume", specifier = ">=0.2.7" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
     { name = "mkdocs-material" },
     { name = "mkdocstrings", extras = ["python"] },
+    { name = "plottable", specifier = ">=0.1.5" },
 ]
 test = [
     { name = "pytest" },
@@ -1509,6 +1528,23 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/19/56/8d4c30c8a1d07013911a8fdbd8f89440ef9f08d07a1b50ab8ca8be5a20f9/platformdirs-4.9.4.tar.gz", hash = "sha256:1ec356301b7dc906d83f371c8f487070e99d3ccf9e501686456394622a01a934", size = 28737, upload-time = "2026-03-05T18:34:13.271Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/63/d7/97f7e3a6abb67d8080dd406fd4df842c2be0efaf712d1c899c32a075027c/platformdirs-4.9.4-py3-none-any.whl", hash = "sha256:68a9a4619a666ea6439f2ff250c12a853cd1cbd5158d258bd824a7df6be2f868", size = 21216, upload-time = "2026-03-05T18:34:12.172Z" },
+]
+
+[[package]]
+name = "plottable"
+version = "0.1.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "pandas", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pillow" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5a/3e/15137d0dde8eb6721d2a42b8d45359f37c2fc76dd688903d04c6bdbf43c7/plottable-0.1.5.tar.gz", hash = "sha256:235d762a31c82129dc5bf74205c103a14b1e4393d0f921cc0231be5de884041d", size = 21616, upload-time = "2022-11-13T09:31:08.981Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ca/cf/23ea4b6f9460312604ed67b74e7db3e702fcaefc04743224ef1cdda663f4/plottable-0.1.5-py3-none-any.whl", hash = "sha256:5c5d1128d90065fc940e5c8445b2603d253909745bb0cee0c9828651b812441c", size = 24734, upload-time = "2022-11-13T09:31:01.102Z" },
 ]
 
 [[package]]

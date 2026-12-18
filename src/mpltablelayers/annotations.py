@@ -18,9 +18,8 @@ For text labels, use a standard matplotlib call after receiving the patch::
 
 from __future__ import annotations
 
-from matplotlib.patches import Ellipse
-
 from interceptor_registry import add_interceptor
+from matplotlib.patches import Ellipse
 
 __all__ = [
     "CellEllipse",
@@ -82,13 +81,22 @@ class CellEllipse(Ellipse):
         add_interceptor(cell_x1y1, "set_y", self.update_bounds)
         add_interceptor(cell_x1y1, "set_height", self.update_bounds)
         add_interceptor(
-            cell_x0y0, "set_figure", self.set_figure,
-            pass_args=True, pass_kwargs=True,
+            cell_x0y0,
+            "set_figure",
+            self.set_figure,
+            pass_args=True,
+            pass_kwargs=True,
         )
         add_interceptor(
-            cell_x0y0, "set_transform", self.set_transform,
-            pass_args=True, pass_kwargs=True,
+            cell_x0y0,
+            "set_transform",
+            self.set_transform,
+            pass_args=True,
+            pass_kwargs=True,
         )
+        # A table that was already drawn does not move its cells again until
+        # the next draw, so the interceptors alone leave the placeholder bounds.
+        self.update_bounds()
 
     def update_bounds(self) -> None:
         """Recompute the ellipse centre and axes from the anchor cells."""

@@ -35,6 +35,8 @@ doc = [
     "mkdocs-gallery",
     "mkdocstrings[python]",
     "mike",
+    "blume>=0.2.7",
+    "plottable>=0.1.5",
 ]
 dev = [
     "ruff",

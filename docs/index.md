@@ -82,4 +82,4 @@ All `apply_table_*` functions accept a property dictionary:
 | `custom_modifiers` | List of callables invoked with the cell |
 | Any other key | Forwarded to `cell.set(**kwargs)` |
 
-See the [Examples](generated/gallery) gallery for focused demonstrations of each feature.
+See the [Examples](generated/gallery/index.md) gallery for focused demonstrations of each feature.

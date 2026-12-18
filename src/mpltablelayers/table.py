@@ -15,10 +15,10 @@ from typing import Any, TypeAlias
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from interceptor_registry import add_interceptor
 from matplotlib.axes import Axes
 from matplotlib.table import Cell, Table
 
-from interceptor_registry import add_interceptor
 from .utils import get_text_bbox, requires_usetex, separate_kwargs
 
 __all__ = [
@@ -143,13 +143,15 @@ class SpanCell(Cell):
         add_interceptor(self._cell_x1y1, "set_y", self.update_bounds)
         add_interceptor(self._cell_x1y1, "set_height", self.update_bounds)
         add_interceptor(
-            self._cell_x0y0, "set_figure",
+            self._cell_x0y0,
+            "set_figure",
             self.set_figure,
             pass_args=True,
             pass_kwargs=True,
         )
         add_interceptor(
-            self._cell_x0y0, "set_transform",
+            self._cell_x0y0,
+            "set_transform",
             self.set_transform,
             pass_args=True,
             pass_kwargs=True,
@@ -212,7 +214,7 @@ def _int_or_indexpos(
             return list(range(loc.start, loc.stop))
 
         # duplicate non-contiguous entries
-        if isinstance(loc, (np.ndarray, list)):
+        if isinstance(loc, np.ndarray | list):
             return np.flatnonzero(loc).tolist()
 
         raise TypeError(f"Unsupported get_loc result type: {type(loc)}")

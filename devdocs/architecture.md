@@ -12,6 +12,8 @@ The gallery plugin (`mkdocs.yml` → `plugins.gallery`) picks up every `.py` fil
 | Integration with a table backend | `examples/integrations/` |
 | Known limitation or caveat | `examples/known_limitations/` |
 
+Every folder under `examples/` needs a `README.md` (or `README.txt`): mkdocs-gallery aborts without one, and its text is the section intro.
+
 ### File names
 - `plot_<N>_<short_slug>.py`: numbered, for ordered core examples. Use the number prefix when order matters.
 - `plot_<short_slug>.py`: un-numbered, for showcase sub-galleries.
