@@ -110,6 +110,8 @@ class Table:
         expressions (pandas 3), e.g. ``t.loc[pd.col("Q4") > 10, "Q4"]``. In the
         row position, ``pd.col`` names a data column or a row-index level; in the
         column position, a column level, e.g. ``t.loc[:, pd.col("half") == "H1"]``.
+        A row label also reaches the empty rows with that key, which are not in
+        `data`, e.g. ``t.loc["_chart"]``.
         """
         return self._indexer(keys.loc)
 
@@ -133,7 +135,8 @@ class Table:
 
         Keys as ``.loc`` takes for the rows: labels, tuples or partial keys of a
         MultiIndex, slices, lists, boolean masks, functions of `data` and
-        ``pd.col`` expressions (pandas 3).
+        ``pd.col`` expressions (pandas 3). A label also reaches the empty rows with
+        that key, e.g. ``t.rows["_chart"]``; a label of several rows selects all.
         """
         return self._indexer(keys.rows)
 
@@ -190,7 +193,9 @@ class Table:
         """Select the row-label cells of rows given by data labels.
 
         Keys as ``.loc`` takes for the rows, or ``(rows, level)`` for the label
-        cells of one row level, by int or name, e.g. ``t.labels[:, "shop"]``.
+        cells of one row level, by int or name, e.g. ``t.labels[:, "shop"]``. A
+        row label also reaches the empty rows with that key, e.g.
+        ``t.labels["_chart"]``.
         """
         return self._indexer(keys.labels)
 

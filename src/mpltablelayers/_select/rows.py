@@ -45,8 +45,11 @@ def _is_empty_row(key: Any, values: pd.Series) -> bool:
     return no_label and no_values
 
 
-def _drop_empty_rows(data: pd.DataFrame) -> tuple[pd.DataFrame, list[int]]:
-    """Return the data without its empty rows, and the rows with an empty row above.
+def _drop_empty_rows(
+    data: pd.DataFrame,
+) -> tuple[pd.DataFrame, list[int], pd.Index]:
+    """Return the data without its empty rows, the rows with an empty row above,
+    and the keys of the empty rows.
 
     An empty row after the last row has the position ``len(kept)``.
     """
@@ -68,7 +71,8 @@ def _drop_empty_rows(data: pd.DataFrame) -> tuple[pd.DataFrame, list[int]]:
     kept_data = data.iloc[kept]
     if len(kept) < len(data):
         kept_data = _whole_to_int(kept_data, data)
-    return kept_data, empty_rows
+    empty_index = data.index[[r for r, is_empty in enumerate(empty) if is_empty]]
+    return kept_data, empty_rows, empty_index
 
 
 def _whole_to_int(kept: pd.DataFrame, data: pd.DataFrame) -> pd.DataFrame:
@@ -152,6 +156,9 @@ class RowLayout:
     empty_rows : list of int
         The rows with an empty row above; ``len(data)`` for an empty row below the
         last row.
+    empty_index : pandas.Index, optional
+        The keys the empty rows had in the index, one per entry of `empty_rows`
+        and in its order. If None, the empty rows have no keys.
     """
 
     # a DataFrame has no truth value, so layouts compare without it
@@ -161,6 +168,7 @@ class RowLayout:
     parents: list[bool]
     title_rows: list[tuple[int, str]]
     empty_rows: list[int]
+    empty_index: pd.Index | None = dataclasses.field(default=None, compare=False)
 
     @classmethod
     def from_frame(cls, data: pd.DataFrame) -> RowLayout:
@@ -184,6 +192,7 @@ class RowLayout:
         e.g. ``("_", None)`` or ``""`` in a flat index, is an empty row: it is left
         out of `data` and drawn as an empty row above the next row. An empty row at
         the end is drawn below the last row, e.g. to hold a chart (`add_row_axes`).
+        Its key stays in `empty_index`, so a selection can reach it by key.
         Its missing values do not make whole numbers float: a float column whose
         missing values were all in empty rows and whose other values are whole
         numbers is int64 in `data`.
@@ -206,7 +215,7 @@ class RowLayout:
             only below its rows, or a level after the first has a title (an outer
             label without a row of its own).
         """
-        data, empty_rows = _drop_empty_rows(data)
+        data, empty_rows, empty_index = _drop_empty_rows(data)
         index = data.index
         if not isinstance(index, pd.MultiIndex):
             n = len(index)
@@ -217,6 +226,7 @@ class RowLayout:
                 parents=[False] * n,
                 title_rows=[],
                 empty_rows=empty_rows,
+                empty_index=empty_index,
             )
             return layout
         paths = _paths(index)
@@ -263,6 +273,7 @@ class RowLayout:
             parents=parents,
             title_rows=title_rows,
             empty_rows=empty_rows,
+            empty_index=empty_index,
         )
         return layout
 

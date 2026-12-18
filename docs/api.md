@@ -47,7 +47,7 @@ Selections of the same table combine as `pandas.Index` does: `a | b` (cells of e
 .. automethod:: Selection.iter_cells
 ```
 
-`t.rows[key]` selects whole drawn rows, row-label columns included, by keys as `.loc` takes for the rows.
+`t.rows[key]` selects whole drawn rows, row-label columns included, by keys as `.loc` takes for the rows. An empty row (a key without drawn label and values, e.g. `"_chart"` or `("_", None)`) is not in `t.data`, but `t.rows`, `t.loc` and `t.labels` reach it by its key.
 
 ```{eval-rst}
 .. autoproperty:: Table.rows

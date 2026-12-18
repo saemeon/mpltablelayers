@@ -44,10 +44,11 @@ t = mtl.table(
 _ = t.header[0].rule("below")
 _ = t.rows["Campus"].rule("below", linewidth=0.5, color="0.6")
 
-# The chart row is the last drawn row: ``t.cells[-1, 1:]`` selects its month
-# cells, without the label column. ``height=3`` makes it three rows high.
+# The chart row keeps its key: ``t.loc["_chart"]`` selects its month cells,
+# without the label column, and ``t.labels["_chart"]`` its label cell.
+# ``height=3`` makes it three rows high.
 
-chart_row = t.cells[-1, 1:]
+chart_row = t.loc["_chart"]
 chart_row.set(height=3)
 bars = chart_row.add_row_axes(pad=(-4, -6))
 totals = rentals.sum()
@@ -55,6 +56,6 @@ bars.bar(range(6), totals, width=0.6, color="0.75")
 bars.set_ylim(0, 1.25 * totals.max())
 for i, total in enumerate(totals):
     bars.text(i, total, f"{total}", ha="center", va="bottom", fontsize=9)
-_ = t.cells[-1, 0].set(text="Total", va="top")
+_ = t.labels["_chart"].set(text="Total", va="top")
 
 _ = plt.tight_layout()

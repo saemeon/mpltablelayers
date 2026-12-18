@@ -86,7 +86,10 @@ class TableSpec:
         text per data column. If None, no header row is drawn.
     rows : RowLayout, optional
         Row-label block. Its ``title_rows`` and ``empty_rows`` give the inserted
-        rows, in data row positions. If None, no rows are inserted.
+        rows, in data row positions. If it has an ``empty_index``, those keys
+        belong to the last entries of ``empty_rows``, in order: rows inserted
+        before them, e.g. space below the header, have no key. If None, no rows
+        are inserted.
     empty_cols : sequence of int
         Data column positions with an empty column to their left; ``len(columns)``
         adds one after the last column. A position given twice adds two columns.
@@ -233,6 +236,21 @@ class TableSpec:
     def empty_rows(self) -> list[int]:
         """Return the drawn rows of the empty rows, from the top."""
         return [i for i, t in enumerate(self.drawn_rows) if t.region is Region.EMPTY]
+
+    @cached_property
+    def _empty_keys(self) -> pd.Series:
+        """The drawn rows of the empty rows with a key, indexed by their keys."""
+        index = getattr(self.rows, "empty_index", None)
+        if self.rows is None or index is None or len(index) == 0:
+            return pd.Series([], dtype=int)
+        given = list(self.rows.empty_rows)
+        # sorted() is stable, as in drawn_rows: the k-th given row in drawn order
+        # is the k-th drawn empty row
+        order = sorted(range(len(given)), key=lambda i: given[i])
+        drawn = dict(zip(order, self.empty_rows(), strict=True))
+        first = len(given) - len(index)
+        rows = [drawn[first + k] for k in range(len(index))]
+        return pd.Series(rows, index=index, dtype=int)
 
     def region(self, row: int, col: int) -> tuple[Track, Track]:
         """Return the row and column track of a drawn cell.

@@ -2,7 +2,6 @@
 Styled overlay layers (span cells, shading, multi-level headers) for matplotlib, blume and plottable tables.
 
 ## In progress
-- [ ] [Empty rows by key](#empty-rows-by-key)
 ## Todo
 ## Review
 ## Ideas
@@ -24,12 +23,6 @@ Scope (owner, 2026-12-18): 0.2 also holds the layout control from a house-style 
 
 ### Uses of the core
 Owner (2026-12-18): expand the gallery and build what the ideas need, while 0.2 finishes; the owner reviews the docs later. Names decided by the coordinator (pandas and matplotlib vocabulary), logged.
-
-### Ideas before 0.2
-Owner (2026-12-18): build three ideas before 0.2; no hurry with the release.
-
-#### Empty rows by key
-done when: `t.rows`, `t.cells`-free selection of an empty row by its key works (e.g. `t.rows["_chart"]`), in the engine only; the chart-row example uses it instead of `t.cells[-1, ...]`
 
 ### Other table outputs
 After 0.2 (owner, 2026-12-18). Besides the matplotlib figure, export a table to other tools; the house-package exporter comes first.

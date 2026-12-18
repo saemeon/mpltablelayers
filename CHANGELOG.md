@@ -10,6 +10,11 @@ Before 1.0, a minor release can break the API.
 
 ### Added
 
+- `t.rows`, `t.loc` and `t.labels` select an empty row by the key it had in
+  the index, e.g. `t.rows["_chart"]` or `t.loc[("_", None)]`. A label, or a
+  list of labels, selects every drawn row with that key, data rows and empty
+  rows, in drawn order. `RowLayout.empty_index` keeps the keys of the empty
+  rows.
 - `t.loc`, `t.rows` and `t.labels` take what the row position of pandas'
   `.loc` takes: a boolean mask, a function of `t.data` and a `pd.col`
   expression (pandas 3), e.g. `t.loc[pd.col("Q4") > 10, "Q4"]`. In the column

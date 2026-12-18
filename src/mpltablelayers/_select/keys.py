@@ -84,7 +84,9 @@ def loc(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Cells:
         ``(rows, columns)``; also a ``pd.col`` expression (pandas 3), which in the
         row position names a data column or a row-index level and in the column
         position a column level. An int is a label, as in pandas. A key that is
-        in the index more than once selects all its rows.
+        in the index more than once selects all its rows. A row label, or a list
+        of them, also reaches the empty rows with that key in the index, e.g.
+        ``"_chart"``: their cells in the data columns.
     data : pandas.DataFrame, optional
         Data drawn in the body, for a function or ``pd.col`` key.
 
@@ -97,6 +99,9 @@ def loc(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Cells:
         columns), names a data column and a row-index level at once, names no
         column level in the column position, or if pandas cannot evaluate it.
     """
+    with_empty = _loc_with_empty_rows(spec, key, data)
+    if with_empty is not None:
+        return with_empty
     given = key
     key = _resolve_loc(key, data, spec.columns)
     frame = _position_frame(
@@ -236,7 +241,9 @@ def labels(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Cells
         row-index level: with one label column per level, the label column of
         that level; with one label column, the label cells of the rows whose own
         label is of that level (the last level that is not empty). A 2-tuple that
-        is a row key of the index is a row key.
+        is a row key of the index is a row key. A row label, or a list of them,
+        also reaches the empty rows with that key in the index; with a level, an
+        empty row gives a cell only if the table has one label column per level.
     data : pandas.DataFrame, optional
         Data drawn in the body, for a function or ``pd.col`` key.
 
@@ -253,7 +260,11 @@ def labels(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Cells
     """
     if spec.n_label_cols == 0:
         raise ValueError("the table has no label column")
-    row_key, level = _split_level(key, spec.index)
+    row_key, level = _split_level(key, spec.index, spec._empty_keys.index)
+    with_empty = _with_empty_rows(spec, row_key)
+    if with_empty is not None:
+        positions = _empty_label_cells(spec, with_empty, level)
+        return Cells(spec, _unique(positions), row_key, level)
     row_pos = _label_positions(spec.index, _evaluate(row_key, data, axis=0), "row")
     if level is None:
         cells = [(r, k) for r in row_pos for k in range(spec.n_label_cols)]
@@ -275,7 +286,10 @@ def rows(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Cells:
         partial key of a MultiIndex, a slice, a list, a boolean mask with one
         value per data row, a function of the data or a ``pd.col`` expression
         (pandas 3). A key that is in the index more than once selects all its
-        rows. Title and empty rows are not data rows; select them with `cells`.
+        rows. A label, or a list of them, also reaches the empty rows with that
+        key in the index, e.g. ``"_chart"`` or ``("_", None)``, in drawn order
+        with the data rows of that key. Title rows are not data rows; select them
+        with `titles`.
     data : pandas.DataFrame, optional
         Data drawn in the body, for a function or ``pd.col`` key.
 
@@ -287,6 +301,11 @@ def rows(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Cells:
         If a ``pd.col`` expression gives a DataFrame (a top level of MultiIndex
         columns), or if pandas cannot evaluate it.
     """
+    n_cols = spec.shape[1]
+    with_empty = _with_empty_rows(spec, key)
+    if with_empty is not None:
+        positions = [(row, col) for row, _ in with_empty for col in range(n_cols)]
+        return Cells(spec, _unique(positions), key, None)
     series = pd.Series(np.arange(len(spec.index)), index=spec.index)
     resolved = _evaluate(key, data, axis=0)
     try:
@@ -307,7 +326,6 @@ def rows(spec: TableSpec, key: Any, data: pd.DataFrame | None = None) -> Cells:
             raise
         msg = _MASK.format(n_rows=len(spec.index), n_cols=len(spec.columns))
         raise IndexError(msg) from err
-    n_cols = spec.shape[1]
     positions = [
         (spec.drawn_row(r), col) for r in _values(found) for col in range(n_cols)
     ]
@@ -393,7 +411,9 @@ def _level_number(names: list[Any], name: Any, what: str) -> int:
     return names.index(name)
 
 
-def _split_level(key: Any, index: pd.Index) -> tuple[Any, Any]:
+def _split_level(
+    key: Any, index: pd.Index, empty_index: pd.Index | None = None
+) -> tuple[Any, Any]:
     """Split a key of `labels` into rows and a level, or None for all levels."""
     if not isinstance(key, tuple) or len(key) != 2:
         return key, None
@@ -402,6 +422,8 @@ def _split_level(key: Any, index: pd.Index) -> tuple[Any, Any]:
         return key, None
     plain = not any(_is_expression(part) or callable(part) for part in key)
     if plain and isinstance(index, pd.MultiIndex) and _is_full_key(key, index):
+        return key, None
+    if plain and _is_full_key(key, empty_index):
         return key, None
     return rows_key, level
 
@@ -425,6 +447,103 @@ def _level_cells(spec: TableSpec, row_pos: list[int], level: Any) -> list[Cell]:
 
     found = [(r, 0) for r in row_pos if _own_level(index[r]) == number]
     return found
+
+
+def _with_empty_rows(spec: TableSpec, key: Any) -> list[tuple[int, int | None]] | None:
+    """Return the rows of a label key that reaches an empty row, else None.
+
+    Each row is (drawn row, data position), with None as the data position of an
+    empty row. A label, or each label of a list, selects its data rows and its
+    empty rows in drawn order, as pandas selects a repeated key. None if the key
+    is no label or list of labels, a label is in neither index, or no label
+    reaches an empty row: the data-row lookup then decides, with its errors.
+    """
+    empty = spec._empty_keys
+    if empty.empty or not _is_label_key(key):
+        return None
+    data_rows = pd.Series(np.arange(len(spec.index)), index=spec.index)
+    found: list[tuple[int, int | None]] = []
+    reaches_empty = False
+    for label in key if isinstance(key, list) else [key]:
+        in_data = [(spec.drawn_row(r), r) for r in _lookup(data_rows, label)]
+        in_empty = [(row, None) for row in _lookup(empty, label)]
+        if not in_data and not in_empty:
+            return None
+        reaches_empty = reaches_empty or bool(in_empty)
+        found += sorted(in_data + in_empty, key=lambda rp: rp[0])
+    if not reaches_empty:
+        return None
+    return list(dict.fromkeys(found))
+
+
+def _is_label_key(key: Any) -> bool:
+    """Return whether a key is a label (scalar or tuple) or a list of labels."""
+    if isinstance(key, list):
+        return bool(key) and all(_is_label(part) for part in key)
+    return _is_label(key)
+
+
+def _is_label(key: Any) -> bool:
+    # bools are masks; slices, lists, functions and pd.col are no labels
+    if isinstance(key, tuple):
+        return all(_is_label(part) for part in key)
+    if isinstance(key, bool | np.bool_ | slice) or _is_expression(key):
+        return False
+    return not callable(key) and pd.api.types.is_hashable(key)
+
+
+def _lookup(series: pd.Series, label: Any) -> list[int]:
+    """Return the values of `series` at a label, or none if pandas finds none."""
+    try:
+        with _quiet_lexsort():
+            found = series.loc[label]
+    except (KeyError, TypeError, pd.errors.IndexingError):
+        return []
+    return _values(found)
+
+
+def _loc_with_empty_rows(
+    spec: TableSpec, key: Any, data: pd.DataFrame | None
+) -> Cells | None:
+    """Select the data-column cells of a ``loc`` key whose rows reach an empty row."""
+    if isinstance(key, tuple) and len(key) == 2 and not _is_row_key(key, spec):
+        row_key, col_key = key
+    else:
+        row_key, col_key = key, slice(None)
+    found = _with_empty_rows(spec, row_key)
+    if found is None:
+        return None
+    resolved = _evaluate(col_key, data, axis=1, columns=spec.columns)
+    col_pos = _label_positions(spec.columns, resolved, "column")
+    positions = [(row, spec.drawn_col(c)) for row, _ in found for c in col_pos]
+    return Cells(spec, _unique(positions), row_key, col_key)
+
+
+def _is_row_key(key: tuple, spec: TableSpec) -> bool:
+    """Return whether a 2-tuple is a full row key of the data or the empty rows."""
+    if any(_is_expression(part) or callable(part) for part in key):
+        return False
+    in_data = isinstance(spec.index, pd.MultiIndex) and _is_full_key(key, spec.index)
+    return in_data or _is_full_key(key, spec._empty_keys.index)
+
+
+def _empty_label_cells(
+    spec: TableSpec, found: list[tuple[int, int | None]], level: Any
+) -> list[Cell]:
+    """Return the drawn label cells of data and empty rows, of all or one level."""
+    if level is None:
+        return [(row, k) for row, _ in found for k in range(spec.n_label_cols)]
+    positions: list[Cell] = []
+    for row, pos in found:
+        if pos is not None:
+            cells = _level_cells(spec, [pos], level)
+            positions += [(row, spec.label_col(k)) for _, k in cells]
+        elif spec.n_label_cols == spec.index.nlevels:
+            number = level
+            if isinstance(level, str):
+                number = _level_number(list(spec.index.names), level, "row-index")
+            positions.append((row, spec.label_col(int(number))))
+    return positions
 
 
 def _resolve_loc(key: Any, data: pd.DataFrame | None, columns: pd.Index) -> Any:
@@ -501,7 +620,9 @@ def _split_key(key: Any, index: pd.Index | None) -> tuple[Any, Any]:
     return key, slice(None)
 
 
-def _is_full_key(key: tuple, index: pd.MultiIndex) -> bool:
+def _is_full_key(key: tuple, index: pd.Index | None) -> bool:
+    if index is None or len(index) == 0:
+        return False
     try:
         with _quiet_lexsort():
             return key in index

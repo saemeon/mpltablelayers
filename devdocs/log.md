@@ -310,3 +310,6 @@ Owner: verbs differ in acting per cell or per group. `per=` stays the one switch
 
 ## [2026-12-18] done | Connections between tables
 `add_connection(selection, to, axes=None, xy=(1, 0.5), *, to_xy=(0, 0.5), **kwargs)`: `to` is a data point with `axes`, or a selection of any table in the figure; a selection with `axes` or a point without raises `TypeError`; `to_xy` is ignored with a data point. The rank-change example connects the two tables directly. Coordinator checks after merging both: pytest 1099 passed; ty and prek pass; strict build 48 of 48; 107 images compared, 8 changed as the outlines worker listed (outlines on borders); 3 pairs viewed.
+
+## [2026-12-18] done | Empty rows by key
+`RowLayout.empty_index` keeps the keys of dropped empty rows; a label, tuple (full or partial) or list in `t.rows`, `t.loc` and `t.labels` selects every drawn row with that key, data and empty rows together, as pandas does for a repeated key; slices, masks, functions and `pd.col` stay data rows only. `values` gives None on empty-row cells; `where` drops them. The chart-row example uses `"_chart"` instead of `t.cells[-1, ...]`. Owner: `where` on a selection without body cells keeps raising (as for title rows), not an empty selection. Coordinator checks: pytest 1114 passed; ty, prek and the engine import guard pass; strict build 48 of 48; 107 images identical.
