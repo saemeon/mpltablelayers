@@ -220,3 +220,6 @@ Owner: the option is `axis_off=True` by default, `axis_off=False` for a normal a
 
 ## [2026-12-18] decision | Layout control is part of 0.2
 Owner: steps 5 to 11 (all layout control items) belong to 0.2; the release waits for them. `Selection.set` is split out as its own item (it is the base of the header and title row options) and absorbs the idea of hiding header or label texts. Order: header breaks, small fixes, alignment and the `Selection.set` design start now; sizes in points after `Selection.set` merges (both touch the core); header style and title row options build on `Selection.set`.
+
+## [2026-12-18] decision | Selection.set design approved
+Owner approved `devdocs/design-selection-set.md` (in the worker's worktree) with all proposals: `sel.set(**props) -> Selection`, method only, matplotlib keys and aliases, each key with one fixed target (patch keys to the cell, text keys to the text; `visible=False` hides texts), a span-text registry replaces gid lookups, styles and the Styler apply through it, last call wins; flat keys; `height` as a multiple of the default row height; record only what a layout re-applies (row heights, span text position and size); warn once on `fontsize` with auto font size; vertical pad fixed at 0.25 em. On plottable, height, va, pad and visible_edges raise NotImplementedError.
